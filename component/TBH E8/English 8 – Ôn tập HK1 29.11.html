@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>English 8 – Ôn tập HK1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cheerful practice app for grade-8 students, game-like, encouraging
+   IDEA: a learning path of chunky 3D lesson buttons, one question per screen
+   PICTURE: the path itself + a little water-buffalo mascot (Nghé)
+   COLOUR and TYPE: bright flat green/blue/purple/orange per unit on white (dark: slate night); Nunito rounded
+   LAYOUT: one centred 640px column; sticky bottom action bar with feedback sheet */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#131f24);--ink:light-dark(#3c3c3c,#f1f7fb);--mute:light-dark(#777,#9fb1bb);--line:light-dark(#e5e5e5,#37464f);--card:light-dark(#fff,#1a2b33);--soft:light-dark(#f7f7f7,#202f36);--g:#58cc02;--gd:#46a302;--r:#ff4b4b;--rd:#ea2b2b;--gbg:light-dark(#d7ffb8,#1f3a15);--rbg:light-dark(#ffdfe0,#3d1f22);--gtx:light-dark(#58a700,#79d634);--rtx:light-dark(#ea2b2b,#ff7878);--hl:light-dark(#fff3b0,#5a4b0f);--blue:#1cb0f6}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:700 16px/1.55 Nunito,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px}
+.hide{display:none!important}
+/* top */
+.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:12px;height:64px}
+.brand{display:flex;align-items:center;gap:10px;flex:1}
+.brand b{font-size:19px;font-weight:900;color:var(--g);line-height:1.1}
+.brand small{display:block;color:var(--mute);font-size:13px}
+.stat{display:flex;align-items:center;gap:5px;font-weight:900;font-size:17px}
+.stat svg{width:24px;height:24px}
+/* hero */
+.hero{display:flex;gap:16px;align-items:center;padding:22px 0 8px}
+.hero h1{font-size:clamp(24px,5vw,32px);line-height:1.1;margin:0 0 6px;font-weight:900;text-wrap:balance}
+.hero p{margin:0;color:var(--mute)}
+.hero .mascot{flex:none;width:104px}
+.bar{height:16px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--g);border-radius:99px;transition:width .4s;box-shadow:inset 0 -5px 0 rgba(0,0,0,.12),inset 0 4px 0 rgba(255,255,255,.3)}
+.overall{display:flex;gap:10px;align-items:center;margin:12px 0 6px;color:var(--mute);font-size:14px}
+.overall .bar{flex:1}
+/* units */
+.unit{margin:26px 0 8px}
+.uhead{display:flex;align-items:center;gap:12px;color:#fff;padding:14px 16px;border-radius:16px;box-shadow:0 4px 0 var(--dk)}
+.uhead h2{margin:0;font-size:20px;font-weight:900;line-height:1.15}
+.uhead p{margin:0;font-size:14px;opacity:.92}
+.uhead div{flex:1}
+.tipbtn{border:2px solid rgba(255,255,255,.55);background:rgba(255,255,255,.15);color:#fff;border-radius:12px;padding:8px 12px;font-weight:900;font-size:14px;min-height:44px;display:flex;gap:6px;align-items:center}
+.path{display:flex;flex-direction:column;align-items:center;gap:18px;padding:24px 0 6px}
+.node{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;padding:0}
+.node .btn3{width:76px;height:70px;border-radius:50%;background:var(--c);box-shadow:0 7px 0 var(--dk);display:grid;place-items:center;transition:transform .1s}
+.node:active .btn3{transform:translateY(5px);box-shadow:0 2px 0 var(--dk)}
+.node.done .btn3{background:#ffc800;box-shadow:0 7px 0 #e0a800}
+.node svg{width:36px;height:36px}
+.node span{font-size:14px;max-width:180px;text-align:center;line-height:1.25}
+.node em{font-style:normal;font-size:12px;color:var(--mute)}
+.review{margin:30px 0 40px;display:flex;align-items:center;gap:14px;border:2px solid var(--line);border-radius:16px;padding:14px 16px;background:var(--card)}
+.review div{flex:1}.review b{display:block}.review small{color:var(--mute)}
+/* buttons */
+.b{border:0;border-radius:16px;min-height:50px;padding:12px 22px;font-weight:900;font-size:16px;letter-spacing:.02em;background:var(--g);color:#fff;box-shadow:0 4px 0 var(--gd);text-transform:uppercase}
+.b:active{transform:translateY(3px);box-shadow:0 1px 0 var(--gd)}
+.b:disabled{background:var(--line);color:var(--mute);box-shadow:none;cursor:default}
+.b.ghost{background:var(--card);color:var(--blue);border:2px solid var(--line);box-shadow:0 4px 0 var(--line)}
+.b.red{background:var(--r);box-shadow:0 4px 0 var(--rd)}
+/* lesson */
+.lhead{display:flex;align-items:center;gap:14px;height:64px}
+.x{background:none;border:0;width:44px;height:44px;display:grid;place-items:center;color:var(--mute)}
+.lhead .bar{flex:1}
+.combo{font-weight:900;color:#ff9600;min-width:40px;text-align:right}
+.qbody{padding:10px 0 200px}
+.kind{color:#a568cc;font-weight:900;font-size:14px;display:flex;gap:8px;align-items:center;margin:6px 0 4px}
+.kind .num{background:var(--soft);color:var(--mute);border-radius:8px;padding:1px 8px}
+.qtitle{font-size:clamp(20px,4.5vw,24px);font-weight:900;line-height:1.3;margin:6px 0 16px}
+.orig{display:flex;gap:12px;align-items:flex-start;margin-bottom:18px}
+.orig .mascot{width:70px;flex:none}
+.bubble{border:2px solid var(--line);border-radius:16px;padding:12px 14px;position:relative;font-size:17px;background:var(--card)}
+.bubble:before{content:"";position:absolute;left:-10px;top:22px;width:16px;height:16px;background:var(--card);border-left:2px solid var(--line);border-bottom:2px solid var(--line);transform:rotate(45deg)}
+.ansline{min-height:116px;border-top:2px solid var(--line);border-bottom:2px solid var(--line);padding:10px 0;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;background:repeating-linear-gradient(transparent 0 55px,var(--line) 55px 57px)}
+.pre{padding:9px 4px;font-size:17px;color:var(--mute)}
+.bank{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:22px}
+.tile{border:2px solid var(--line);border-radius:12px;background:var(--card);padding:8px 13px;font-size:17px;box-shadow:0 3px 0 var(--line);min-height:44px}
+.tile.used{background:var(--line);color:transparent;box-shadow:none;pointer-events:none}
+.tile:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+.sent{font-size:clamp(18px,4.2vw,21px);line-height:2;border:2px solid var(--line);border-radius:16px;padding:14px 16px;background:var(--card)}
+.sent input{font:inherit;font-weight:900;font-size:18px;width:11ch;border:0;border-bottom:3px solid var(--blue);background:var(--soft);color:var(--ink);border-radius:8px 8px 0 0;padding:2px 8px;text-align:center}
+.sent input.ok{border-color:var(--g);color:var(--gtx)}.sent input.bad{border-color:var(--r);color:var(--rtx)}
+.root{display:inline-block;background:var(--blue);color:#fff;border-radius:10px;padding:0 10px;font-size:15px;margin-left:4px;line-height:1.8}
+.passage{border:2px solid var(--line);border-radius:16px;margin-bottom:16px;background:var(--card)}
+.passage summary{padding:12px 14px;font-weight:900;cursor:pointer;display:flex;justify-content:space-between;gap:10px;list-style:none;min-height:44px}
+.passage summary::-webkit-details-marker{display:none}
+.passage summary:after{content:"Thu gọn";color:var(--blue);font-size:14px;flex:none}
+.passage:not([open]) summary:after{content:"Xem đoạn văn"}
+.ptext{padding:0 14px 14px;max-height:36vh;overflow:auto;font-weight:600;font-size:16px;white-space:pre-line}
+.ptext mark{background:var(--hl);color:inherit;border-radius:6px;padding:0 4px;font-weight:900;outline:2px solid #ffc800}
+.ptext .fill{color:var(--gtx);font-weight:900}
+.pvi{margin:0 14px 14px;padding:10px 12px;border-radius:12px;background:var(--soft);font-weight:600;font-size:15px;white-space:pre-line}
+.wr{display:block;border:2px solid var(--line);border-radius:16px;background:var(--card);padding:12px 14px}
+.wr .pre{display:block;padding:0 0 4px}
+textarea,input.big{display:block;width:100%;font:700 18px/1.5 Nunito,sans-serif;color:var(--ink);background:var(--soft);border:2px solid var(--line);border-radius:12px;padding:10px 12px;resize:vertical}
+textarea:focus,input.big:focus{border-color:var(--blue);outline:none}
+textarea.ok,input.big.ok{border-color:var(--g);background:var(--gbg);color:var(--gtx)}textarea.bad,input.big.bad{border-color:var(--r);background:var(--rbg);color:var(--rtx)}
+.ref{display:grid;gap:8px;margin-bottom:14px}
+.ref div{display:flex;gap:10px;align-items:flex-start;border:2px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--card);font-size:17px}
+.ref .k{flex:none;width:28px;height:28px;border-radius:8px;background:var(--soft);display:grid;place-items:center;font-size:14px;color:var(--blue);font-weight:900}
+.ref u{text-decoration-thickness:3px;text-underline-offset:4px;text-decoration-color:var(--blue)}
+.hintrow{margin-top:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.hbtn{border:2px solid var(--line);background:var(--card);border-radius:12px;padding:6px 14px;min-height:40px;color:#ff9600;font-weight:900;box-shadow:0 3px 0 var(--line)}
+.hint{font-weight:600;color:var(--mute)}.hint b{color:var(--ink)}
+.chip{display:inline-block;border:2px solid var(--line);border-radius:10px;padding:0 8px;margin:2px;background:var(--card)}
+.opts{display:grid;gap:10px}
+.opt{display:flex;align-items:center;gap:12px;text-align:left;border:2px solid var(--line);border-radius:14px;background:var(--card);padding:12px 14px;box-shadow:0 4px 0 var(--line);min-height:56px;font-size:17px}
+.opt .k{flex:none;width:30px;height:30px;border:2px solid var(--line);border-radius:8px;display:grid;place-items:center;font-size:14px;color:var(--mute)}
+.opt.sel{border-color:#84d8ff;background:light-dark(#ddf4ff,#1b3a4b);box-shadow:0 4px 0 #84d8ff}
+.opt.sel .k{border-color:#84d8ff;color:var(--blue)}
+.opt.right{border-color:var(--g);background:var(--gbg);box-shadow:0 4px 0 var(--g)}
+.opt.wrong{border-color:var(--r);background:var(--rbg);box-shadow:0 4px 0 var(--r)}
+.opt u{text-decoration-thickness:3px;text-underline-offset:4px;text-decoration-color:var(--blue)}
+.opts.big .opt{font-size:20px;justify-content:flex-start}
+.opts.tf{grid-template-columns:1fr 1fr}
+/* footer */
+.foot{position:fixed;left:0;right:0;bottom:0;border-top:2px solid var(--line);background:var(--bg);z-index:6}
+.foot .wrap{padding-top:16px;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+.foot.ok{background:var(--gbg);border-color:transparent}.foot.bad{background:var(--rbg);border-color:transparent}
+.fb{max-height:46vh;overflow:auto;margin-bottom:12px}
+.fb h3{margin:0 0 6px;font-size:22px;font-weight:900;display:flex;align-items:center;gap:8px}
+.foot.ok h3{color:var(--gtx)}.foot.bad h3{color:var(--rtx)}
+.fb p{margin:4px 0;font-weight:600}
+.fb .lab{font-weight:900}
+.foot.ok .lab{color:var(--gtx)}.foot.bad .lab{color:var(--rtx)}
+.fb .ex{background:light-dark(rgba(255,255,255,.65),rgba(0,0,0,.22));border-radius:12px;padding:10px 12px;margin-top:8px}
+.frow{display:flex;gap:10px;justify-content:flex-end}
+.frow .b{flex:1;max-width:260px}
+.foot.ok .b{background:var(--g)}.foot.bad .b.go{background:var(--r);box-shadow:0 4px 0 var(--rd)}
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:10;display:grid;place-items:center;padding:16px}
+.sheet{background:var(--bg);border-radius:20px;max-width:620px;width:100%;max-height:88vh;display:flex;flex-direction:column;overflow:hidden}
+.sheet header{display:flex;align-items:center;gap:10px;padding:14px 16px;color:#fff;background:var(--c)}
+.sheet header h2{margin:0;font-size:20px;flex:1;font-weight:900}
+.sheet header .x{color:#fff}
+.gbody{overflow:auto;padding:6px 16px 16px;font-weight:600}
+.gbody h3{font-weight:900;margin:14px 0 8px;font-size:18px}
+.rule{border:2px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0;background:var(--card)}
+.rule b{font-weight:900}.rule p{margin:4px 0}
+.rule code{display:block;background:var(--soft);border-radius:8px;padding:6px 8px;margin:6px 0;font:800 14px/1.5 Nunito,sans-serif;color:var(--blue);overflow-wrap:anywhere}
+.fam ul{columns:2 220px;padding-left:18px;margin:6px 0}
+.tip{background:var(--hl);border-radius:12px;padding:10px 12px}
+.sheet footer{padding:12px 16px;border-top:2px solid var(--line);display:flex;justify-content:flex-end}
+/* result */
+.result{text-align:center;padding:40px 0 60px}
+.result h1{font-size:clamp(26px,6vw,36px);font-weight:900;margin:12px 0 4px;color:#ffc800}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:22px 0}
+.sc{border:2px solid var(--c);border-radius:14px;overflow:hidden}
+.sc small{display:block;background:var(--c);color:#fff;font-weight:900;padding:4px}
+.sc b{display:block;font-size:24px;font-weight:900;padding:10px 4px;color:var(--c)}
+.miss{text-align:left;margin:18px 0}
+.miss h3{font-weight:900}
+.mi{border:2px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0;font-weight:600}
+.mi b{color:var(--gtx)}
+.rbtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.pop{animation:pop .35s ease}
+@keyframes pop{0%{transform:scale(.92)}60%{transform:scale(1.04)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.shake{animation:shake .3s}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:600px){.hero .mascot{width:80px}.orig .mascot{width:54px}.opts.tf{grid-template-columns:1fr}.cards b{font-size:20px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="nghe" viewBox="0 0 120 110"><path d="M28 34 C8 30 2 14 10 6 C14 16 22 22 36 24Z" fill="#e8dcc6"/><path d="M92 34 C112 30 118 14 110 6 C106 16 98 22 84 24Z" fill="#e8dcc6"/><ellipse cx="20" cy="46" rx="14" ry="8" fill="#6b7a86" transform="rotate(-20 20 46)"/><ellipse cx="100" cy="46" rx="14" ry="8" fill="#6b7a86" transform="rotate(20 100 46)"/><path d="M30 40 Q60 18 90 40 L94 74 Q60 106 26 74Z" fill="#7d8c98"/><path d="M34 42 Q60 26 86 42 L88 56 Q60 46 32 56Z" fill="#8f9ea9"/><ellipse cx="60" cy="82" rx="26" ry="18" fill="#c9b8a6"/><ellipse cx="51" cy="82" rx="4" ry="5" fill="#5a4a3c"/><ellipse cx="69" cy="82" rx="4" ry="5" fill="#5a4a3c"/><circle cx="45" cy="56" r="8" fill="#fff"/><circle cx="75" cy="56" r="8" fill="#fff"/><circle cx="47" cy="57" r="4.5" fill="#222"/><circle cx="77" cy="57" r="4.5" fill="#222"/><circle cx="48.5" cy="55.5" r="1.6" fill="#fff"/><circle cx="78.5" cy="55.5" r="1.6" fill="#fff"/><path d="M52 93 Q60 98 68 93" stroke="#5a4a3c" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M50 22 Q60 8 70 22 Q60 18 50 22Z" fill="#58cc02"/></symbol>
+<symbol id="star" viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.2l7.1-.6z" fill="#fff"/></symbol>
+<symbol id="crown" viewBox="0 0 24 24"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z" fill="#fff"/></symbol>
+<symbol id="bolt" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z" fill="#ffc800"/></symbol>
+<symbol id="fire" viewBox="0 0 24 24"><path d="M12 2c1 4 6 6 6 12a6 6 0 01-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4-1-6 1-9z" fill="#ff9600"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M4 4h6a2 2 0 012 2v14a2 2 0 00-2-2H4zM20 4h-6a2 2 0 00-2 2v14a2 2 0 012-2h6z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+<symbol id="redo" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v5h5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<div id="home">
+  <div class="top"><div class="wrap">
+    <div class="brand"><svg width="40" height="38"><use href="#nghe"/></svg><div><b>English 8</b><small>Ôn tập học kỳ I</small></div></div>
+    <div class="stat" title="Chuỗi ngày học"><svg><use href="#fire"/></svg><span id="streak">0</span></div>
+    <div class="stat" title="Điểm kinh nghiệm"><svg><use href="#bolt"/></svg><span id="xp">0</span></div>
+  </div></div>
+  <div class="wrap">
+    <div class="hero">
+      <svg class="mascot" viewBox="0 0 120 110"><use href="#nghe"/></svg>
+      <div><h1>Chào bạn! Cùng Nghé ôn thi nhé</h1><p>144 câu theo đề cương HK1 · tự luận gõ đáp án, trắc nghiệm bấm chọn · có hướng dẫn, giải thích và dịch nghĩa.</p></div>
+    </div>
+    <div class="overall"><span>Tiến độ</span><div class="bar"><i id="ovbar" style="width:0"></i></div><span id="ovtxt">0/16</span></div>
+    <div id="units"></div>
+    <div id="revbox"></div>
+  </div>
+</div>
+
+<div id="lesson" class="hide">
+  <div class="wrap">
+    <div class="lhead"><button class="x" id="quit" aria-label="Thoát bài"><svg width="22" height="22"><use href="#close"/></svg></button><div class="bar"><i id="lbar" style="width:0"></i></div><span class="combo" id="combo"></span></div>
+    <div class="qbody" id="qbody"></div>
+  </div>
+  <div class="foot" id="foot"><div class="wrap"><div class="fb hide" id="fb"></div><div class="frow"><button class="b ghost hide" id="skip">Bỏ qua</button><button class="b" id="check" disabled>Kiểm tra</button></div></div></div>
+</div>
+
+<div id="result" class="hide"><div class="wrap" id="rbody"></div></div>
+
+<div class="modal hide" id="modal"><div class="sheet" id="sheet"></div></div>
+
+<script>
+const PASS={
+g1:{title:"Passage 1 · Mountain Climbing",text:"There are a lot of pastimes that young people like, and one of {1} is mountain climbing. It is an activity that people can do either indoors or outdoors. {2} you go climbing outdoors, it is a great way to increase your strength and enjoy nature at the same time. You can even set up your own climbing wall in your backyard or {3} your home. By this way, you don’t have to go out and still can {4} fit and enjoy the activity. So how can you start mountain climbing? Many people take a class to learn how to climb and use their equipment {5}. Others join climbing clubs to make new friends with the same interest and go climb together. If you are an active person and like outdoor activities, {6} don’t you try this activity?",
+fill:{1:"them",2:"If",3:"inside",4:"keep",5:"effectively",6:"why"},
+vi:"Có rất nhiều thú tiêu khiển mà giới trẻ yêu thích, và một trong số đó là leo núi. Đây là hoạt động có thể thực hiện trong nhà hoặc ngoài trời. Nếu bạn leo núi ngoài trời, đó là cách tuyệt vời để tăng sức mạnh và đồng thời tận hưởng thiên nhiên. Bạn thậm chí có thể tự dựng một bức tường leo núi ở sân sau hoặc bên trong nhà. Bằng cách này, bạn không phải ra ngoài mà vẫn có thể giữ dáng và tận hưởng hoạt động này. Vậy làm thế nào để bắt đầu leo núi? Nhiều người tham gia lớp học để học cách leo và sử dụng dụng cụ một cách hiệu quả. Những người khác tham gia câu lạc bộ leo núi để kết bạn mới cùng sở thích và cùng nhau đi leo. Nếu bạn là người năng động và thích hoạt động ngoài trời, sao bạn không thử hoạt động này nhỉ?"},
+g2:{title:"Passage 2 · Living in the Mountains",text:"Living in the mountains can be very hard. First, there is not enough land to {7} crops or raise livestock. Building houses is also difficult {8} the land is not flat. The air in the mountains is another problem. The higher we get, the thinner the air becomes. This means there is less oxygen, which makes breathing harder. {9} these challenges, people around the world have lived and worked in mountainous areas for centuries. There are {10} health benefits of living in the mountains. Being on the mountaintops allows you to live far from pollution. The air you breathe is fresher. There are places where you cannot drive a car or a motorbike, so you {11} walk. Travelling up and down hills and mountains on foot helps keep you active. Finally, mountain people are quite simple and {12}. They live a peaceful life.",
+fill:{7:"grow",8:"because",9:"Despite",10:"many",11:"have to",12:"friendly"},
+vi:"Sống ở vùng núi có thể rất vất vả. Thứ nhất, không có đủ đất để trồng trọt hay chăn nuôi gia súc. Xây nhà cũng khó khăn vì đất không bằng phẳng. Không khí ở vùng núi là một vấn đề khác. Càng lên cao, không khí càng loãng. Điều này có nghĩa là có ít oxy hơn, khiến việc thở khó khăn hơn. Mặc dù có những khó khăn này, con người trên khắp thế giới đã sống và làm việc ở vùng núi hàng thế kỷ. Sống ở vùng núi có nhiều lợi ích cho sức khỏe. Sống trên đỉnh núi giúp bạn tránh xa ô nhiễm. Không khí bạn hít thở trong lành hơn. Có những nơi bạn không thể đi ô tô hay xe máy, nên bạn phải đi bộ. Đi bộ lên xuống đồi núi giúp bạn luôn năng động. Cuối cùng, người miền núi khá giản dị và thân thiện. Họ sống một cuộc sống yên bình."},
+g3:{title:"Passage 3 · Social Networking",text:"Social networking is a technology that is becoming more and more {13} these days because of how user-friendly it is. Social media websites like Facebook, Instagram, Twitter, and others {14} people to communicate with one another across distances. When we look {15} social media’s positive aspects, there {16} several advantages. Despite these clear benefits, social networking is viewed as one of society’s most damaging forces. {17} social media is not used responsibly, it can have detrimental effects on a person who is using it. In conclusion, social networking has both advantages and disadvantages. Social media is {18} when used excessively but useful if used productively.",
+fill:{13:"popular",14:"enable",15:"at",16:"are",17:"If",18:"harmful"},
+vi:"Mạng xã hội là một công nghệ ngày càng phổ biến hiện nay nhờ sự thân thiện với người dùng. Các trang mạng xã hội như Facebook, Instagram, Twitter và nhiều trang khác giúp mọi người giao tiếp với nhau dù ở xa. Khi nhìn vào mặt tích cực của mạng xã hội, có một số lợi ích. Tuy có những lợi ích rõ ràng này, mạng xã hội vẫn bị xem là một trong những tác nhân gây hại lớn nhất cho xã hội. Nếu không được sử dụng có trách nhiệm, mạng xã hội có thể gây tác hại cho người dùng. Tóm lại, mạng xã hội có cả ưu điểm lẫn nhược điểm. Mạng xã hội có hại khi dùng quá mức nhưng hữu ích nếu dùng hiệu quả."},
+r1:{title:"Passage 1 · Cửa Vạn Floating Fishing Village",text:"There is an ethnic group living in Ha Long Bay which is a UNESCO World Heritage site (W.H.S.) in Quang Ninh province, in the northeast of Viet Nam. It has got over 1,600 islands and islets. Among the many ancient fishing villages in Ha Long Bay, only Cua Van floating village remains. All the houses and buildings in the village float on huge wooden rafts. The villagers spend their days fishing and looking after the sea life. Then they sail to the mainland to trade their fish for things like food, drinking water or clothes. Most children go to floating schools and then spend the rest of their time learning important skills like swimming and fishing. They also help out their parents as much as they can. Although this lifestyle may seem strange to many people, it’s so wonderful to live among such natural beauty and know you are protecting it. The villagers are able to help preserve their beautiful bay because they live directly on the water.",
+vi:"Có một cộng đồng dân tộc sống ở Vịnh Hạ Long – Di sản Thế giới được UNESCO công nhận – thuộc tỉnh Quảng Ninh, phía đông bắc Việt Nam. Vịnh có hơn 1.600 đảo lớn nhỏ. Trong số nhiều làng chài cổ ở Vịnh Hạ Long, chỉ còn lại làng nổi Cửa Vạn. Tất cả nhà cửa và công trình trong làng đều nổi trên những bè gỗ khổng lồ. Dân làng dành cả ngày đánh cá và chăm sóc sinh vật biển. Sau đó họ đi thuyền vào đất liền để đổi cá lấy những thứ như thức ăn, nước uống hay quần áo. Hầu hết trẻ em học ở trường nổi, thời gian còn lại các em học những kỹ năng quan trọng như bơi và đánh cá. Các em cũng phụ giúp cha mẹ nhiều nhất có thể. Mặc dù lối sống này có vẻ lạ với nhiều người, thật tuyệt khi được sống giữa vẻ đẹp thiên nhiên như vậy và biết rằng mình đang bảo vệ nó. Dân làng có thể góp phần gìn giữ vịnh xinh đẹp vì họ sống ngay trên mặt nước."},
+r2:{title:"Passage 2 · Something Old, Something New",text:"Although there are various wedding styles in America, most weddings still follow certain traditions. One of those is an old saying that dates back to 19th century England about what a bride should wear or carry: “Something old, something new, something borrowed, something blue.”\nA bride wears something old to remind her of her family and the past. Some brides wear their mother’s wedding dress or a piece of her jewelry. Something new means good luck and hope for a happy future with her new husband. Again, this item may be the dress, but often it is a pair of new shoes. Something borrowed such as a friend’s handkerchief or a married friend’s bridal veil means the bride has friends and family who are willing to help her. Something blue is a symbol of trust and faith between the couple. These days, some brides are creative with this item by painting their fingernails a light blue color or wearing a blue garter on their leg. Another tradition says that the groom should take the garter after the ceremony and throw it to the single men. The man who catches it will be the next one to get married.",
+vi:"Mặc dù ở Mỹ có nhiều phong cách cưới khác nhau, hầu hết đám cưới vẫn theo một số truyền thống nhất định. Một trong số đó là câu nói xưa có từ nước Anh thế kỷ 19 về những thứ cô dâu nên mặc hoặc mang theo: “Một thứ cũ, một thứ mới, một thứ đi mượn, một thứ màu xanh.”\nCô dâu mặc một thứ cũ để nhắc nhớ về gia đình và quá khứ. Một số cô dâu mặc váy cưới của mẹ hoặc đeo một món trang sức của mẹ. Thứ mới tượng trưng cho may mắn và hy vọng về một tương lai hạnh phúc bên chồng. Món đồ này có thể là chiếc váy, nhưng thường là một đôi giày mới. Thứ đi mượn, như khăn tay của bạn hay khăn voan cưới của một người bạn đã lập gia đình, cho thấy cô dâu có bạn bè và gia đình sẵn lòng giúp đỡ. Thứ màu xanh là biểu tượng của sự tin tưởng và chung thủy giữa hai vợ chồng. Ngày nay, một số cô dâu sáng tạo với món đồ này bằng cách sơn móng tay xanh nhạt hoặc đeo nịt tất màu xanh ở chân. Một truyền thống khác nói rằng chú rể sẽ lấy chiếc nịt tất sau buổi lễ và ném cho các chàng trai độc thân. Người bắt được sẽ là người kết hôn tiếp theo."},
+r3:{title:"Passage 3 · Ha Long Bay & Cua Van (củng cố)",text:"There is an ethnic group living in Ha Long Bay which is a UNESCO World Heritage site in Quang Ninh province, in the northeast of Viet Nam. It has got over 1,600 islands and islets. Among the many ancient fishing villages in Ha Long Bay, only Cua Van floating village remains. All the houses and buildings in the village float on huge wooden rafts.\nThe villagers spend their days fishing and looking after the sea life. Then they sail to the mainland to trade their fish for things like food, drinking water or clothes. Most children go to floating schools and then spend the rest of their time learning important skills like swimming and fishing. They also help out their parents as much as they can. This lifestyle may seem strange to many people, but it’s so wonderful to live among such natural beauty and know you are protecting it. The villagers are able to help preserve their beautiful bay because they live directly on the water.",
+vi:"(Cùng nội dung với Passage 1.) Có một cộng đồng dân tộc sống ở Vịnh Hạ Long – Di sản Thế giới được UNESCO công nhận – thuộc tỉnh Quảng Ninh, phía đông bắc Việt Nam. Vịnh có hơn 1.600 đảo lớn nhỏ. Trong số nhiều làng chài cổ ở Vịnh Hạ Long, chỉ còn lại làng nổi Cửa Vạn. Tất cả nhà cửa đều nổi trên những bè gỗ khổng lồ.\nDân làng dành cả ngày đánh cá và chăm sóc sinh vật biển. Sau đó họ đi thuyền vào đất liền để đổi cá lấy thức ăn, nước uống hay quần áo. Hầu hết trẻ em học ở trường nổi, thời gian còn lại học bơi và đánh cá. Các em cũng phụ giúp cha mẹ nhiều nhất có thể. Lối sống này có vẻ lạ với nhiều người, nhưng thật tuyệt khi được sống giữa thiên nhiên đẹp như vậy và biết mình đang bảo vệ nó. Dân làng góp phần gìn giữ vịnh vì họ sống ngay trên mặt nước."}
+};
+
+const GUIDE={
+tr:`<h3>4 dạng viết lại câu</h3>
+<div class="rule"><b>Dạng 1 · Mệnh lệnh + and → If (điều kiện loại 1)</b><code>V…, and S + will V  →  If + S + V(s/es), S + will V</code><p>Practice…, and you will… → <i>If you practice…, you will…</i></p></div>
+<div class="rule"><b>Mệnh lệnh + or (nếu không thì) → If … not</b><code>V…, or S + will V  →  If + S + don't/doesn't + V, S + will V</code><p>Hurry up, or you will miss… → <i>If you don't hurry up, you will miss…</i></p></div>
+<div class="rule"><b>Dạng 2 · Don't / shouldn't → had better not</b><code>Don't + V  /  S + shouldn't + V  →  S + had better not + V (nguyên mẫu, KHÔNG có to)</code></div>
+<div class="rule"><b>Dạng 3 · because → so</b><code>S1 + V1 because S2 + V2  →  S2 + V2, so S1 + V1</code><p>because đi với <b>nguyên nhân</b>, so đi với <b>kết quả</b>. Giữ nguyên thì, đổi đại từ cho hợp.</p></div>
+<div class="rule"><b>Dạng 4 · Tính từ + danh từ → Động từ + trạng từ</b><code>S + be + a + more adj / adj-er + N(người) + than…  →  S + V + more adv / adv-er + than…</code><p>a careful driver → drives carefully · a fast swimmer → swims faster · a fluent English speaker → speaks English fluently</p></div>
+<p class="tip">Cách làm: gõ tiếp phần còn lại của câu sau phần cho sẵn (dấu phẩy, dấu chấm và viết hoa không bắt buộc; viết “don\'t” hay “do not” đều được). Bấm <b>Gợi ý</b> nếu bí — câu đó chỉ được nửa điểm XP.</p>`,
+wf:`<h3>Xác định từ loại theo vị trí</h3>
+<div class="rule"><b>Danh từ (N)</b><p>Sau a/an/the, tính từ sở hữu (my, its…), tính từ, giới từ (of, in…), lượng từ (some, many). Làm chủ ngữ trước động từ.</p><p><i>the development of · a long-standing tradition · a form of entertainment</i></p></div>
+<div class="rule"><b>Tính từ (Adj)</b><p>Trước danh từ; sau be, feel, seem, become; sau very/so/too/more.</p><p><i>an active life · feel stressed · so entertaining</i></p></div>
+<div class="rule"><b>Trạng từ (Adv)</b><p>Bổ nghĩa cho động từ hoặc cả câu (đứng đầu câu + dấu phẩy).</p><p><i>live peacefully · strongly believes · Traditionally, …</i></p></div>
+<div class="rule"><b>Động từ (V)</b><p>Sau chủ ngữ; sau to. Nhớ chia thì theo dấu hiệu!</p><p><i>this year / every day → hiện tại đơn (participates) · last year → quá khứ đơn (participated) · to + V nguyên mẫu (to strengthen)</i></p></div>
+<div class="rule"><b>Cặp dễ nhầm</b><p><b>-ing</b> (gây ra cảm xúc / tính chất của vật) ↔ <b>-ed</b> (người cảm thấy): entertaining / entertained, stressful / stressed.<br><b>developing</b> = đang phát triển ↔ <b>developed</b> = đã phát triển.<br><b>dis-/un-</b> mang nghĩa phủ định: disconnected, unpopular.</p></div>
+<div class="fam"><b>Họ từ cần nhớ</b><ul><li>act: action, activity, active</li><li>connect: connection, connected, disconnected</li><li>entertain: entertainment, entertaining, entertained</li><li>collect: collection, collector, collected</li><li>peace: peaceful, peacefully</li><li>develop: development, developing, developed</li><li>diverse: diversely, diversity</li><li>participate: participation, participant</li><li>stress: stressful, stressed</li><li>strong: strength, strengthen, strongly</li><li>ethnic: ethnical, ethnically</li><li>tradition: traditional, traditionally</li></ul></div>
+<p class="tip">Cách chơi: gõ <b>một từ</b> đúng dạng vào ô trống rồi bấm KIỂM TRA (hoặc Enter).</p>`,
+gf:`<h3>Đọc điền từ vào đoạn văn</h3>
+<div class="rule"><b>Bước 1</b><p>Đọc lướt cả đoạn để nắm chủ đề.</p></div>
+<div class="rule"><b>Bước 2 · Nhìn 4 đáp án</b><p>Nếu 4 đáp án là cùng một gốc từ (effective, effect, effectively…) → hỏi <b>từ loại</b>. Nếu là liên từ (because, so, if, although) → hỏi <b>quan hệ ý nghĩa</b>. Nếu là giới từ / động từ → hỏi <b>cụm từ cố định</b>.</p></div>
+<div class="rule"><b>Cụm từ hay gặp</b><p>keep fit · grow crops · look at · be good at · Why don't you + V? · enable sb to V · have to + V (phải) · Despite + N / Although + mệnh đề</p></div>
+<p class="tip">Ô trống đang hỏi được tô vàng trong đoạn văn. Bấm chọn 1 trong 4 đáp án rồi KIỂM TRA (hoặc bấm phím 1–4). Sau khi kiểm tra, bấm “Dịch đoạn văn” để xem nghĩa.</p>`,
+rd:`<h3>Đọc hiểu True / False & trắc nghiệm</h3>
+<div class="rule"><b>True / False</b><p>Gạch chân từ khóa trong câu hỏi (tên riêng, con số, hướng…), tìm câu tương ứng trong bài và so sánh <b>từng chi tiết</b>. Chỉ cần sai 1 chi tiết → FALSE.</p><p><i>southeast ≠ northeast · last ≠ next · something new ≠ something old</i></p></div>
+<div class="rule"><b>Ý chính / tiêu đề</b><p>Chọn đáp án bao quát cả bài, không chọn chi tiết nhỏ.</p></div>
+<div class="rule"><b>Từ quy chiếu (they, it…)</b><p>Thay từng đáp án vào chỗ “they” rồi đọc lại câu xem có hợp nghĩa không.</p></div>
+<p class="tip">Cách làm: bấm chọn TRUE/FALSE hoặc A–D rồi bấm KIỂM TRA.</p>`,
+mc:`<h3>Trắc nghiệm tổng hợp – các điểm hay gặp</h3>
+<div class="rule"><b>Mạo từ</b><p><b>a</b> + phụ âm, <b>an</b> + nguyên âm (nhắc lần đầu). <b>the</b>: đã xác định, số thứ tự (the first), duy nhất. Ø: danh từ số nhiều / không đếm được nói chung.</p></div>
+<div class="rule"><b>Thì</b><p>in 1995 / last week → quá khứ đơn · every year → hiện tại đơn · If + hiện tại đơn, will + V.</p></div>
+<div class="rule"><b>Động từ + to V / V-ing</b><p>decide + to V · enjoy/avoid/mind + V-ing · be good at + N/V-ing</p></div>
+<div class="rule"><b>Câu ghép</b><p>, so (vì vậy) · ; therefore, (vì vậy) · ; however, (tuy nhiên) · because (vì) · although (mặc dù)</p></div>
+<div class="rule"><b>Từ vựng Unit 4–5</b><p>costume (trang phục) · custom (phong tục) · communal house (nhà rông) · heritage site (di sản) · family reunion (sum họp) · release carps (thả cá chép) · follow the tradition</p></div>
+<div class="rule"><b>Giao tiếp</b><p>Được khen / chúc mừng → <i>Thank you / That's very kind of you!</i> · “Don't mention it” chỉ dùng đáp lại lời <b>cảm ơn</b>.</p></div>
+<p class="tip">Cách làm: bấm chọn đáp án A–D (hoặc phím 1–4) rồi bấm KIỂM TRA.</p>`,
+pr:`<h3>Phát âm đuôi -ed</h3>
+<div class="rule"><b>/ɪd/</b><p>sau âm /t/, /d/: wanted, needed, decided</p></div>
+<div class="rule"><b>/t/</b><p>sau âm vô thanh /p, k, f, s, ʃ, tʃ, θ/: looked, washed, laughed (gh đọc /f/)</p></div>
+<div class="rule"><b>/d/</b><p>các trường hợp còn lại: designed, prayed, raised, weaved</p></div>
+<h3>Nguyên âm hay hỏi</h3>
+<div class="rule"><b>oo</b><p>/uː/: cool, tool, moon, soon, school, choose · /ʊ/: good, wood, cook, look</p></div>
+<div class="rule"><b>i</b><p>/ɪ/: fit, music, spring, drink · /aɪ/: like, rice</p></div>
+<h3>Trọng âm</h3>
+<div class="rule"><b>Quy tắc nhanh</b><p>Danh từ / tính từ 2 âm tiết: thường âm 1 (expert, water). Động từ 2 âm tiết: thường âm 2 (begin, respect).<br>Đuôi <b>-tion, -sion, -ity, -ic</b>: trọng âm rơi vào âm ngay trước (traDItion, deCIsion, miNOrity).<br>Đuôi <b>-eer, -esque, -oo</b> nhận trọng âm (volunTEER, picturESQUE, bamBOO).</p></div>
+<p class="tip">Cách làm: bấm chọn từ có phần gạch chân / trọng âm khác các từ còn lại. Trong phần giải thích, âm tiết in HOA = âm tiết nhận trọng âm.</p>`
+};
+
+const T=(q,pre,ans,x,vi,ex)=>({t:"build",q,pre,ans,x,vi,ex});
+const W=(s,root,ans,vi,ex)=>({t:"type",s,root,ans:[].concat(ans),vi,ex});
+const M=(q,opts,a,vi,ex,p)=>({t:"mc",q,opts,a,vi,ex,p});
+const F=(q,a,vi,ex,p)=>({t:"mc",q,opts:["TRUE","FALSE"],a:a?0:1,vi,ex,p,tf:1});
+
+const TR=[
+T("Practice speaking English every day, and you will become more fluent.","If you","practice speaking English every day, you will become more fluent.",["would","practices"],"Nếu bạn luyện nói tiếng Anh mỗi ngày, bạn sẽ nói trôi chảy hơn.","Dạng 1: <b>Mệnh lệnh + and + S + will V</b> → <b>If + S + V (hiện tại đơn), S + will V</b>. Chủ ngữ “you” ẩn trong câu mệnh lệnh được đưa vào mệnh đề If. Với “you” thì giữ nguyên <b>practice</b> (không thêm s)."),
+T("Leave the house early, and we won't miss the morning train.","If we","leave the house early, we won't miss the morning train.",["will","leaves"],"Nếu chúng ta rời nhà sớm, chúng ta sẽ không lỡ chuyến tàu buổi sáng.","Dạng 1: If + S + V, S + will/won't V. Mệnh đề If dùng hiện tại đơn (<b>leave</b>, chủ ngữ we nên không thêm s); mệnh đề chính giữ <b>won't miss</b>."),
+T("Don’t stay up too late before an important exam.","You had better not","stay up too late before an important exam.",["to","don't"],"Bạn không nên thức quá khuya trước một kỳ thi quan trọng.","Dạng 2: <b>Don't + V</b> → <b>S + had better not + V nguyên mẫu</b>. Sau “had better not” KHÔNG dùng “to”."),
+T("Don’t throw trash into the river, especially plastic bags.","We had better not","throw trash into the river, especially plastic bags.",["to","throwing"],"Chúng ta không nên vứt rác xuống sông, đặc biệt là túi ni-lông.","Dạng 2: had better not + <b>V nguyên mẫu</b> (throw), không dùng throwing hay to throw. Phần còn lại giữ nguyên."),
+T("She gets up early every morning because she wants to do yoga.","She","wants to do yoga, so she gets up early every morning.",["because","wanted"],"Cô ấy muốn tập yoga nên cô ấy dậy sớm mỗi sáng.","Dạng 3: <b>because</b> + nguyên nhân → <b>Nguyên nhân, so + kết quả</b>. Nguyên nhân (wants to do yoga) đưa lên trước, kết quả (gets up early) đặt sau “so”. Giữ thì hiện tại đơn."),
+T("Tom saves his pocket money because he wants to buy a new bicycle.","Tom","wants to buy a new bicycle, so he saves his pocket money.",["because","save"],"Tom muốn mua một chiếc xe đạp mới nên cậu ấy để dành tiền tiêu vặt.","Dạng 3: Nguyên nhân (muốn mua xe) + <b>, so</b> + kết quả (để dành tiền). Chủ ngữ ở vế sau đổi thành đại từ “he”; động từ vẫn chia ngôi 3 số ít: <b>saves</b>."),
+T("Mr. Minh is a more careful driver than his son.","Mr. Minh drives","more carefully than his son.",["careful","better"],"Ông Minh lái xe cẩn thận hơn con trai ông.","Dạng 4: <b>a more + adj + N</b> → <b>V + more + adv</b>. driver → drives; careful → <b>carefully</b> (trạng từ dài nên dùng “more … than”)."),
+T("Lisa is a faster swimmer than anyone else in her class.","Lisa swims","faster than anyone else in her class.",["more","fastly"],"Lisa bơi nhanh hơn bất kỳ ai khác trong lớp.","Dạng 4: swimmer → swims. <b>fast</b> vừa là tính từ vừa là trạng từ (không có “fastly”); so sánh hơn của trạng từ ngắn: <b>faster</b>."),
+T("Spend more time revising the lesson, and we will get better grades.","If we","spend more time revising the lesson, we will get better grades.",["would","spends"],"Nếu chúng ta dành nhiều thời gian ôn bài hơn, chúng ta sẽ đạt điểm cao hơn.","Dạng 1: Mệnh lệnh + and → If + S + V, S + will V. Chủ ngữ “we” → <b>spend</b> (không thêm s)."),
+T("Don’t use bad words in conversations with others, especially with older people.","We had better not","use bad words in conversations with others, especially with older people.",["to","using"],"Chúng ta không nên dùng lời lẽ thô tục khi nói chuyện với người khác, đặc biệt là với người lớn tuổi.","Dạng 2: Don't + V → had better not + <b>V nguyên mẫu</b> (use)."),
+T("My friends turn off their mobile phones because they want to study better.","My friends","want to study better, so they turn off their mobile phones.",["because","wants"],"Các bạn tôi muốn học tốt hơn nên họ tắt điện thoại di động.","Dạng 3: because → so. Chủ ngữ “My friends” số nhiều → <b>want</b> (không thêm s). Vế kết quả: so they turn off…"),
+T("Mrs Ha is a more excellent guitar player than her father.","Mrs Ha plays","the guitar more excellently than her father.",["excellent","play"],"Bà Hà chơi đàn ghi-ta hay hơn bố của bà.","Dạng 4: guitar player → <b>plays the guitar</b> (nhạc cụ đi với “the”). excellent → <b>more excellently</b>."),
+T("Because John didn’t study hard, he didn’t pass the entrance exam. (so)","","John didn't study hard, so he didn't pass the entrance exam.",["because","doesn't"],"John không học chăm chỉ nên cậu ấy không đỗ kỳ thi tuyển sinh.","Dạng 3: Bỏ “Because”, giữ vế nguyên nhân ở đầu, thêm <b>, so</b> trước vế kết quả. Giữ thì quá khứ đơn (didn't)."),
+T("Don’t make noise in the library, especially during exam time.","We had better not","make noise in the library, especially during exam time.",["to","making"],"Chúng ta không nên làm ồn trong thư viện, đặc biệt là trong mùa thi.","Dạng 2: had better not + <b>make</b> (V nguyên mẫu). make noise = làm ồn."),
+T("He is a more fluent English speaker than his sister.","He speaks English","more fluently than his sister.",["fluent","better"],"Anh ấy nói tiếng Anh trôi chảy hơn chị/em gái của mình.","Dạng 4: <b>a more fluent English speaker</b> → <b>speaks English more fluently</b>. fluent có 2 âm tiết → trạng từ fluently là trạng từ dài, so sánh hơn dùng <b>more … than</b>."),
+T("Pay the electricity bill today or your electricity will be cut off.","If","you don't pay the electricity bill today, your electricity will be cut off.",["won't","doesn't"],"Hãy trả tiền điện hôm nay, nếu không bạn sẽ bị cắt điện. → Nếu bạn không trả tiền điện hôm nay, bạn sẽ bị cắt điện.","<b>Mệnh lệnh + or</b> (nếu không thì) → <b>If + S + don't + V</b> (phủ định). Khác với “and” ở Dạng 1 giữ khẳng định. Chủ ngữ “you” → don't (không phải doesn't)."),
+T("Hurry up, or you will miss the bus to the ethnic minority village.","If you","don't hurry up, you will miss the bus to the ethnic minority village.",["won't","and"],"Nếu bạn không nhanh lên, bạn sẽ lỡ chuyến xe buýt đến bản làng dân tộc thiểu số.","Mệnh lệnh + <b>or</b> → If + S + <b>don't</b> + V, S + will V."),
+T("You shouldn’t take photos inside the temple during the ceremony.","You had better","not take photos inside the temple during the ceremony.",["to","shouldn't"],"Bạn không nên chụp ảnh bên trong đền trong suốt buổi lễ.","<b>shouldn't + V</b> = <b>had better not + V</b>. Phần cho sẵn là “You had better”, nên câu trả lời bắt đầu bằng <b>not</b>."),
+T("Because the weather in the mountains is cold, many ethnic families weave warm clothes.","The weather in the mountains","is cold, so many ethnic families weave warm clothes.",["because","are"],"Thời tiết vùng núi lạnh nên nhiều gia đình dân tộc dệt quần áo ấm.","Dạng 3: bỏ Because, thêm <b>, so</b> trước kết quả. Chủ ngữ “The weather” số ít → <b>is</b>."),
+T("Linh is a more careful writer of English essays than Minh.","Linh writes","English essays more carefully than Minh.",["careful","writer"],"Linh viết bài luận tiếng Anh cẩn thận hơn Minh.","Dạng 4: writer of English essays → <b>writes English essays</b>; careful → <b>more carefully</b>. Tân ngữ (English essays) đứng ngay sau động từ, trước trạng từ.")
+];
+
+const WF=[
+W("Students should take part in outdoor ___ to stay healthy.","act","activities","Học sinh nên tham gia các hoạt động ngoài trời để giữ sức khỏe.","Sau tính từ <b>outdoor</b> cần <b>danh từ</b>. “outdoor activities” = các hoạt động ngoài trời, dùng số nhiều vì nói chung."),
+W("My grandfather is over 70, but he still leads a very ___ life.","act","active","Ông tôi đã ngoài 70 nhưng vẫn sống rất năng động.","Sau <b>very</b> và trước danh từ <b>life</b> cần <b>tính từ</b>: lead an active life = sống năng động."),
+W("I couldn't join the online class because the internet ___ was too weak.","connect","connection","Tôi không thể vào lớp học trực tuyến vì kết nối mạng quá yếu.","Trước động từ <b>was</b> cần <b>danh từ</b> làm chủ ngữ: the internet connection = kết nối mạng."),
+W("After moving to a new city, he felt ___ from his old friends.","connect","disconnected","Sau khi chuyển đến thành phố mới, anh ấy cảm thấy mất kết nối với bạn cũ.","Sau <b>felt</b> cần <b>tính từ</b> chỉ cảm giác (-ed). Nghĩa là “xa cách, mất liên lạc” nên dùng tiền tố phủ định <b>dis-</b>: disconnected."),
+W("Listening to music is a popular form of ___ for many teenagers.","entertain","entertainment","Nghe nhạc là một hình thức giải trí phổ biến của nhiều thanh thiếu niên.","Sau giới từ <b>of</b> cần <b>danh từ</b>: a form of entertainment = một hình thức giải trí."),
+W("The cartoon was so ___ that the kids couldn't stop laughing.","entertain","entertaining","Bộ phim hoạt hình thú vị đến mức bọn trẻ cười không ngớt.","Cấu trúc <b>so + adj + that</b>. Chủ ngữ là vật (cartoon) <b>gây ra</b> sự thích thú → tính từ đuôi <b>-ing</b>."),
+W("My uncle is a famous ___ who owns hundreds of rare coins.","collect","collector","Chú tôi là một nhà sưu tầm nổi tiếng sở hữu hàng trăm đồng xu quý hiếm.","Sau tính từ <b>famous</b> cần danh từ; “who owns…” cho biết đây là <b>người</b> → collector (nhà sưu tầm)."),
+W("The villagers live ___ in harmony with nature.","peace","peacefully","Dân làng sống yên bình, hòa hợp với thiên nhiên.","Bổ nghĩa cho động từ <b>live</b> → cần <b>trạng từ</b>: peacefully."),
+W("Modern technology has contributed greatly to the ___ of agriculture.","develop","development","Công nghệ hiện đại đã đóng góp rất lớn vào sự phát triển của nông nghiệp.","Giữa <b>the … of</b> cần <b>danh từ</b>: the development of = sự phát triển của."),
+W("Vietnam is famous for its cultural ___, with 54 ethnic groups living together.","diverse","diversity","Việt Nam nổi tiếng về sự đa dạng văn hóa với 54 dân tộc cùng chung sống.","Sau tính từ sở hữu <b>its</b> + tính từ <b>cultural</b> cần <b>danh từ</b>: cultural diversity = sự đa dạng văn hóa."),
+W("Living in the countryside is much more ___ than living in a noisy city.","peace","peaceful","Sống ở nông thôn yên bình hơn nhiều so với sống ở thành phố ồn ào.","Sau <b>is</b> và trong cấu trúc so sánh <b>more + adj + than</b> → cần <b>tính từ</b>: peaceful."),
+W("My sister has a large ___ of stamps from many different countries.","collect","collection","Chị tôi có một bộ sưu tập tem lớn từ nhiều quốc gia khác nhau.","<b>a large ___ of</b> → danh từ chỉ vật: collection = bộ sưu tập."),
+W("The population of Vietnam contains a rich ___ of ethnic groups.","diverse","diversity","Dân số Việt Nam bao gồm sự đa dạng phong phú của các dân tộc.","<b>a rich ___ of</b> → cần <b>danh từ</b>: diversity."),
+W("Lan ___ believes that life in the countryside is healthier because the air is fresher.","strong","strongly","Lan tin chắc rằng cuộc sống ở nông thôn tốt cho sức khỏe hơn vì không khí trong lành hơn.","Đứng trước và bổ nghĩa cho động từ <b>believes</b> → cần <b>trạng từ</b>: strongly (một cách mạnh mẽ / tin chắc)."),
+W("It’s very ___ to watch these movies. I think you should watch them.","entertain","entertaining","Xem những bộ phim này rất thú vị. Mình nghĩ bạn nên xem.","<b>It's very + adj + to V</b>. Việc xem phim mang tính chất giải trí, gây thích thú → <b>-ing</b>: entertaining."),
+W("My daughter this year actively ___ in the creation of the artwork.","participant","participates","Năm nay con gái tôi tích cực tham gia vào việc sáng tạo tác phẩm nghệ thuật.","Sau chủ ngữ “My daughter” và trạng từ <b>actively</b> còn thiếu <b>động từ chính</b>: participant (người tham gia) → participate.<br><b>Chia thì:</b> “this year” ở đây chỉ một khoảng thời gian chung (cả năm nay), diễn tả việc thường xuyên → <b>hiện tại đơn</b>. Chủ ngữ ngôi 3 số ít → <b>participates</b>.<br>⚠️ Không dùng hiện tại tiếp diễn “is participating”: câu không có “is” và ô trống chỉ điền <b>một từ</b>; hơn nữa không có dấu hiệu “now / at the moment”.<br>So sánh câu 24: “last year” → participated."),
+W("Wearing new clothes on Tet is a long-standing ___ in Vietnam.","traditional","tradition","Mặc quần áo mới vào dịp Tết là một truyền thống lâu đời ở Việt Nam.","<b>a + adj (long-standing) + N</b> → cần <b>danh từ</b>: tradition."),
+W("Minh and his colleagues are very good at coping in ___ situations.","stress","stressful","Minh và các đồng nghiệp rất giỏi xoay xở trong những tình huống căng thẳng.","Trước danh từ <b>situations</b> cần <b>tính từ</b>. Tình huống <b>gây</b> căng thẳng → stressful (stressed dùng cho người cảm thấy căng thẳng)."),
+W("Vietnam is a country of great cultural ___ with 54 ethnic groups.","diverse","diversity","Việt Nam là đất nước có sự đa dạng văn hóa lớn với 54 dân tộc.","<b>great cultural ___</b>: sau 2 tính từ cần <b>danh từ</b>: diversity."),
+W("The Pa Then believe that the god of fire brings them ___ and prosperity.","peaceful","peace","Người Pà Thẻn tin rằng thần lửa mang lại cho họ sự bình an và thịnh vượng.","<b>and</b> nối hai từ cùng loại; <b>prosperity</b> là danh từ → cần <b>danh từ</b>: peace."),
+W("In the Asian region, China and Vietnam are home to many different ___ groups.","ethnicity","ethnic","Ở khu vực châu Á, Trung Quốc và Việt Nam là nơi sinh sống của nhiều dân tộc khác nhau.","Trước danh từ <b>groups</b> cần <b>tính từ</b>: ethnic groups = các dân tộc."),
+W("She's very good at coping in ___ situations.","stress","stressful","Cô ấy rất giỏi xoay xở trong những tình huống căng thẳng.","Trước danh từ <b>situations</b> → tính từ chỉ tính chất (gây căng thẳng): stressful."),
+W("___, the Mid-Autumn Festival is celebrated on the 15th day of the eighth lunar month.","traditional",["traditionally"],"Theo truyền thống, Tết Trung thu được tổ chức vào ngày rằm tháng Tám âm lịch.","Đứng <b>đầu câu, trước dấu phẩy</b>, bổ nghĩa cho cả câu → <b>trạng từ</b>: Traditionally (nhớ viết hoa chữ cái đầu)."),
+W("The women actively ___ in the creation of the artwork last year.","participant","participated","Năm ngoái, những người phụ nữ đã tích cực tham gia vào việc sáng tạo tác phẩm nghệ thuật.","Cần <b>động từ chính</b>; dấu hiệu <b>last year</b> → quá khứ đơn: participated."),
+W("Many ___ nations are facing economic challenges due to the global crisis.","develop","developing","Nhiều nước đang phát triển đang đối mặt với những thách thức kinh tế do khủng hoảng toàn cầu.","Trước danh từ <b>nations</b> cần <b>tính từ</b>. Có hai lựa chọn: <b>developing</b> (đang phát triển) và <b>developed</b> (đã phát triển). Câu nói các nước đang gặp khó khăn kinh tế vì khủng hoảng → nền kinh tế còn yếu, dễ bị ảnh hưởng → <b>developing nations</b> = các nước đang phát triển.<br>⚠️ Không chọn developed (các nước đã phát triển, kinh tế mạnh)."),
+W("The Pa Then believe that the god of fire brings them ___ and prosperity. (ôn lại)","peaceful","peace","Người Pà Thẻn tin rằng thần lửa mang lại cho họ sự bình an và thịnh vượng.","Giống câu 20: “and” nối với danh từ <b>prosperity</b> → danh từ <b>peace</b>."),
+W("Many teenagers feel ___ because of too much homework and exam pressure.","stress","stressed","Nhiều thanh thiếu niên cảm thấy căng thẳng vì quá nhiều bài tập và áp lực thi cử.","Sau <b>feel</b> cần tính từ. Chủ ngữ là <b>người cảm thấy</b> → đuôi <b>-ed</b>: stressed."),
+W("Farmers in this region grow crops ___ to supply the local markets.","diverse","diversely","Nông dân vùng này trồng trọt đa dạng để cung cấp cho các chợ địa phương.","Bổ nghĩa cho động từ <b>grow</b> (grow crops ___) → cần <b>trạng từ</b>: diversely."),
+W("She has a valuable ___ of ancient coins that she has gathered over the past ten years.","collect","collection","Cô ấy có một bộ sưu tập tiền xu cổ giá trị mà cô đã gom góp suốt mười năm qua.","<b>a valuable ___ of</b> → danh từ chỉ vật: collection."),
+W("Villagers join festivals to ___ their relationships.","strong","strengthen","Dân làng tham gia lễ hội để thắt chặt mối quan hệ của họ.","Sau <b>to</b> (chỉ mục đích) cần <b>động từ nguyên mẫu</b>: strong → strengthen (làm cho bền chặt hơn).")
+];
+
+const GF=[
+M("Choose the word for blank (1).",["them","they","theirs","their"],0,"…và một trong số đó là leo núi.","<b>one of + đại từ tân ngữ / danh từ số nhiều</b>: one of them (them = pastimes). they là chủ ngữ; theirs = của họ; their phải có danh từ theo sau.","g1"),
+M("Choose the word for blank (2).",["because","so","however","if"],3,"Nếu bạn leo núi ngoài trời, đó là cách tuyệt vời để tăng sức mạnh…","Câu điều kiện: <b>If</b> + S + V, S + V. “Nếu bạn leo núi ngoài trời…” mới hợp nghĩa.","g1"),
+M("Choose the word for blank (3).",["indoor","inside","within","among"],1,"…ở sân sau hoặc bên trong nhà.","Cần <b>giới từ</b> “bên trong” trước “your home”: <b>inside</b>. indoor là tính từ (indoor games); within = trong phạm vi/giới hạn; among = giữa nhiều người/vật.","g1"),
+M("Choose the word for blank (4).",["keep","take","go","give"],0,"…vẫn có thể giữ dáng và tận hưởng hoạt động này.","Cụm cố định <b>keep fit</b> = giữ dáng, giữ sức khỏe.","g1"),
+M("Choose the word for blank (5).",["effective","effect","effectively","effectiveness"],2,"…học cách leo và sử dụng dụng cụ một cách hiệu quả.","Bổ nghĩa cho động từ <b>use</b> → cần <b>trạng từ</b>: effectively.","g1"),
+M("Choose the word for blank (6).",["Why","How","What","Who"],0,"…sao bạn không thử hoạt động này nhỉ?","<b>Why don't you + V?</b> = Sao bạn không… ? (lời gợi ý, rủ rê).","g1"),
+M("Choose the word for blank (7).",["collect","grow","feed","upload"],1,"…không có đủ đất để trồng trọt hay chăn nuôi gia súc.","<b>grow crops</b> = trồng trọt. collect = thu thập, feed = cho ăn, upload = tải lên.","g2"),
+M("Choose the word for blank (8).",["because","when","so","although"],0,"Xây nhà cũng khó vì đất không bằng phẳng.","Vế sau (đất không bằng phẳng) là <b>nguyên nhân</b> khiến xây nhà khó → <b>because</b>.","g2"),
+M("Choose the word for blank (9).",["Although","But","Despite","Because"],2,"Mặc dù có những khó khăn này, con người vẫn sống ở vùng núi hàng thế kỷ.","Sau chỗ trống là <b>cụm danh từ</b> “these challenges” → <b>Despite</b> + N. Although phải đi với mệnh đề (S + V).","g2"),
+M("Choose the word for blank (10).",["a lot","many","a little","a few"],1,"Sống ở vùng núi có nhiều lợi ích cho sức khỏe.","<b>many + danh từ đếm được số nhiều</b> (benefits). “a lot” phải có “of”; a little đi với danh từ không đếm được; a few = một vài, không hợp ý liệt kê nhiều lợi ích.","g2"),
+M("Choose the word for blank (11).",["cannot","should","mustn't","have to"],3,"…không thể đi ô tô hay xe máy, nên bạn phải đi bộ.","Hoàn cảnh bắt buộc (không có đường cho xe) → <b>have to</b> = phải. should = nên (lời khuyên); mustn't = cấm; cannot = không thể (sai nghĩa).","g2"),
+M("Choose the word for blank (12).",["friend","unfriend","friendly","unfriendly"],2,"Người miền núi khá giản dị và thân thiện.","<b>and</b> nối với tính từ “simple” → cần <b>tính từ</b>. Câu sau “sống yên bình” mang nghĩa tích cực → <b>friendly</b>.","g2"),
+M("Choose the word for blank (13).",["excited","unpopular","popular","interesting"],2,"Mạng xã hội ngày càng phổ biến nhờ thân thiện với người dùng.","<b>become more and more + adj</b>: ngày càng… “vì dễ dùng” → ngày càng <b>popular</b> (phổ biến). excited dùng cho người; unpopular trái nghĩa.","g3"),
+M("Choose the word for blank (14).",["enable","connects","connecting","cannot"],0,"Các trang mạng xã hội… giúp mọi người giao tiếp với nhau dù ở xa.","Chủ ngữ số nhiều (websites… and others) → động từ nguyên mẫu. <b>enable sb to V</b> = giúp ai có thể làm gì. connects sai vì thêm s; connecting không phải động từ chính.","g3"),
+M("Choose the word for blank (15).",["at","for","in","on"],0,"Khi nhìn vào mặt tích cực của mạng xã hội…","<b>look at</b> = nhìn vào, xem xét. (look for = tìm kiếm)","g3"),
+M("Choose the word for blank (16).",["is","are","isn't","aren't"],1,"…có một số lợi ích.","<b>There are + danh từ số nhiều</b> (several advantages). Câu mang nghĩa khẳng định.","g3"),
+M("Choose the word for blank (17).",["Because","Although","If","While"],2,"Nếu không được sử dụng có trách nhiệm, mạng xã hội có thể gây hại…","Điều kiện → kết quả: <b>If</b> + S + V, S + can V.","g3"),
+M("Choose the word for blank (18).",["harmless","better","benefits","harmful"],3,"Mạng xã hội có hại khi dùng quá mức nhưng hữu ích nếu dùng hiệu quả.","Sau <b>is</b> cần tính từ. Có “<b>but</b> useful” → vế trước mang nghĩa ngược lại: <b>harmful</b> (có hại). harmless = vô hại.","g3")
+];
+
+const RD=[
+F("Ha Long Bay is located in Quang Ninh Province, in the southeast of Viet Nam.",0,"Vịnh Hạ Long nằm ở tỉnh Quảng Ninh, phía đông nam Việt Nam.","Bài viết: “in Quang Ninh province, in the <b>northeast</b> of Viet Nam” (đông bắc), không phải southeast (đông nam) → FALSE.","r1"),
+F("Cua Van is the only ancient floating fishing village that remains in Ha Long Bay.",1,"Cửa Vạn là làng chài nổi cổ duy nhất còn lại ở Vịnh Hạ Long.","Bài viết: “Among the many ancient fishing villages in Ha Long Bay, <b>only Cua Van floating village remains</b>.” → TRUE.","r1"),
+F("The villagers usually trade their fish to exchange food, drinking water or clothes.",1,"Dân làng thường đổi cá để lấy thức ăn, nước uống hay quần áo.","Bài viết: “they sail to the mainland to <b>trade their fish for things like food, drinking water or clothes</b>.” → TRUE.","r1"),
+F("Most children in Cua Van floating village spend the rest of their time catching fish.",0,"Hầu hết trẻ em ở làng nổi Cửa Vạn dành thời gian còn lại để bắt cá.","Bài viết: trẻ em dành thời gian còn lại để <b>learning important skills like swimming and fishing</b> (học các kỹ năng như bơi, đánh cá), không phải đi bắt cá → FALSE.","r1"),
+M("What is the passage mainly about?",["How Ha Long bay became a W.H.S.","The beauty of nature in Ha Long bay.","The life of people in Cua Van ancient village.","The natural features of Ha Long bay."],2,"Đoạn văn chủ yếu nói về điều gì?","Phần lớn bài kể về <b>cuộc sống của người dân làng Cửa Vạn</b>: nhà trên bè, đánh cá, trao đổi hàng, trẻ em học trường nổi… Các đáp án khác chỉ là chi tiết nhỏ hoặc không được nhắc đến.","r1"),
+M("The word “they” in “Then they sail to the mainland…” is closest in meaning to:",["the houses","the villagers","the builders","the schools"],1,"Từ “they” trong câu “Then they sail to the mainland…” chỉ ai?","Câu trước: “<b>The villagers</b> spend their days fishing…”. Người đi thuyền vào đất liền đổi cá chính là dân làng → they = the villagers.","r1"),
+F("The saying “something old, something new, something borrowed, something blue” dates back to 19th century England.",1,"Câu nói “một thứ cũ, một thứ mới…” có từ nước Anh thế kỷ 19.","Bài viết: “an old saying that <b>dates back to 19th century England</b>” → TRUE.","r2"),
+F("A bride wears something new to remind her of her family and the past.",0,"Cô dâu mặc một thứ mới để nhắc nhớ về gia đình và quá khứ.","Bài viết: “A bride wears <b>something old</b> to remind her of her family and the past.” Còn something new = may mắn và hy vọng → FALSE.","r2"),
+F("Something borrowed shows that the bride has friends and family who are willing to help her.",1,"Thứ đi mượn cho thấy cô dâu có bạn bè và gia đình sẵn lòng giúp đỡ.","Bài viết: “Something borrowed… means the bride has <b>friends and family who are willing to help her</b>.” → TRUE.","r2"),
+F("The man who catches the garter will be the last person to get married.",0,"Người đàn ông bắt được nịt tất sẽ là người cuối cùng kết hôn.","Bài viết: “The man who catches it will be <b>the next one</b> to get married.” next (tiếp theo) ≠ last (cuối cùng) → FALSE.","r2"),
+M("Which of the following is a good title for the text?",["Various types of weddings.","A wedding tradition and its meaning.","What should be worn on your wedding day.","How to plan a traditional wedding."],1,"Tiêu đề nào phù hợp cho bài đọc?","Bài giải thích <b>một truyền thống cưới</b> (something old, new, borrowed, blue) và <b>ý nghĩa</b> của từng thứ → B. Bài không bàn nhiều kiểu đám cưới hay cách lên kế hoạch.","r2"),
+M("Why do some brides wear a blue garter on their leg?",["Because too many brides paint their fingernails a light blue color.","Because it is a symbol of trust and faith between the bride and the groom.","To show how the couple can be lucky in their marriage.","To show how popular something blue is in a wedding."],1,"Tại sao một số cô dâu đeo nịt tất màu xanh ở chân?","Nịt tất xanh là “something blue”, mà bài viết nói: “Something blue is <b>a symbol of trust and faith between the couple</b>.”","r2"),
+F("Ha Long Bay is located in Quang Ninh Province, in the northeast of Viet Nam.",1,"Vịnh Hạ Long nằm ở tỉnh Quảng Ninh, phía đông bắc Việt Nam.","Bài viết: “in Quang Ninh province, in the <b>northeast</b> of Viet Nam” → TRUE. (So sánh với câu southeast ở Passage 1.)","r3"),
+F("Cua Van is the only ancient floating fishing village that remains in Ha Long Bay.",1,"Cửa Vạn là làng chài nổi cổ duy nhất còn lại ở Vịnh Hạ Long.","“<b>only Cua Van floating village remains</b>” → TRUE.","r3"),
+F("The villagers usually buy fish from the mainland and sell it to other people.",0,"Dân làng thường mua cá từ đất liền rồi bán cho người khác.","Ngược lại: dân làng <b>tự đánh cá</b> rồi mang vào đất liền <b>đổi lấy</b> thức ăn, nước uống, quần áo → FALSE.","r3"),
+F("Most children in Cua Van floating village attend floating schools.",1,"Hầu hết trẻ em ở làng nổi Cửa Vạn học ở trường nổi.","“Most children <b>go to floating schools</b>” (go to = attend) → TRUE.","r3"),
+M("The passage is mainly about:",["How Ha Long Bay became a UNESCO World Heritage.","The beauty of nature in Ha Long Bay.","The life of people in Cua Van ancient village.","The geographical features of Ha Long Bay."],2,"Đoạn văn chủ yếu nói về:","Ý chính là <b>cuộc sống của người dân làng Cửa Vạn</b> → C.","r3"),
+M("The word “they” in paragraph 2 (“Then they sail to the mainland…”) refers to:",["the houses","the villagers","the builders","the schools"],1,"Từ “they” ở đoạn 2 chỉ ai?","Đoạn 2 mở đầu bằng “<b>The villagers</b> spend their days fishing…”, sau đó “Then they sail…” → they = the villagers.","r3")
+];
+
+const MC=[
+M("Nowadays, many teenagers don’t ________ the tradition of living with their parents.",["try","follow","obey","take"],1,"Ngày nay, nhiều thanh thiếu niên không theo truyền thống sống cùng cha mẹ.","Cụm cố định <b>follow the tradition</b> = theo/giữ truyền thống. obey dùng cho luật lệ, mệnh lệnh."),
+M("Our headteacher is always ________ first person to arrive at the school every morning.",["the","Ø","a","an"],0,"Thầy hiệu trưởng luôn là người đến trường đầu tiên mỗi sáng.","Trước <b>số thứ tự</b> (first, second…) dùng <b>the</b>: the first person."),
+M("If tourists go to Sapa, they can distinguish people from different ethnic groups by their ______.",["costumes","livestock","highlands","staircases"],0,"Nếu du khách đến Sa Pa, họ có thể phân biệt người các dân tộc qua trang phục.","<b>costumes</b> = trang phục (truyền thống). livestock = gia súc, highlands = vùng cao, staircases = cầu thang."),
+M("______ is it from the centre to the Museum of Ethnology? ~ It’s about 7km.",["How long","How far","How often","How much"],1,"Từ trung tâm đến Bảo tàng Dân tộc học bao xa? – Khoảng 7 km.","Câu trả lời là <b>khoảng cách</b> (7km) → hỏi bằng <b>How far</b>. How long = bao lâu; How often = bao lâu một lần; How much = bao nhiêu (tiền/không đếm được)."),
+M("_______ are small circles of wool made around knitting needles.",["Pastimes","Magics","Stitches","Patterns"],2,"Mũi đan là những vòng len nhỏ tạo quanh que đan.","<b>stitch</b> = mũi đan/khâu. pastime = thú tiêu khiển, pattern = hoa văn, mẫu."),
+M("From the hilltop, visitors can see row after row of orange trees ______ to the horizon.",["running","expanding","enlarging","stretching"],3,"Từ đỉnh đồi, du khách thấy những hàng cam nối tiếp nhau trải dài tới tận chân trời.","<b>stretch to the horizon</b> = trải dài đến chân trời. expand/enlarge = mở rộng, phóng to (không dùng với hàng cây)."),
+M("His uncle ________ for the car factory in 1995.",["works","is working","worked","has worked"],2,"Chú của anh ấy làm việc cho nhà máy ô tô vào năm 1995.","Mốc thời gian <b>in 1995</b> đã qua → <b>quá khứ đơn</b>: worked."),
+M("Nam likes showing off his new things; ___, he often posts pictures on social media.",["because","therefore","although","however"],1,"Nam thích khoe đồ mới; vì vậy, cậu ấy thường đăng ảnh lên mạng xã hội.","Cấu trúc <b>; ___ ,</b> cần trạng từ liên kết. Vế sau là <b>kết quả</b> của vế trước → <b>therefore</b> (vì vậy). however = tuy nhiên (trái ngược)."),
+M("Many local villagers are good _____ farming techniques.",["at","for","to","on"],0,"Nhiều dân làng địa phương giỏi về kỹ thuật canh tác.","<b>be good at</b> + N/V-ing = giỏi về…"),
+M("A: How do you feel when you spend time with your mum? – B: ‘___________.’",["That sounds good","It lifts my mood","It’s on weekends","That’s not bad"],1,"A: Bạn cảm thấy thế nào khi dành thời gian với mẹ? – B: Nó làm tâm trạng mình tốt lên.","Câu hỏi về <b>cảm xúc</b> (How do you feel) → <b>It lifts my mood</b> (làm mình vui lên). “It's on weekends” trả lời cho “when”."),
+M("In Japan, visitors should take ____ their shoes at the entrance to all homes, and most businesses and hotels.",["off","at","in","to"],0,"Ở Nhật, du khách nên cởi giày ở lối vào mọi ngôi nhà và hầu hết cửa hàng, khách sạn.","<b>take off</b> = cởi (giày, áo…)."),
+M("Thank you. It was ________ very nice lunch.",["the","a","an","Ø"],1,"Cảm ơn bạn. Đó là một bữa trưa rất ngon.","Thường bữa ăn không dùng mạo từ, nhưng khi có <b>tính từ</b> đứng trước (very nice lunch) thì dùng <b>a</b>. “very” bắt đầu bằng phụ âm /v/ → a."),
+M("Tourists can visit Gia Lai to enjoy the gong _______.",["special","different","communal","festival"],3,"Du khách có thể đến Gia Lai để thưởng thức lễ hội cồng chiêng.","Sau “the gong” cần <b>danh từ</b>: gong festival = lễ hội cồng chiêng."),
+M("Does she know ______ language is spoken in Kenya?",["which","who","what","how"],0,"Cô ấy có biết ngôn ngữ nào được nói ở Kenya không?","<b>Which + danh từ</b>: hỏi lựa chọn trong một nhóm (các ngôn ngữ) → which language. (Trong văn nói “what language” cũng gặp, nhưng đáp án chuẩn của đề là which.) who hỏi người, how hỏi cách thức."),
+M("My grandfather ________ for the car factory in 1995.",["worked","was working","has worked","is working"],0,"Ông tôi làm việc cho nhà máy ô tô vào năm 1995.","<b>in 1995</b> → quá khứ đơn: worked."),
+M("If visitors go to Sapa, they can distinguish people from different ethnic groups by their _______.",["costumes","livestock","highlands","staircase"],0,"Nếu du khách đến Sa Pa, họ có thể phân biệt người các dân tộc qua trang phục.","costumes = trang phục; người các dân tộc được phân biệt qua trang phục đặc trưng."),
+M("Ms. Lan decided ______ a new laptop last week.",["buy","bought","buying","to buy"],3,"Cô Lan đã quyết định mua một chiếc máy tính xách tay mới vào tuần trước.","<b>decide + to V</b> = quyết định làm gì."),
+M("Minh worked hard, _______ he passed the exam easily.",["so","because","if","although"],0,"Minh học hành chăm chỉ nên cậu ấy đỗ kỳ thi một cách dễ dàng.","Vế sau (đỗ dễ dàng) là <b>kết quả</b> → <b>, so</b>."),
+M("Tet is important _____ the Kinh.",["to","with","from","of"],0,"Tết rất quan trọng đối với người Kinh.","<b>be important to sb</b> = quan trọng đối với ai."),
+M("Student A: Let me congratulate you on your cake! Student B: ______",["That’s my strong point!","Making cakes is not my forte.","Why do you say that?","That’s very kind of you!"],3,"A: Cho mình chúc mừng bạn về chiếc bánh nhé! – B: Bạn thật tốt bụng!","Đáp lại lời chúc mừng/khen ngợi một cách lịch sự → <b>That's very kind of you!</b>"),
+M("The tourists spent hours in _______ house to talk with local people.",["terraced","close","communal","awesome"],2,"Du khách đã dành hàng giờ ở nhà rông để trò chuyện với người dân địa phương.","<b>communal house</b> = nhà rông / nhà sinh hoạt cộng đồng. terraced field = ruộng bậc thang."),
+M("Hoi An Ancient Town has been recognized by UNESCO as a world _______.",["ethnic minorities","open-air market","heritage site","terraced field"],2,"Phố cổ Hội An đã được UNESCO công nhận là Di sản Thế giới.","<b>world heritage site</b> = di sản thế giới."),
+M("Doing the housework is ________ considered women’s duty in many Eastern countries.",["traditional","traditionally","tradition","traditionalism"],1,"Theo truyền thống, việc nhà được coi là bổn phận của phụ nữ ở nhiều nước phương Đông.","Đứng giữa <b>is … considered</b>, bổ nghĩa cho động từ → <b>trạng từ</b>: traditionally."),
+M("The local people here are good _____ farming techniques.",["at","for","to","on"],0,"Người dân địa phương ở đây giỏi về kỹ thuật canh tác.","<b>be good at</b>."),
+M("Local villagers ________ the Spring Festival on the 15th of January in the lunar calendar every year.",["will hold","are holding","held","hold"],3,"Dân làng tổ chức Lễ hội mùa xuân vào ngày 15 tháng Giêng âm lịch hằng năm.","Dấu hiệu <b>every year</b> → <b>hiện tại đơn</b>; chủ ngữ số nhiều → hold."),
+M("Our country has 54 ethnic _______.",["groups","levels","turkeys","fields"],0,"Nước ta có 54 dân tộc.","<b>ethnic groups</b> = các dân tộc."),
+M("Tay, Thai, and Hmong are ________ minorities in Viet Nam.",["traditional","ethnic","awesome","natural"],1,"Tày, Thái và Mông là các dân tộc thiểu số ở Việt Nam.","<b>ethnic minorities</b> = dân tộc thiểu số."),
+M("My brother tried to park his car but ________ space wasn't big enough.",["the","Ø","a","an"],0,"Anh tôi cố đỗ xe nhưng chỗ trống không đủ rộng.","“space” ở đây là chỗ đỗ cụ thể mà anh ấy đang định đỗ — <b>đã xác định</b> → the."),
+M("If Vietnamese families _______the bamboo pole in the front yard at Tet, it will help chase away bad luck.",["put","puts","will put","are putting"],0,"Nếu các gia đình Việt dựng cây nêu trước sân vào dịp Tết, nó sẽ giúp xua đuổi vận xui.","Câu điều kiện loại 1: <b>If + S + V (hiện tại đơn)</b>, S + will V. Chủ ngữ “families” số nhiều → put."),
+M("Student A: Ooh, what a great tie! Where did you get it? Student B: ______",["Oh, thank you! I got it at a shop in Le Loi Street.","Don’t mention it. I bought it at a shop in Ha Noi.","No, it doesn’t look great at all.","Yes, I like it very much."],0,"A: Ồ, cà vạt đẹp quá! Bạn mua ở đâu thế? – B: Cảm ơn bạn! Mình mua ở một cửa hàng trên phố Lê Lợi.","Vừa <b>cảm ơn lời khen</b> vừa <b>trả lời câu hỏi “ở đâu”</b> → A. “Don't mention it” dùng để đáp lại lời cảm ơn, không dùng khi được khen."),
+M("Many families have a ________ every New Year's Day.",["martial arts","table manners","chase away","family reunion"],3,"Nhiều gia đình sum họp vào mỗi ngày đầu năm mới.","have a <b>family reunion</b> = có buổi sum họp gia đình. table manners = phép ăn uống; martial arts = võ thuật."),
+M("It’s the ________ in that country for women to get married in white.",["habit","custom","costume","hobby"],1,"Ở đất nước đó, phụ nữ mặc đồ trắng khi kết hôn là phong tục.","<b>custom</b> = phong tục (của cả cộng đồng). habit = thói quen cá nhân; costume = trang phục; hobby = sở thích."),
+M("Parents ________ presents under the Christmas trees on Christmas day.",["maintain","place","release","pray"],1,"Cha mẹ đặt quà dưới cây thông Noel vào ngày Giáng sinh.","<b>place</b> = đặt. maintain = duy trì; release = thả; pray = cầu nguyện."),
+M("Many Vietnamese families ________ to give Ong Cong Ong Tao a ride to Heaven.",["release carps","unicorn dance","release lanterns","bad spirit"],0,"Nhiều gia đình Việt thả cá chép để tiễn ông Công ông Táo về trời.","Phong tục ngày 23 tháng Chạp: <b>release carps</b> = thả cá chép (cá chép là “phương tiện” đưa ông Táo về trời)."),
+M("A handshake is the most popular way ________ greeting in Britain.",["at","of","against","to"],1,"Bắt tay là cách chào hỏi phổ biến nhất ở Anh.","<b>a way of + V-ing</b> = cách làm gì: the way of greeting."),
+M("How many people were there at the family ________ last weekend?",["reunion","union","unit","united"],0,"Có bao nhiêu người ở buổi họp mặt gia đình cuối tuần trước?","<b>family reunion</b> = buổi sum họp gia đình. union = liên minh; unit = đơn vị."),
+M("My mother should buy some ________ for the house before Tet.",["decoratively","decorate","decorations","decorative"],2,"Mẹ tôi nên mua ít đồ trang trí cho ngôi nhà trước Tết.","Sau <b>some</b> và làm tân ngữ của “buy” → cần <b>danh từ</b> (số nhiều): decorations."),
+M("In Maori culture, it’s the _______for people to press their noses when it comes to greeting.",["customer","customize","customary","custom"],3,"Trong văn hóa Maori, chạm mũi khi chào hỏi là phong tục.","Sau mạo từ <b>the</b> cần <b>danh từ</b>: custom (phong tục). customary là tính từ (it's customary to…); customer = khách hàng."),
+M("Most young adults don’t ________ the tradition of living with their parents when they are eighteen.",["try","follow","obey","take"],1,"Hầu hết người trẻ không theo truyền thống sống cùng cha mẹ khi họ 18 tuổi.","<b>follow the tradition</b> = theo truyền thống."),
+M("In Japan, guests should take ________ their shoes at the entrance to all homes, and most businesses and hotels.",["off","at","in","to"],0,"Ở Nhật, khách nên cởi giày ở lối vào mọi ngôi nhà và hầu hết cửa hàng, khách sạn.","<b>take off</b> = cởi ra.")
+];
+
+const P=(q,opts,a,ex)=>({t:"mc",q,opts,a,ex,pron:1});
+const PRQ="Which word has the underlined part pronounced differently?";
+const STQ="Which word has a different stress pattern?";
+const PR=[
+P(PRQ,["wash[ed]","want[ed]","visit[ed]","start[ed]"],0,"washed /wɒʃt/ → -ed đọc <b>/t/</b> (sau âm /ʃ/).<br>wanted /ˈwɒntɪd/, visited /ˈvɪzɪtɪd/, started /ˈstɑːtɪd/ → <b>/ɪd/</b> (sau âm /t/)."),
+P(PRQ,["f[i]t","mus[i]c","l[i]ke","d[i]ffer"],2,"like /laɪk/ → <b>/aɪ/</b>.<br>fit /fɪt/, music /ˈmjuːzɪk/, differ /ˈdɪfə/ → <b>/ɪ/</b>."),
+P(PRQ,["need[ed]","collect[ed]","laugh[ed]","decid[ed]"],2,"laughed /lɑːft/ → <b>/t/</b> (gh đọc là /f/, âm vô thanh).<br>needed, collected, decided → <b>/ɪd/</b> (sau /t/, /d/)."),
+P(PRQ,["r[i]ce","spr[i]ng","m[i]neral","dr[i]nk"],0,"rice /raɪs/ → <b>/aɪ/</b>.<br>spring /sprɪŋ/, mineral /ˈmɪnərəl/, drink /drɪŋk/ → <b>/ɪ/</b>."),
+P(PRQ,["ch[oo]se","c[oo]l","g[oo]d","t[oo]l"],2,"good /ɡʊd/ → <b>/ʊ/</b> (ngắn).<br>choose /tʃuːz/, cool /kuːl/, tool /tuːl/ → <b>/uː/</b> (dài)."),
+P(PRQ,["design[ed]","preserv[ed]","sound[ed]","admir[ed]"],2,"sounded /ˈsaʊndɪd/ → <b>/ɪd/</b> (sau /d/).<br>designed, preserved, admired → <b>/d/</b>."),
+P(PRQ,["w[oo]d","m[oo]n","s[oo]n","l[oo]se"],0,"wood /wʊd/ → <b>/ʊ/</b>.<br>moon /muːn/, soon /suːn/, loose /luːs/ → <b>/uː/</b>."),
+P(PRQ,["look[ed]","cultivat[ed]","sound[ed]","unload[ed]"],0,"looked /lʊkt/ → <b>/t/</b> (sau /k/).<br>cultivated, sounded, unloaded → <b>/ɪd/</b>."),
+P(PRQ,["decorat[ed]","weav[ed]","pray[ed]","rais[ed]"],0,"decorated /ˈdekəreɪtɪd/ → <b>/ɪd/</b> (sau /t/).<br>weaved /wiːvd/, prayed /preɪd/, raised /reɪzd/ → <b>/d/</b>."),
+P(PRQ,["c[oo]k","g[oo]d","l[oo]k","sch[oo]l"],3,"school /skuːl/ → <b>/uː/</b>.<br>cook /kʊk/, good /ɡʊd/, look /lʊk/ → <b>/ʊ/</b>."),
+P(STQ,["expert","mention","worship","respect"],3,"respect /rɪˈSPEKT/ → trọng âm <b>âm 2</b>.<br>EXpert, MENtion, WORship → âm 1."),
+P(STQ,["confident","abandon","depressed","important"],0,"CONfident /ˈkɒnfɪdənt/ → <b>âm 1</b>.<br>aBANdon, dePRESSED, imPORtant → âm 2."),
+P(STQ,["tradition","collection","picturesque","developer"],2,"pictuRESQUE /ˌpɪktʃəˈresk/ → <b>âm 3</b> (đuôi -esque nhận trọng âm).<br>traDItion, colLECtion, deVEloper → âm 2 (trọng âm trước -tion)."),
+P(STQ,["pressure","decision","friendship","guidance"],1,"deCIsion /dɪˈsɪʒn/ → <b>âm 2</b> (trước -sion).<br>PRESsure, FRIENDship, GUIdance → âm 1."),
+P(STQ,["ethnic","bamboo","peaceful","wooden"],1,"bamBOO /bæmˈbuː/ → <b>âm 2</b> (đuôi -oo nhận trọng âm).<br>ETHnic, PEACEful, WOOden → âm 1."),
+P(STQ,["ceremony","festival","minority","offering"],2,"miNOrity /maɪˈnɒrəti/ → <b>âm 2</b> (trước -ity).<br>CEremony, FEStival, OFfering → âm 1."),
+P(STQ,["beautiful","wonderful","general","volunteer"],3,"volunTEER /ˌvɒlənˈtɪə/ → <b>âm 3</b> (đuôi -eer nhận trọng âm).<br>BEAUtiful, WONderful, GEneral → âm 1."),
+P(STQ,["begin","water","healthy","garlic"],0,"beGIN /bɪˈɡɪn/ → <b>âm 2</b> (động từ 2 âm tiết).<br>WAter, HEALthy, GARlic → âm 1.")
+];
+
+const UNITS=[
+{id:"tr",name:"Viết lại câu",sub:"Transformation · 20 câu",col:"#58cc02",dk:"#46a302",guide:"tr",lessons:[{id:"tr1",name:"Câu 1–10",items:TR.slice(0,10),start:1},{id:"tr2",name:"Câu 11–20",items:TR.slice(10),start:11}]},
+{id:"wf",name:"Dạng từ",sub:"Word form · 30 câu",col:"#1cb0f6",dk:"#1899d6",guide:"wf",lessons:[{id:"wf1",name:"Câu 1–15",items:WF.slice(0,15),start:1},{id:"wf2",name:"Câu 16–30",items:WF.slice(15),start:16}]},
+{id:"gf",name:"Đọc điền từ",sub:"Gap filling · 18 câu",col:"#ce82ff",dk:"#a568cc",guide:"gf",lessons:[{id:"gf1",name:"Mountain Climbing",items:GF.slice(0,6),start:1},{id:"gf2",name:"Living in the Mountains",items:GF.slice(6,12),start:7},{id:"gf3",name:"Social Networking",items:GF.slice(12),start:13}]},
+{id:"rd",name:"Đọc hiểu",sub:"True/False & trắc nghiệm · 18 câu",col:"#ff9600",dk:"#cc7800",guide:"rd",lessons:[{id:"rd1",name:"Làng chài Cửa Vạn",items:RD.slice(0,6),start:1},{id:"rd2",name:"Something Old, Something New",items:RD.slice(6,12),start:1},{id:"rd3",name:"Hạ Long (củng cố)",items:RD.slice(12),start:1}]},
+{id:"mc",name:"Trắc nghiệm tổng hợp",sub:"Multiple choice · 40 câu",col:"#ff4b4b",dk:"#d33131",guide:"mc",lessons:[{id:"mc1",name:"Câu 1–20",items:MC.slice(0,20),start:1},{id:"mc2",name:"Câu 21–40",items:MC.slice(20),start:21}]},
+{id:"pr",name:"Ngữ âm & trọng âm",sub:"Pronunciation & stress · 18 câu",col:"#2b70c9",dk:"#1f569c",guide:"pr",lessons:[{id:"pr1",name:"Phát âm 1–10",items:PR.slice(0,10),start:1},{id:"pr2",name:"Trọng âm 11–18",items:PR.slice(10),start:11}]}
+];
+
+</script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm=s=>String(s).replace(/[’‘]/g,"'").replace(/\s+/g," ").trim().replace(/[.!?]+$/,"").toLowerCase();
+const KEY="eng8-hk1-v1";
+let S={xp:0,best:{},wrong:[],days:[],streak:0};
+try{const v=JSON.parse(localStorage.getItem(KEY));if(v)S=Object.assign(S,v)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const UMAP={},LMAP={},IMAP={};
+UNITS.forEach(u=>u.lessons.forEach(l=>{LMAP[l.id]={u,l};l.items.forEach((it,i)=>{it.key=l.id+":"+i;it.num=l.start+i;it.unit=u;IMAP[it.key]=it;if(u.id==="gf")it.n=l.start+i})}));
+const TOTAL_L=UNITS.reduce((a,u)=>a+u.lessons.length,0);
+
+/* sound */
+let AC=null;
+function beep(ok){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime;(ok?[660,880]:[300,220]).forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=ok?"sine":"square";o.frequency.value=f;g.gain.setValueAtTime(.0001,t+i*.1);g.gain.exponentialRampToValueAtTime(ok?.18:.06,t+i*.1+.02);g.gain.exponentialRampToValueAtTime(.0001,t+i*.1+.16);o.connect(g).connect(AC.destination);o.start(t+i*.1);o.stop(t+i*.1+.18)})}catch(e){}}
+
+const icon=(id,sz=36)=>`<svg width="${sz}" height="${sz}"><use href="#${id}"/></svg>`;
+const fmtOpt=(o,pron)=>pron?esc(o).replace(/\[(.+?)\]/g,"<u>$1</u>"):esc(o);
+function show(id){["home","lesson","result"].forEach(x=>$("#"+x).classList.toggle("hide",x!==id));window.scrollTo(0,0)}
+
+/* HOME */
+function renderHome(){
+  $("#xp").textContent=S.xp;$("#streak").textContent=S.streak||0;
+  const done=Object.keys(S.best).filter(k=>LMAP[k]).length;
+  $("#ovbar").style.width=(done/TOTAL_L*100)+"%";$("#ovtxt").textContent=done+"/"+TOTAL_L;
+  $("#units").innerHTML=UNITS.map((u,ui)=>`<section class="unit" style="--c:${u.col};--dk:${u.dk}">
+    <div class="uhead" style="background:${u.col}"><div><p>Phần ${ui+1}</p><h2>${u.name}</h2><p>${u.sub}</p></div><button class="tipbtn" data-guide="${u.guide}">${icon("book",20)}Hướng dẫn</button></div>
+    <div class="path">${u.lessons.map((l,i)=>{const b=S.best[l.id];const off=[0,-70,70,-40][i%4];return `<button class="node ${b!=null?"done":""}" data-lesson="${l.id}" style="transform:translateX(${off}px)"><span class="btn3">${icon(b!=null?"crown":"star")}</span><span>${esc(l.name)}</span>${b!=null?`<em>Tốt nhất: ${b}%</em>`:""}</button>`}).join("")}</div></section>`).join("");
+  const n=S.wrong.filter(k=>IMAP[k]).length;
+  $("#revbox").innerHTML=`<div class="review"><svg width="54" height="50" viewBox="0 0 120 110"><use href="#nghe"/></svg><div><b>Ôn lại câu sai</b><small>${n?n+" câu bạn từng làm sai đang chờ ôn lại":"Chưa có câu sai nào. Làm bài để Nghé ghi lại nhé!"}</small></div><button class="b" id="revgo" ${n?"":"disabled"}>Ôn</button></div>`;
+  show("home");
+}
+document.addEventListener("click",e=>{
+  const g=e.target.closest("[data-guide]");if(g){openGuide(g.dataset.guide);return}
+  const l=e.target.closest("[data-lesson]");if(l){startLesson(l.dataset.lesson);return}
+  if(e.target.closest("#revgo"))startReview();
+});
+
+/* GUIDE */
+function openGuide(gid,onStart){
+  const u=UNITS.find(x=>x.guide===gid);
+  $("#sheet").style.setProperty("--c",u.col);
+  $("#sheet").innerHTML=`<header><svg width="40" height="36" viewBox="0 0 120 110"><use href="#nghe"/></svg><h2>Hướng dẫn: ${u.name}</h2><button class="x" id="gx" aria-label="Đóng">${icon("close",22)}</button></header><div class="gbody">${GUIDE[gid]}</div><footer><button class="b" id="gok">${onStart?"Bắt đầu":"Đã hiểu"}</button></footer>`;
+  $("#modal").classList.remove("hide");
+  const close=()=>{$("#modal").classList.add("hide");if(onStart)onStart()};
+  $("#gx").onclick=()=>{$("#modal").classList.add("hide");if(onStart)onStart()};
+  $("#gok").onclick=close;$("#gok").focus();
+}
+
+/* LESSON */
+let L=null;
+function startLesson(id){
+  const {u,l}=LMAP[id];
+  L={id,title:l.name,u,queue:l.items.map(it=>({it,retry:0})),total:l.items.length,done:0,first:0,miss:[],combo:0,xp:0,filled:{}};
+  const seen=(S.seenGuide||{});
+  if(!seen[u.guide]){seen[u.guide]=1;S.seenGuide=seen;save();openGuide(u.guide,()=>{show("lesson");next()})}
+  else{show("lesson");next()}
+}
+function startReview(){
+  const items=S.wrong.map(k=>IMAP[k]).filter(Boolean).slice(0,20);
+  if(!items.length)return;
+  L={id:"review",title:"Ôn câu sai",u:null,queue:items.map(it=>({it,retry:0})),total:items.length,done:0,first:0,miss:[],combo:0,xp:0,filled:{}};
+  show("lesson");next();
+}
+let cur=null,answer=null,checked=false,hinted=false;
+const N=s=>String(s||"").toLowerCase().replace(/[’‘`´]/g,"'").replace(/won't/g,"will not").replace(/can't|cannot/g,"can not").replace(/n't/g," not").replace(/[.,!?;:"“”()]/g," ").replace(/\s+/g," ").trim();
+function next(){
+  $("#lbar").style.width=(L.done/L.total*100)+"%";
+  if(!L.queue.length){finish();return}
+  cur=L.queue.shift();answer=null;checked=false;
+  const it=cur.it;
+  $("#foot").className="foot";$("#fb").classList.add("hide");$("#qbody").style.paddingBottom="";
+  $("#check").textContent="Kiểm tra";$("#check").disabled=true;$("#check").classList.remove("go");
+  $("#skip").classList.toggle("hide",false);
+  const unitName=it.unit.name;
+  let h=`<div class="kind" style="color:${it.unit.dk}">${esc(unitName)}<span class="num">Câu ${it.num}</span>${cur.retry?'<span class="num">Làm lại</span>':""}</div>`;
+  hinted=false;
+  const L4="ABCD";
+  if(it.t==="build"){
+    const first=it.ans.split(" ").slice(0,2).join(" ");
+    h+=`<div class="qtitle">Viết lại câu sao cho nghĩa không đổi</div>
+    <div class="orig"><svg class="mascot" viewBox="0 0 120 110"><use href="#nghe"/></svg><div class="bubble">${esc(it.q)}</div></div>
+    <label class="wr" for="inp"><span class="pre">${it.pre?"➔ "+esc(it.pre):"➔"}</span><textarea id="inp" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Gõ tiếp phần còn lại của câu…"></textarea></label>
+    <div class="hintrow"><button class="hbtn" id="hint">Gợi ý</button><span class="hint hide" id="hintx">Câu trả lời bắt đầu bằng: <b>${esc(first)} …</b></span></div>`;
+  }else if(it.t==="type"){
+    const parts=esc(it.s).split("___");
+    h+=`<div class="qtitle">Điền dạng đúng của từ trong ngoặc</div><div class="sent">${parts[0]}<input id="inp" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Đáp án">${parts[1]||""} <span class="root">${esc(it.root)}</span></div>`;
+  }else{
+    if(it.p)h+=passageHTML(it);
+    const tf=it.tf,pron=it.pron;
+    const title=tf?`True or False?<br><span style="font-weight:700">${esc(it.q)}</span>`:it.n?`Chọn từ thích hợp cho chỗ trống (${it.n})`:esc(it.q);
+    h+=`<div class="qtitle">${title}</div>
+    <div class="opts ${tf?"tf":""} ${pron?"big":""}" id="opts">${it.opts.map((o,i)=>`<button class="opt" data-i="${i}"><span class="k">${tf?(i?"F":"T"):L4[i]}</span><span>${fmtOpt(o,pron)}${tf?(i?" – Sai":" – Đúng"):""}</span></button>`).join("")}</div>`;
+  }
+  $("#qbody").innerHTML=h;$("#qbody").classList.remove("pop");void $("#qbody").offsetWidth;$("#qbody").classList.add("pop");
+  const inp=$("#inp");if(inp){inp.oninput=()=>{answer=inp.value;$("#check").disabled=!inp.value.trim()};setTimeout(()=>inp.focus(),50)}
+  if(it.t==="mc")$("#opts").onclick=e=>{const b=e.target.closest(".opt");if(!b||checked)return;document.querySelectorAll(".opt").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");answer=+b.dataset.i;$("#check").disabled=false};
+  const hb=$("#hint");if(hb)hb.onclick=()=>{hinted=true;$("#hintx").classList.remove("hide");hb.classList.add("hide");inp.focus()};
+  $("#combo").textContent=L.combo>=3?L.combo+" liên tiếp!":"";
+}
+function passageHTML(it){
+  const P=PASS[it.p];
+  let t=esc(P.text).replace(/\{(\d+)\}/g,(m,k)=>{k=+k;if(k===it.n)return `<mark>(${k}) ______</mark>`;if(L.filled[k])return `<span class="fill">(${k}) ${esc(P.fill[k])}</span>`;return `(${k}) ______`});
+  return `<details class="passage" open><summary>${esc(P.title)}</summary><div class="ptext" id="ptext">${t}</div><div class="pvi hide" id="pvi"><b>Bản dịch:</b>\n${esc(P.vi)}</div></details>`;
+}
+function correctText(it){
+  if(it.t==="build")return esc((it.pre?it.pre+" ":"")+it.ans);
+  if(it.t==="type")return esc(it.ans[0]);
+  return (it.tf?"":"ABCD"[it.a]+". ")+fmtOpt(it.opts[it.a],it.pron);
+}
+function mcIndex(it,v){
+  v=N(v);
+  if(it.tf){if(["t","true","đúng","dung","d"].includes(v))return 0;if(["f","false","sai","s"].includes(v))return 1;return -1}
+  if(/^[a-d]$/.test(v))return "abcd".indexOf(v);
+  return it.opts.findIndex(o=>N(o.replace(/[\[\]]/g,""))===v);
+}
+function check(skipped){
+  const it=cur.it;let ok=false;
+  if(!skipped){
+    if(it.t==="build")ok=N(answer)===N(it.ans)||N(answer)===N(it.pre+" "+it.ans);
+    else if(it.t==="type")ok=it.ans.some(x=>N(x)===N(answer));
+    else ok=answer===it.a;
+  }
+  checked=true;beep(ok);
+  const inp=$("#inp");
+  if(inp){inp.readOnly=true;inp.classList.add(ok?"ok":"bad");if(!ok)inp.parentElement.classList.add("shake")}
+  if(it.t==="mc"){document.querySelectorAll(".opt").forEach((b,i)=>{if(i===it.a)b.classList.add("right");else if(i===answer)b.classList.add("wrong");b.classList.remove("sel")});if(!ok)$("#opts").classList.add("shake")}
+  if(ok){
+    L.done++;L.combo++;const g=(cur.retry||hinted)?5:10;L.xp+=g;if(!cur.retry)L.first++;
+    S.wrong=S.wrong.filter(k=>k!==it.key);
+  }else{
+    L.combo=0;if(!cur.retry){L.miss.push(it);}
+    if(!S.wrong.includes(it.key))S.wrong.push(it.key);
+    L.queue.push({it,retry:1});
+  }
+  if(it.n&&ok)L.filled[it.n]=1;
+  save();
+  $("#lbar").style.width=(L.done/L.total*100)+"%";
+  $("#combo").textContent=L.combo>=3?L.combo+" liên tiếp!":"";
+  const yours=!ok&&!skipped&&it.t!=="mc"?`<p><span class="lab">Bạn trả lời:</span> ${esc(answer||"")}</p>`:"";
+  const praise=["Chính xác!","Tuyệt vời!","Giỏi lắm!","Xuất sắc!"][Math.floor(Math.random()*4)];
+  $("#fb").innerHTML=`<h3>${ok?praise:skipped?"Đáp án là:":"Chưa đúng rồi"}</h3>${yours}<p><span class="lab">Đáp án đúng:</span> ${correctText(it)}</p>${it.vi?`<p><span class="lab">Dịch nghĩa:</span> ${esc(it.vi)}</p>`:""}<div class="ex"><span class="lab">Giải thích:</span> ${it.ex}</div>${it.p?`<p style="margin-top:8px"><button class="b ghost" id="tvi" style="min-height:40px;padding:6px 14px;font-size:14px">Dịch đoạn văn</button></p>`:""}${!ok?`<p style="font-size:14px;opacity:.8">Câu này sẽ quay lại ở cuối bài để bạn làm lại.</p>`:""}`;
+  $("#fb").classList.remove("hide");$("#fb").scrollTop=0;
+  $("#foot").className="foot "+(ok?"ok":"bad");
+  $("#skip").classList.add("hide");
+  $("#check").textContent="Tiếp tục";$("#check").disabled=false;$("#check").classList.add("go");
+  if(it.p){
+    if(ok&&it.n){const m=document.querySelector("#ptext mark");if(m){m.outerHTML=`<span class="fill">(${it.n}) ${esc(PASS[it.p].fill[it.n])}</span>`}}
+    $("#tvi").onclick=()=>{const d=document.querySelector(".passage");d.open=true;$("#pvi").classList.toggle("hide");d.scrollIntoView({block:"start",behavior:"smooth"})};
+  }
+  $("#qbody").style.paddingBottom=($("#foot").offsetHeight+24)+"px";
+  $("#check").focus();
+}
+$("#check").onclick=()=>{if(checked)next();else check(false)};
+$("#skip").onclick=()=>{if(!checked)check(true)};
+$("#quit").onclick=()=>{renderHome()};
+document.addEventListener("keydown",e=>{
+  if(!$("#lesson").classList.contains("hide")&&cur&&cur.it.t==="mc"&&!checked&&/^[1-4]$/.test(e.key)){const b=document.querySelectorAll(".opt")[+e.key-1];if(b){b.click();return}}
+  if($("#lesson").classList.contains("hide")||!$("#modal").classList.contains("hide"))return;
+  if(e.key==="Enter"){if(!$("#check").disabled){e.preventDefault();$("#check").click()}return}
+});
+
+/* RESULT */
+function finish(){
+  const pct=Math.round(L.first/L.total*100);
+  S.xp+=L.xp;
+  const today=new Date().toISOString().slice(0,10);
+  if(S.last!==today){const y=new Date(Date.now()-864e5).toISOString().slice(0,10);S.streak=S.last===y?(S.streak||0)+1:1;S.last=today}
+  if(L.id!=="review")S.best[L.id]=Math.max(S.best[L.id]||0,pct);
+  save();
+  const msg=pct===100?"Hoàn hảo!":pct>=80?"Làm tốt lắm!":pct>=50?"Cố lên, sắp giỏi rồi!":"Ôn lại nhé, bạn sẽ tiến bộ!";
+  $("#rbody").innerHTML=`<div class="result"><svg width="150" height="138" viewBox="0 0 120 110" class="pop"><use href="#nghe"/></svg><h1>${msg}</h1><p style="color:var(--mute)">${esc(L.title)}</p>
+  <div class="cards"><div class="sc" style="--c:#ffc800"><small>XP</small><b>+${L.xp}</b></div><div class="sc" style="--c:#58cc02"><small>Chính xác</small><b>${pct}%</b></div><div class="sc" style="--c:#1cb0f6"><small>Đúng ngay</small><b>${L.first}/${L.total}</b></div></div>
+  ${L.miss.length?`<div class="miss"><h3>Các câu cần nhớ</h3>${L.miss.map(it=>`<div class="mi">Câu ${it.num}: ${esc(it.q||it.s)}<br>→ <b>${correctText(it)}</b></div>`).join("")}</div>`:""}
+  <div class="rbtns">${L.id!=="review"?`<button class="b ghost" id="again">Làm lại</button>`:""}<button class="b" id="home2">Tiếp tục</button></div></div>`;
+  show("result");
+  $("#home2").onclick=renderHome;
+  if($("#again"))$("#again").onclick=()=>startLesson(L.id);
+}
+$("#modal").onclick=e=>{if(e.target.id==="modal"){$("#modal").classList.add("hide")}};
+renderHome();
+}
+
+</script>
+</body>
+</html>
