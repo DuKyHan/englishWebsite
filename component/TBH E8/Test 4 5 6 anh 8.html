@@ -1,0 +1,1743 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Luyện Đề Tiếng Anh 8 - Cuối Học Kỳ 1 (Đề 4, 5, 6)</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --secondary: #0f172a;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --warning: #d97706;
+      --warning-bg: #fef3c7;
+    }
+
+    * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.6; }
+
+    /* Header & Sticky Bar */
+    .topbar {
+      position: sticky; top: 0; z-index: 100;
+      background: var(--secondary); color: #fff;
+      padding: 12px 20px; display: flex; flex-wrap: wrap;
+      justify-content: space-between; align-items: center; gap: 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+    }
+    .topbar-title { font-weight: 700; font-size: 1.1rem; }
+    .topbar-info { display: flex; align-items: center; gap: 15px; font-size: 0.95rem; }
+    .timer-badge {
+      background: #ef4444; color: #fff; padding: 5px 12px;
+      border-radius: 20px; font-weight: 700; font-variant-numeric: tabular-nums;
+    }
+
+    .container { max-width: 920px; margin: 24px auto; padding: 0 16px 60px; }
+
+    /* Cards */
+    .card {
+      background: var(--card); border-radius: 12px; padding: 24px;
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.07); margin-bottom: 20px;
+      border: 1px solid #e2e8f0;
+    }
+
+    h1, h2, h3 { margin-top: 0; color: var(--secondary); }
+    .section-title {
+      background: #eff6ff; border-left: 4px solid var(--primary);
+      padding: 10px 14px; font-weight: 700; color: var(--primary-dark);
+      margin: 24px 0 16px; border-radius: 0 8px 8px 0;
+    }
+
+    /* Setup Screen */
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+    @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
+    label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.95rem; }
+    input[type="text"], select {
+      width: 100%; padding: 10px 12px; border: 1.5px solid var(--border);
+      border-radius: 8px; font-size: 1rem; outline: none; transition: 0.2s;
+    }
+    input[type="text"]:focus, select:focus { border-color: var(--primary); }
+
+    .exam-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 16px 0 24px; }
+    @media (max-width: 650px) { .exam-cards { grid-template-columns: 1fr; } }
+    .exam-choice {
+      border: 2px solid var(--border); border-radius: 10px; padding: 16px;
+      cursor: pointer; text-align: center; transition: 0.2s; background: #fff;
+    }
+    .exam-choice:hover { border-color: var(--primary); background: #f8fafc; }
+    .exam-choice.active { border-color: var(--primary); background: #eff6ff; }
+    .exam-choice h3 { margin-bottom: 4px; color: var(--primary-dark); }
+    .exam-choice p { margin: 0; font-size: 0.88rem; color: var(--muted); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 11px 22px; border: none; border-radius: 8px; font-size: 1rem;
+      font-weight: 600; cursor: pointer; transition: 0.2s;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-success:hover { background: #15803d; }
+    .btn-warning { background: var(--warning); color: #fff; }
+    .btn-warning:hover { background: #b45309; }
+    .btn-outline { background: #fff; border: 1.5px solid var(--border); color: var(--text); }
+    .btn-outline:hover { background: #f8fafc; }
+    .btn-block { width: 100%; }
+
+    /* Question Items */
+    .q-block {
+      padding: 16px; border: 1px solid #e2e8f0; border-radius: 10px;
+      margin-bottom: 16px; background: #fff; transition: 0.2s;
+    }
+    .q-block.correct-card { border-color: var(--success); background: #f0fdf4; }
+    .q-block.wrong-card { border-color: var(--danger); background: #fef2f2; }
+
+    .q-header { font-weight: 600; margin-bottom: 10px; font-size: 1.02rem; }
+    .q-num {
+      display: inline-block; background: var(--secondary); color: #fff;
+      padding: 2px 8px; border-radius: 6px; font-size: 0.85rem; margin-right: 6px;
+    }
+
+    /* Options MCQ */
+    .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 600px) { .options-grid { grid-template-columns: 1fr; } }
+    .opt-label {
+      display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+      border: 1.5px solid #e2e8f0; border-radius: 8px; cursor: pointer;
+      font-weight: 400; margin: 0; transition: 0.15s; background: #fff;
+    }
+    .opt-label:hover { background: #f8fafc; border-color: #94a3b8; }
+    .opt-label input { accent-color: var(--primary); transform: scale(1.15); }
+    .opt-label.opt-correct { background: var(--success-bg); border-color: var(--success); font-weight: 600; }
+    .opt-label.opt-wrong { background: var(--danger-bg); border-color: var(--danger); }
+
+    /* Passage & Sign Boxes */
+    .passage-box {
+      background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px;
+      padding: 16px; margin-bottom: 16px; font-size: 0.98rem;
+    }
+    .sign-box {
+      border: 2px solid #1e293b; border-radius: 8px; padding: 12px 16px;
+      margin: 8px 0 12px; background: #fffbeb; font-weight: 700;
+      text-align: center; max-width: 380px;
+    }
+    .dict-box {
+      background: #f8fafc; border-left: 4px solid #64748b; padding: 14px;
+      margin-bottom: 16px; border-radius: 6px; font-family: Georgia, serif;
+    }
+
+    /* Text Inputs for Fill-in / Rewrite */
+    .text-answer {
+      width: 100%; padding: 10px 12px; border: 1.5px solid var(--border);
+      border-radius: 8px; font-size: 1rem; margin-top: 6px;
+    }
+
+    /* Explanation Box */
+    .explain-box {
+      margin-top: 12px; padding: 12px 14px; border-radius: 8px;
+      background: #f8fafc; border-left: 4px solid var(--primary);
+      font-size: 0.94rem;
+    }
+    .explain-box strong.ans-tag { color: var(--success); }
+    .explain-box .evidence { color: #0f172a; background: #fef08a; padding: 1px 4px; border-radius: 3px; }
+    .explain-box .trans { color: #334155; margin-top: 6px; display: block; }
+
+    /* Result Summary */
+    .score-banner {
+      text-align: center; padding: 24px; border-radius: 12px;
+      background: linear-gradient(135deg, #1e3a8a, #2563eb); color: #fff;
+      margin-bottom: 20px;
+    }
+    .score-big { font-size: 3rem; font-weight: 800; line-height: 1.1; margin: 8px 0; }
+    .stats-row {
+      display: flex; justify-content: center; gap: 24px; flex-wrap: wrap;
+      margin-top: 12px; font-size: 0.95rem;
+    }
+    .action-bar { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin: 20px 0; }
+    .hidden { display: none !important; }
+    u { text-decoration-thickness: 2px; text-underline-offset: 3px; }
+  </style>
+</head>
+<body>
+
+  <!-- TOP STICKY BAR -->
+  <div class="topbar">
+    <div class="topbar-title">📘 LUYỆN ĐỀ TIẾNG ANH 8 – CUỐI HK1</div>
+    <div class="topbar-info" id="topbarInfo">
+      <span id="displayStudent">Chưa bắt đầu</span>
+      <span class="timer-badge" id="timerDisplay">60:00</span>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- SCREEN 1: SETUP -->
+    <div class="card" id="setupScreen">
+      <h2>Thông tin học sinh & Chọn đề luyện tập</h2>
+      <p style="color: var(--muted); margin-bottom: 18px;">
+        Mỗi đề gồm <strong>40 câu (0,25 điểm/câu = 10 điểm)</strong>. Thời gian làm bài: <strong>60 phút</strong>. Sau khi nộp bài, hệ thống sẽ chấm điểm, dịch nghĩa, giải thích chi tiết từng câu và cho phép luyện lại riêng các câu làm sai.
+      </p>
+
+      <div class="form-grid">
+        <div>
+          <label for="studentName">Họ và tên học sinh *</label>
+          <input type="text" id="studentName" placeholder="Ví dụ: Nguyễn Văn An" />
+        </div>
+        <div>
+          <label for="studentClass">Lớp *</label>
+          <input type="text" id="studentClass" placeholder="Ví dụ: 8A1" />
+        </div>
+      </div>
+
+      <label>Chọn đề thi:</label>
+      <div class="exam-cards">
+        <div class="exam-choice active" data-exam="4" onclick="selectExam(4)">
+          <h3>ĐỀ SỐ 4</h3>
+          <p>40 câu • 60 phút</p>
+          <p style="font-size:0.8rem; margin-top:4px;">Chủ đề: Leisure, Countryside, Mid-Autumn</p>
+        </div>
+        <div class="exam-choice" data-exam="5" onclick="selectExam(5)">
+          <h3>ĐỀ SỐ 5</h3>
+          <p>40 câu • 60 phút</p>
+          <p style="font-size:0.8rem; margin-top:4px;">Chủ đề: Teen Pressure, Ede People</p>
+        </div>
+        <div class="exam-choice" data-exam="6" onclick="selectExam(6)">
+          <h3>ĐỀ SỐ 6</h3>
+          <p>40 câu • 60 phút</p>
+          <p style="font-size:0.8rem; margin-top:4px;">Chủ đề: Social Media, Cua Van Village</p>
+        </div>
+      </div>
+
+      <button class="btn btn-primary btn-block" onclick="startExam(false)">🚀 BẮT ĐẦU LÀM BÀI</button>
+    </div>
+
+    <!-- SCREEN 2: RESULT SUMMARY -->
+    <div id="resultScreen" class="hidden">
+      <div class="score-banner">
+        <div id="resStudentInfo" style="font-size: 1.05rem; opacity: 0.95;"></div>
+        <div class="score-big" id="resScore">0.00 / 10</div>
+        <div id="resFeedback" style="font-size: 1.1rem; font-weight: 600;"></div>
+        <div class="stats-row">
+          <span>✅ Đúng: <strong id="resCorrect">0</strong>/40</span>
+          <span>❌ Sai/Bỏ trống: <strong id="resWrong">0</strong>/40</span>
+          <span>⏱ Thời gian làm: <strong id="resTimeUsed">00:00</strong></span>
+        </div>
+      </div>
+
+      <div class="action-bar">
+        <button class="btn btn-warning" id="btnRetryWrong" onclick="startExam(true)">🔁 Luyện lại các câu làm sai (<span id="wrongCountBtn">0</span> câu)</button>
+        <button class="btn btn-primary" onclick="startExam(false)">🔄 Làm lại toàn bộ đề này</button>
+        <button class="btn btn-outline" onclick="backToMenu()">📋 Chọn đề khác</button>
+      </div>
+    </div>
+
+    <!-- SCREEN 3: EXAM QUESTIONS -->
+    <div id="examContainer" class="hidden">
+      <div id="retryBanner" class="card hidden" style="background: var(--warning-bg); border-color: var(--warning);">
+        <strong>⚠️ CHẾ ĐỘ LUYỆN LẠI CÂU SAI:</strong> Bạn đang làm lại <span id="retryTotal"></span> câu đã làm sai ở lượt trước. Hãy đọc kỹ gợi ý và hoàn thành nhé!
+      </div>
+
+      <form id="quizForm" onsubmit="event.preventDefault(); submitExam();">
+        <div id="questionsWrapper"></div>
+
+        <div class="card" style="text-align: center;" id="submitCard">
+          <p style="color: var(--muted); margin-bottom: 14px;">Kiểm tra kỹ các câu trả lời trước khi nộp bài nhé!</p>
+          <button type="submit" class="btn btn-success" style="font-size: 1.1rem; padding: 14px 36px;">📩 NỘP BÀI & XEM GIẢI THÍCH</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+<script>
+/* =========================================================================
+   DỮ LIỆU 3 ĐỀ (ĐỀ 4, ĐỀ 5, ĐỀ 6) + ĐÁP ÁN + GIẢI THÍCH + DỊCH NGHĨA
+   ========================================================================= */
+const EXAMS = {
+  4: {
+    title: "ĐỀ LUYỆN TẬP SỐ 4 – CUỐI HỌC KỲ 1",
+    sections: [
+      {
+        title: "I. PRONUNCIATION, STRESS, LEXICAL GRAMMAR AND COMMUNICATION",
+        instruction: "Choose the word whose underlined part is pronounced differently from that of the others.",
+        questions: [
+          {
+            id: 1, type: "mcq",
+            prompt: "1. A. watch<u>ed</u> &nbsp;&nbsp;&nbsp; B. play<u>ed</u> &nbsp;&nbsp;&nbsp; C. stopp<u>ed</u> &nbsp;&nbsp;&nbsp; D. laugh<u>ed</u>",
+            options: ["A. watched", "B. played", "C. stopped", "D. laughed"],
+            answer: "B",
+            explain: "Đuôi '-ed' sau âm vô thanh /tʃ/, /p/, /f/ (watched, stopped, laughed) phát âm là /t/. <strong>Played</strong> kết thúc bằng nguyên âm /eɪ/ (âm hữu thanh) nên phát âm là /d/.",
+            trans: "watched (đã xem), played (đã chơi), stopped (đã dừng), laughed (đã cười)."
+          },
+          {
+            id: 2, type: "mcq",
+            prompt: "2. A. <u>c</u>ustom &nbsp;&nbsp;&nbsp; B. <u>c</u>ollect &nbsp;&nbsp;&nbsp; C. <u>c</u>eremony &nbsp;&nbsp;&nbsp; D. <u>c</u>ake",
+            options: ["A. custom", "B. collect", "C. ceremony", "D. cake"],
+            answer: "C",
+            explain: "Chữ 'c' trong <strong>ceremony</strong> /ˈserəməni/ phát âm là /s/ (do đứng trước 'e'). Các từ còn lại phát âm là /k/.",
+            trans: "custom (phong tục), collect (sưu tầm), ceremony (nghi lễ), cake (bánh ngọt)."
+          }
+        ]
+      },
+      {
+        instruction: "Choose the word that has a different stress pattern from that of the others.",
+        questions: [
+          {
+            id: 3, type: "mcq",
+            prompt: "3. A. hobby &nbsp;&nbsp;&nbsp; B. relax &nbsp;&nbsp;&nbsp; C. leisure &nbsp;&nbsp;&nbsp; D. surfing",
+            options: ["A. hobby", "B. relax", "C. leisure", "D. surfing"],
+            answer: "B",
+            explain: "<strong>relax</strong> /rɪˈlæks/ là động từ 2 âm tiết nên trọng âm rơi vào âm tiết thứ 2. Các danh từ 'hobby', 'leisure', 'surfing' có trọng âm rơi vào âm tiết 1.",
+            trans: "hobby (sở thích), relax (thư giãn), leisure (thời gian rảnh), surfing (lướt sóng/lướt mạng)."
+          },
+          {
+            id: 4, type: "mcq",
+            prompt: "4. A. village &nbsp;&nbsp;&nbsp; B. orchard &nbsp;&nbsp;&nbsp; C. buffalo &nbsp;&nbsp;&nbsp; D. machine",
+            options: ["A. village", "B. orchard", "C. buffalo", "D. machine"],
+            answer: "D",
+            explain: "<strong>machine</strong> /məˈʃiːn/ có trọng âm rơi vào âm tiết thứ 2. Các từ 'village' (1), 'orchard' (1), 'buffalo' (1) nhấn âm 1.",
+            trans: "village (ngôi làng), orchard (vườn cây ăn quả), buffalo (con trâu), machine (máy móc)."
+          }
+        ]
+      },
+      {
+        instruction: "Choose the best answer (A, B, C or D) to complete each sentence.",
+        questions: [
+          {
+            id: 5, type: "mcq",
+            prompt: "5. My sister is ________ about DIY. She spends hours making things by hand.",
+            options: ["A. keen", "B. crazy", "C. interested", "D. fond"],
+            answer: "B",
+            explain: "Cấu trúc <strong>be crazy about + V-ing/N</strong> = rất say mê, phát cuồng vì cái gì. (keen đi với on; interested đi với in; fond đi với of).",
+            trans: "Chị gái tôi rất mê tự làm đồ thủ công (DIY). Chị ấy dành hàng giờ để tự tay làm mọi thứ."
+          },
+          {
+            id: 6, type: "mcq",
+            prompt: "6. In the countryside, children often help their parents ________ the cattle.",
+            options: ["A. collect", "B. harvest", "C. grow", "D. herd"],
+            answer: "D",
+            explain: "Cụm từ <strong>herd the cattle</strong> = chăn gia súc (trâu, bò).",
+            trans: "Ở vùng nông thôn, trẻ em thường giúp bố mẹ chăn thả gia súc."
+          },
+          {
+            id: 7, type: "mcq",
+            prompt: "7. Teenagers often use online ________ to share ideas and ask for help with their homework.",
+            options: ["A. clubs", "B. bullies", "C. forums", "D. pressures"],
+            answer: "C",
+            explain: "<strong>online forums</strong> = các diễn đàn trực tuyến nơi mọi người trao đổi ý kiến và hỏi bài.",
+            trans: "Thanh thiếu niên thường sử dụng các diễn đàn trực tuyến để chia sẻ ý tưởng và nhờ trợ giúp bài tập về nhà."
+          },
+          {
+            id: 8, type: "mcq",
+            prompt: "8. The Ede people live in long ________ houses made of wood and bamboo.",
+            options: ["A. communal", "B. terraced", "C. open-air", "D. stilt"],
+            answer: "D",
+            explain: "<strong>stilt houses</strong> = nhà sàn (nhà dựng trên các cột gỗ/tre).",
+            trans: "Người Ê-đê sống trong những ngôi nhà sàn dài làm bằng gỗ và tre."
+          },
+          {
+            id: 9, type: "mcq",
+            prompt: "9. At Tet, Vietnamese people often make ________ to their ancestors.",
+            options: ["A. offerings", "B. reunions", "C. customs", "D. manners"],
+            answer: "A",
+            explain: "Cụm từ <strong>make offerings to ancestors</strong> = dâng lễ vật/cúng bái tổ tiên.",
+            trans: "Vào dịp Tết, người Việt Nam thường dâng lễ vật cúng tổ tiên."
+          },
+          {
+            id: 10, type: "mcq",
+            prompt: "10. Children should learn good table ________, such as waiting for the older people to start eating.",
+            options: ["A. customs", "B. manners", "C. traditions", "D. rules"],
+            answer: "B",
+            explain: "Cụm từ <strong>table manners</strong> = phép tắc/quy tắc ứng xử trên bàn ăn.",
+            trans: "Trẻ em nên học phép tắc lịch sự trên bàn ăn, chẳng hạn như đợi người lớn tuổi bắt đầu ăn trước."
+          },
+          {
+            id: 11, type: "mcq",
+            prompt: "11. My brother enjoys ________ comics in his free time.",
+            options: ["A. read", "B. to read", "C. reading", "D. reads"],
+            answer: "C",
+            explain: "Sau động từ <strong>enjoy</strong> (thích) luôn dùng động từ thêm đuôi -ing (enjoy + V-ing).",
+            trans: "Anh trai tôi thích đọc truyện tranh vào thời gian rảnh."
+          },
+          {
+            id: 12, type: "mcq",
+            prompt: "12. It was raining heavily, ________ we stayed at home.",
+            options: ["A. so", "B. but", "C. or", "D. because"],
+            answer: "A",
+            explain: "Mệnh đề sau chỉ kết quả của mệnh đề trước và có dấu phẩy phía trước -> dùng liên từ <strong>so</strong> (vì vậy, nên).",
+            trans: "Trời mưa rất to, vì vậy chúng tôi đã ở nhà."
+          },
+          {
+            id: 13, type: "mcq",
+            prompt: "13. The Hmong are famous ________ their colourful costumes.",
+            options: ["A. of", "B. at", "C. for", "D. with"],
+            answer: "C",
+            explain: "Cấu trúc <strong>be famous for + N</strong> = nổi tiếng về cái gì.",
+            trans: "Người H'Mông nổi tiếng với những bộ trang phục đầy màu sắc của họ."
+          },
+          {
+            id: 14, type: "mcq",
+            prompt: "14. A: “Would you like to come to my house for the Mid-Autumn party?” – B: “________”",
+            options: ["A. No, I don’t.", "B. Yes, I would like.", "C. You’re welcome.", "D. Yes, I’d love to."],
+            answer: "D",
+            explain: "Khi nhận được lời mời lịch sự 'Would you like to...?', cách đáp lại đồng ý tự nhiên và lịch sự nhất là <strong>Yes, I’d love to.</strong> (Vâng, mình rất thích).",
+            trans: "A: 'Cậu có muốn đến nhà mình dự tiệc Trung thu không?' – B: 'Vâng, mình rất thích!'"
+          }
+        ]
+      },
+      {
+        title: "II. SIGNS AND NOTICES",
+        instruction: "Look at each sign or notice and choose the best answer (A, B, C or D).",
+        questions: [
+          {
+            id: 15, type: "mcq",
+            signHtml: `<div class="sign-box">🚫 PLEASE DO NOT FEED THE ANIMALS</div>`,
+            prompt: "15. What does this sign mean?",
+            options: [
+              "A. You can give food to the animals.",
+              "B. You must not give food to the animals.",
+              "C. The animals here are very hungry.",
+              "D. Animals are not allowed in this area."
+            ],
+            answer: "B",
+            explain: "<strong>PLEASE DO NOT FEED THE ANIMALS</strong> = Xin đừng cho động vật ăn -> đồng nghĩa với <strong>You must not give food to the animals</strong>.",
+            trans: "Biển báo: 'VUI LÒNG KHÔNG CHO ĐỘNG VẬT ĂN' -> Bạn không được phép đưa thức ăn cho động vật."
+          },
+          {
+            id: 16, type: "mcq",
+            signHtml: `<div class="sign-box">📶 FREE WI-FI – Ask our staff for the password</div>`,
+            prompt: "16. What does this notice say?",
+            options: [
+              "A. You must pay to use the Internet here.",
+              "B. Wi-Fi is not available in this place.",
+              "C. You can use the Internet for free after asking the staff for the password.",
+              "D. Only the staff can use the Wi-Fi."
+            ],
+            answer: "C",
+            explain: "Thông báo ghi: <strong>FREE WI-FI – Ask our staff for the password</strong> (Wi-Fi miễn phí – Hỏi nhân viên để lấy mật khẩu).",
+            trans: "Bạn có thể sử dụng Internet miễn phí sau khi hỏi nhân viên mật khẩu."
+          }
+        ]
+      },
+      {
+        title: "III. GAP FILLING",
+        passageHtml: `
+          <div class="passage-box">
+            <strong>Read the passage and choose the best answer (A, B, C or D) for each blank.</strong><br><br>
+            My grandparents live in a small village in the Mekong Delta. Life there is very different (17) ________ life in the city. People get up early and go to bed early. During harvest time, farmers are very busy (18) ________ rice from morning till evening. After school, children help their parents (19) ________ the buffaloes to the fields. The villagers are friendly and (20) ________; they often invite visitors to have meals with them. I love the fresh air and the (21) ________ of the countryside. (22) ________ there are no cinemas or shopping malls, I never feel bored when I visit my grandparents.
+          </div>
+        `,
+        questions: [
+          {
+            id: 17, type: "mcq",
+            prompt: "17. Life there is very different ________ life in the city.",
+            options: ["A. from", "B. with", "C. at", "D. on"],
+            answer: "A",
+            explain: "Cấu trúc <strong>be different from</strong> = khác với.",
+            trans: "Cuộc sống ở đó rất khác với cuộc sống ở thành phố."
+          },
+          {
+            id: 18, type: "mcq",
+            prompt: "18. During harvest time, farmers are very busy ________ rice from morning till evening.",
+            options: ["A. to harvest", "B. harvesting", "C. harvest", "D. harvested"],
+            answer: "B",
+            explain: "Cấu trúc <strong>be busy + V-ing</strong> = bận rộn làm việc gì.",
+            trans: "Vào mùa gặt, nông dân rất bận rộn thu hoạch lúa từ sáng đến tối."
+          },
+          {
+            id: 19, type: "mcq",
+            prompt: "19. After school, children help their parents ________ the buffaloes to the fields.",
+            options: ["A. lead", "B. leads", "C. leading", "D. led"],
+            answer: "A",
+            explain: "Cấu trúc <strong>help + O + V (nguyên mẫu)</strong> = giúp ai làm gì.",
+            trans: "Sau giờ học, trẻ em giúp bố mẹ dắt trâu ra đồng."
+          },
+          {
+            id: 20, type: "mcq",
+            prompt: "20. The villagers are friendly and ________; they often invite visitors to have meals with them.",
+            options: ["A. hospitality", "B. hospital", "C. hospitable", "D. hospitably"],
+            answer: "C",
+            explain: "Từ nối 'and' nối hai từ cùng loại. Trước 'and' là tính từ 'friendly' nên sau 'and' cũng cần một tính từ -> <strong>hospitable</strong> (hiếu khách).",
+            trans: "Dân làng rất thân thiện và hiếu khách; họ thường mời khách dùng bữa cùng mình."
+          },
+          {
+            id: 21, type: "mcq",
+            prompt: "21. I love the fresh air and the ________ of the countryside.",
+            options: ["A. peaceful", "B. peace", "C. peacefully", "D. peacemaker"],
+            answer: "B",
+            explain: "Sau mạo từ 'the' và trước giới từ 'of' cần một danh từ -> <strong>peace</strong> (sự yên bình).",
+            trans: "Tôi yêu bầu không khí trong lành và sự yên bình của vùng quê."
+          },
+          {
+            id: 22, type: "mcq",
+            prompt: "22. ________ there are no cinemas or shopping malls, I never feel bored when I visit my grandparents.",
+            options: ["A. Because", "B. So", "C. Although", "D. However"],
+            answer: "C",
+            explain: "Hai vế mang nghĩa tương phản (không có rạp chiếu phim/trung tâm thương mại >< không bao giờ thấy chán) -> dùng <strong>Although</strong> (Mặc dù) ở đầu câu.",
+            trans: "Mặc dù không có rạp chiếu phim hay trung tâm thương mại, tôi không bao giờ cảm thấy buồn chán khi về thăm ông bà."
+          }
+        ]
+      },
+      {
+        title: "IV. READING",
+        passageHtml: `
+          <div class="passage-box">
+            <strong>THE MID-AUTUMN FESTIVAL</strong><br><br>
+            The Mid-Autumn Festival is one of the most important traditional festivals in Viet Nam. It takes place on the 15th day of the eighth lunar month, when the moon is the fullest and brightest. In the past, the festival was a time for farmers to celebrate the end of the harvest and give thanks for their crops.<br><br>
+            Today, the festival is mainly for children. A few days before the festival, parents buy lanterns, toys and mooncakes for their kids. Mooncakes are round cakes with different fillings such as green beans, lotus seeds or salted egg yolk. On the night of the festival, children carry colourful lanterns and walk around their neighbourhood. They also enjoy watching lion dances. After that, families sit together, eat mooncakes, drink tea and admire the moon.<br><br>
+            For many Vietnamese people, the festival is a chance for family members to get together and show their love for one another.
+          </div>
+        `,
+        questions: [
+          {
+            id: 23, type: "tf",
+            prompt: "23. The Mid-Autumn Festival is held on the 15th day of the eighth lunar month.",
+            options: ["True (T)", "False (F)"],
+            answer: "True (T)",
+            explain: "<strong>Dẫn chứng trong bài (Đoạn 1):</strong> <span class='evidence'><strong>“It takes place on the 15th day of the eighth lunar month, when the moon is the fullest and brightest.”</strong></span> (Lễ hội diễn ra vào ngày 15 tháng 8 Âm lịch, khi mặt trăng tròn và sáng nhất). Thông tin hoàn toàn trùng khớp → <strong>True</strong>.",
+            trans: "<strong>Dịch câu hỏi:</strong> Tết Trung thu được tổ chức vào ngày 15 tháng 8 Âm lịch."
+          },
+          {
+            id: 24, type: "tf",
+            prompt: "24. In the past, the festival was mainly for children.",
+            options: ["True (T)", "False (F)"],
+            answer: "False (F)",
+            explain: "<strong>Dẫn chứng trong bài (Đoạn 1 & 2):</strong> <span class='evidence'><strong>“In the past, the festival was a time for farmers to celebrate the end of the harvest and give thanks for their crops. Today, the festival is mainly for children.”</strong></span> (Trong quá khứ, lễ hội là dịp để nông dân ăn mừng kết thúc vụ mùa và tạ ơn mùa màng. Ngày nay, lễ hội mới chủ yếu dành cho trẻ em). Câu hỏi nói trong quá khứ dành cho trẻ em là sai → <strong>False</strong>.",
+            trans: "<strong>Dịch câu hỏi:</strong> Trong quá khứ, lễ hội này chủ yếu dành cho trẻ em."
+          },
+          {
+            id: 25, type: "tf",
+            prompt: "25. Mooncakes can have different fillings.",
+            options: ["True (T)", "False (F)"],
+            answer: "True (T)",
+            explain: "<strong>Dẫn chứng trong bài (Đoạn 2):</strong> <span class='evidence'><strong>“Mooncakes are round cakes with different fillings such as green beans, lotus seeds or salted egg yolk.”</strong></span> (Bánh trung thu là loại bánh tròn với nhiều loại nhân khác nhau như đậu xanh, hạt sen hoặc lòng đỏ trứng muối). Thông tin hoàn toàn chính xác → <strong>True</strong>.",
+            trans: "<strong>Dịch câu hỏi:</strong> Bánh trung thu có thể có nhiều loại nhân khác nhau."
+          },
+          {
+            id: 26, type: "tf",
+            prompt: "26. Parents buy lanterns and mooncakes on the night of the festival.",
+            options: ["True (T)", "False (F)"],
+            answer: "False (F)",
+            explain: "<strong>Dẫn chứng trong bài (Đoạn 2):</strong> <span class='evidence'><strong>“A few days before the festival, parents buy lanterns, toys and mooncakes for their kids.”</strong></span> (Vài ngày <strong>trước</strong> lễ hội, bố mẹ mua đèn lồng, đồ chơi và bánh trung thu cho con cái). Câu hỏi nói mua 'vào đêm diễn ra lễ hội' (on the night of the festival) là sai → <strong>False</strong>.",
+            trans: "<strong>Dịch câu hỏi:</strong> Bố mẹ mua đèn lồng và bánh trung thu vào đêm diễn ra lễ hội."
+          },
+          {
+            id: 27, type: "mcq",
+            prompt: "27. What is the passage mainly about?",
+            options: [
+              "A. How to make mooncakes.",
+              "B. The Mid-Autumn Festival in Viet Nam.",
+              "C. Harvest time in Viet Nam.",
+              "D. Lion dances for children."
+            ],
+            answer: "B",
+            explain: "<strong>Dẫn chứng (Câu mở đầu đoạn 1):</strong> <span class='evidence'><strong>“The Mid-Autumn Festival is one of the most important traditional festivals in Viet Nam.”</strong></span> Toàn bộ bài đọc giới thiệu về thời gian, nguồn gốc và các hoạt động trong dịp Tết Trung thu ở Việt Nam.",
+            trans: "<strong>Dịch câu hỏi:</strong> Đoạn văn chủ yếu nói về điều gì? → B. Tết Trung thu ở Việt Nam."
+          },
+          {
+            id: 28, type: "mcq",
+            prompt: "28. The word “their” in paragraph 1 refers to ________.",
+            options: ["A. farmers", "B. festivals", "C. children", "D. families"],
+            answer: "A",
+            explain: "<strong>Dẫn chứng (Đoạn 1):</strong> <span class='evidence'><strong>“In the past, the festival was a time for farmers to celebrate the end of the harvest and give thanks for their crops.”</strong></span> → Từ <strong>'their'</strong> (của họ) thay thế cho danh từ số nhiều đứng trước là <strong>farmers</strong> (mùa màng của những người nông dân).",
+            trans: "<strong>Dịch câu hỏi:</strong> Từ “their” ở đoạn 1 đề cập đến đối tượng nào? → A. những người nông dân."
+          }
+        ]
+      },
+      {
+        title: "V. WORD FORM",
+        instruction: "Give the correct form of the words in brackets.",
+        questions: [
+          {
+            id: 29, type: "text",
+            prompt: "29. She has a valuable ____________ of ancient coins that she has gathered over the past ten years. <strong>(collect)</strong>",
+            answers: ["collection"],
+            explain: "Sau mạo từ 'a' và tính từ 'valuable' cần một danh từ -> <strong>collection</strong> (bộ sưu tập).",
+            trans: "Cô ấy có một bộ sưu tập tiền xu cổ quý giá mà cô đã thu thập trong suốt mười năm qua."
+          },
+          {
+            id: 30, type: "text",
+            prompt: "30. In the Asian region, China and Vietnam are home to many different ____________ groups. <strong>(ethnicity)</strong>",
+            answers: ["ethnic"],
+            explain: "Trước danh từ 'groups' cần một tính từ -> <strong>ethnic</strong> (thuộc về dân tộc). Cụm 'ethnic groups' = các nhóm dân tộc.",
+            trans: "Ở khu vực châu Á, Trung Quốc và Việt Nam là nơi sinh sống của nhiều nhóm dân tộc khác nhau."
+          },
+          {
+            id: 31, type: "text",
+            prompt: "31. The population of Vietnam contains a rich ____________ of ethnic groups. <strong>(diverse)</strong>",
+            answers: ["diversity"],
+            explain: "Sau 'a rich' cần một danh từ -> <strong>diversity</strong> (sự đa dạng).",
+            trans: "Dân số Việt Nam bao gồm sự đa dạng phong phú của các dân tộc."
+          },
+          {
+            id: 32, type: "text",
+            prompt: "32. ____________, the Mid-Autumn Festival is celebrated on the 15th day of the eighth lunar month. <strong>(traditional)</strong>",
+            answers: ["Traditionally"],
+            explain: "Đứng đầu câu trước dấu phẩy để bổ nghĩa cho cả câu cần một trạng từ -> <strong>Traditionally</strong> (Theo truyền thống).",
+            trans: "Theo truyền thống, Tết Trung thu được tổ chức vào ngày 15 tháng 8 Âm lịch."
+          },
+          {
+            id: 33, type: "text",
+            prompt: "33. Many teenagers feel ____________ because of too much homework and exam pressure. <strong>(stress)</strong>",
+            answers: ["stressed"],
+            explain: "Sau động từ chỉ cảm giác 'feel' và miêu tả cảm xúc của con người (teenagers) dùng tính từ đuôi -ed -> <strong>stressed</strong> (căng thẳng).",
+            trans: "Nhiều thanh thiếu niên cảm thấy căng thẳng vì quá nhiều bài tập về nhà và áp lực thi cử."
+          },
+          {
+            id: 34, type: "text",
+            prompt: "34. Villagers join festivals to ____________ their relationships. <strong>(strong)</strong>",
+            answers: ["strengthen"],
+            explain: "Sau 'to' chỉ mục đích cần một động từ nguyên mẫu -> <strong>strengthen</strong> (củng cố, thắt chặt).",
+            trans: "Dân làng tham gia các lễ hội để thắt chặt các mối quan hệ của họ."
+          }
+        ]
+      },
+      {
+        title: "VI. DICTIONARY ENTRY",
+        passageHtml: `
+          <div class="dict-box">
+            <strong>Look at the entry of the word in a dictionary. Use what you can get from the entry to complete the sentences with TWO or THREE words.</strong><br><br>
+            <strong>expected</strong> /ɪkˈspektɪd/ <em>adjective</em><br>
+            believed to be going to happen or arrive<br>
+            • The train arrived <strong>earlier than expected</strong>.<br>
+            • The cost of the trip was higher than expected.<br>
+            • The guests are <strong>expected to</strong> arrive at 7 o’clock.<br>
+            • Everything went smoothly, as expected.
+          </div>
+        `,
+        questions: [
+          {
+            id: 35, type: "text",
+            prompt: "35. Because there was no traffic jam, we arrived at the village ____________________. (3 words)",
+            answers: ["earlier than expected"],
+            explain: "Dựa vào ví dụ 1 trong từ điển: <strong>“arrived earlier than expected”</strong> (đến sớm hơn dự kiến).",
+            trans: "Vì không bị tắc đường nên chúng tôi đã đến ngôi làng sớm hơn dự kiến."
+          },
+          {
+            id: 36, type: "text",
+            prompt: "36. All participants are ____________________ wear traditional costumes at the spring festival. (2 words)",
+            answers: ["expected to"],
+            explain: "Dựa vào ví dụ 3 trong từ điển: <strong>“be expected to + V”</strong> (được kỳ vọng / theo quy định là sẽ làm gì).",
+            trans: "Tất cả người tham gia được yêu cầu/kỳ vọng mặc trang phục truyền thống tại lễ hội mùa xuân."
+          }
+        ]
+      },
+      {
+        title: "VII. SENTENCE TRANSFORMATION",
+        instruction: "Rewrite the sentences so that they have the same meaning as the original ones.",
+        questions: [
+          {
+            id: 37, type: "text",
+            prompt: "37. Pay the electricity bill today, or your electricity will be cut off.<br>→ If you _______________________________________________________________",
+            answers: [
+              "don't pay the electricity bill today, your electricity will be cut off.",
+              "do not pay the electricity bill today, your electricity will be cut off."
+            ],
+            explain: "Câu mệnh lệnh + 'or' (nếu không thì) chuyển sang câu điều kiện loại 1 phủ định: <strong>If + S + don't/doesn't + V, S + will + V</strong>.",
+            trans: "Hãy thanh toán hóa đơn tiền điện hôm nay, nếu không điện của bạn sẽ bị cắt. → Nếu bạn không thanh toán hóa đơn tiền điện hôm nay, điện của bạn sẽ bị cắt."
+          },
+          {
+            id: 38, type: "text",
+            prompt: "38. You shouldn’t take photos inside the temple during the ceremony.<br>→ You had better ________________________________________________________",
+            answers: ["not take photos inside the temple during the ceremony."],
+            explain: "Cấu trúc khuyên bảo tương đương: <strong>shouldn't + V</strong> = <strong>had better not + V</strong> (tốt hơn hết là không nên làm gì).",
+            trans: "Bạn không nên chụp ảnh bên trong đền trong suốt buổi lễ."
+          },
+          {
+            id: 39, type: "text",
+            prompt: "39. My friends turn off their mobile phones because they want to study better.<br>→ My friends ____________________________________________________________",
+            answers: ["want to study better, so they turn off their mobile phones."],
+            explain: "Chuyển từ câu chỉ nguyên nhân ('because') sang câu chỉ kết quả dùng liên từ <strong>so</strong> (vì vậy): Nguyên nhân + <strong>, so</strong> + Kết quả.",
+            trans: "Các bạn của tôi muốn học tốt hơn, vì vậy họ tắt điện thoại di động."
+          },
+          {
+            id: 40, type: "text",
+            prompt: "40. He is a more fluent English speaker than his sister.<br>→ He speaks English _____________________________________________________",
+            answers: ["more fluently than his sister.", "more fluently than his sister does."],
+            explain: "Chuyển từ cụm danh từ ('a more fluent English speaker') sang động từ + trạng từ so sánh hơn: <strong>speaks English more fluently than...</strong>.",
+            trans: "Anh ấy là người nói tiếng Anh trôi chảy hơn chị gái mình. → Anh ấy nói tiếng Anh trôi chảy hơn chị gái mình."
+          }
+        ]
+      }
+    ]
+  },
+
+  /* ================= ĐỀ SỐ 5 ================= */
+  5: {
+    title: "ĐỀ LUYỆN TẬP SỐ 5 – CUỐI HỌC KỲ 1",
+    sections: [
+      {
+        title: "I. PRONUNCIATION, STRESS, LEXICAL GRAMMAR AND COMMUNICATION",
+        instruction: "Choose the word whose underlined part is pronounced differently from that of the others.",
+        questions: [
+          {
+            id: 1, type: "mcq",
+            prompt: "1. A. visit<u>ed</u> &nbsp;&nbsp;&nbsp; B. decid<u>ed</u> &nbsp;&nbsp;&nbsp; C. want<u>ed</u> &nbsp;&nbsp;&nbsp; D. liv<u>ed</u>",
+            options: ["A. visited", "B. decided", "C. wanted", "D. lived"],
+            answer: "D",
+            explain: "Đuôi '-ed' sau âm /t/ và /d/ (visited, decided, wanted) phát âm là /ɪd/. <strong>Lived</strong> kết thúc bằng âm /v/ nên '-ed' phát âm là /d/.",
+            trans: "visited (đã thăm), decided (đã quyết định), wanted (đã muốn), lived (đã sống)."
+          },
+          {
+            id: 2, type: "mcq",
+            prompt: "2. A. <u>g</u>uest &nbsp;&nbsp;&nbsp; B. <u>g</u>ift &nbsp;&nbsp;&nbsp; C. <u>g</u>ym &nbsp;&nbsp;&nbsp; D. <u>g</u>ood",
+            options: ["A. guest", "B. gift", "C. gym", "D. good"],
+            answer: "C",
+            explain: "Chữ 'g' trong <strong>gym</strong> /dʒɪm/ phát âm là /dʒ/. Các từ 'guest', 'gift', 'good' phát âm là /g/.",
+            trans: "guest (khách mời), gift (món quà), gym (phòng tập thể dục), good (tốt)."
+          }
+        ]
+      },
+      {
+        instruction: "Choose the word that has a different stress pattern from that of the others.",
+        questions: [
+          {
+            id: 3, type: "mcq",
+            prompt: "3. A. custom &nbsp;&nbsp;&nbsp; B. culture &nbsp;&nbsp;&nbsp; C. festive &nbsp;&nbsp;&nbsp; D. believe",
+            options: ["A. custom", "B. culture", "C. festive", "D. believe"],
+            answer: "D",
+            explain: "<strong>believe</strong> /bɪˈliːv/ là động từ 2 âm tiết nhấn âm 2. Các từ 'custom', 'culture', 'festive' nhấn âm 1.",
+            trans: "custom (phong tục), culture (văn hóa), festive (thuộc lễ hội), believe (tin tưởng)."
+          },
+          {
+            id: 4, type: "mcq",
+            prompt: "4. A. tradition &nbsp;&nbsp;&nbsp; B. important &nbsp;&nbsp;&nbsp; C. different &nbsp;&nbsp;&nbsp; D. collection",
+            options: ["A. tradition", "B. important", "C. different", "D. collection"],
+            answer: "C",
+            explain: "<strong>different</strong> /ˈdɪfrənt/ nhấn âm 1. Các từ 'tradition' (2), 'important' (2), 'collection' (2) đều nhấn âm 2.",
+            trans: "tradition (truyền thống), important (quan trọng), different (khác biệt), collection (bộ sưu tập)."
+          }
+        ]
+      },
+      {
+        instruction: "Choose the best answer (A, B, C or D) to complete each sentence.",
+        questions: [
+          {
+            id: 5, type: "mcq",
+            prompt: "5. Hanging ________ with friends is a popular leisure activity among teenagers.",
+            options: ["A. on", "B. out", "C. up", "D. off"],
+            answer: "B",
+            explain: "Cụm động từ <strong>hang out with friends</strong> = đi chơi, tụ tập với bạn bè.",
+            trans: "Đi chơi với bạn bè là một hoạt động giải trí phổ biến của thanh thiếu niên."
+          },
+          {
+            id: 6, type: "mcq",
+            prompt: "6. My brother spends too much time ________ the net every evening.",
+            options: ["A. swimming", "B. running", "C. surfing", "D. riding"],
+            answer: "C",
+            explain: "Cụm từ <strong>surf the net</strong> = lướt mạng Internet.",
+            trans: "Anh trai tôi dành quá nhiều thời gian lướt mạng mỗi tối."
+          },
+          {
+            id: 7, type: "mcq",
+            prompt: "7. In the countryside, farmers grow rice in ________ fields.",
+            options: ["A. paddle", "B. paddy", "C. pond", "D. plant"],
+            answer: "B",
+            explain: "Cụm danh từ <strong>paddy fields</strong> = cánh đồng lúa.",
+            trans: "Ở vùng nông thôn, nông dân trồng lúa trên những cánh đồng lúa."
+          },
+          {
+            id: 8, type: "mcq",
+            prompt: "8. Ha Giang is famous for its beautiful ________ fields on the mountain slopes.",
+            options: ["A. communal", "B. stilt", "C. open", "D. terraced"],
+            answer: "D",
+            explain: "Cụm danh từ <strong>terraced fields</strong> = ruộng bậc thang (trên sườn núi).",
+            trans: "Hà Giang nổi tiếng với những thửa ruộng bậc thang tuyệt đẹp trên các sườn núi."
+          },
+          {
+            id: 9, type: "mcq",
+            prompt: "9. Students should ________ on their studies and avoid using phones in class.",
+            options: ["A. concentrate", "B. depend", "C. attend", "D. pay"],
+            answer: "A",
+            explain: "Cụm động từ <strong>concentrate on</strong> = tập trung vào (còn 'pay' phải đi với 'attention to').",
+            trans: "Học sinh nên tập trung vào việc học và tránh sử dụng điện thoại trong lớp."
+          },
+          {
+            id: 10, type: "mcq",
+            prompt: "10. On the first day of Tet, many families go to the pagoda to ________ for good luck.",
+            options: ["A. worship", "B. offer", "C. pray", "D. celebrate"],
+            answer: "C",
+            explain: "Cụm động từ <strong>pray for good luck</strong> = cầu nguyện cho sự may mắn.",
+            trans: "Vào ngày mùng 1 Tết, nhiều gia đình đi chùa để cầu may."
+          },
+          {
+            id: 11, type: "mcq",
+            prompt: "11. There are only ________ students in the library today.",
+            options: ["A. a little", "B. a few", "C. much", "D. a lot"],
+            answer: "B",
+            explain: "'students' là danh từ đếm được số nhiều nên dùng <strong>a few</strong> (một vài). ('a little' và 'much' dùng cho danh từ không đếm được; 'a lot' thiếu 'of').",
+            trans: "Hôm nay chỉ có một vài học sinh ở trong thư viện."
+          },
+          {
+            id: 12, type: "mcq",
+            prompt: "12. Lan is good at English, ________ she isn’t good at Maths.",
+            options: ["A. so", "B. or", "C. and", "D. but"],
+            answer: "D",
+            explain: "Hai vế mang ý nghĩa đối lập (giỏi tiếng Anh >< không giỏi Toán) nên dùng liên từ <strong>but</strong> (nhưng).",
+            trans: "Lan giỏi tiếng Anh, nhưng cô ấy không giỏi Toán."
+          },
+          {
+            id: 13, type: "mcq",
+            prompt: "13. Children in the village often help their parents ________ the housework.",
+            options: ["A. for", "B. with", "C. on", "D. at"],
+            answer: "B",
+            explain: "Cấu trúc <strong>help somebody with something</strong> = giúp ai việc gì.",
+            trans: "Trẻ em trong làng thường giúp bố mẹ làm việc nhà."
+          },
+          {
+            id: 14, type: "mcq",
+            prompt: "14. A: “Thank you so much for your help.” – B: “________”",
+            options: ["A. Yes, please.", "B. I’m sorry.", "C. You’re welcome.", "D. That’s right."],
+            answer: "C",
+            explain: "Đáp lại lời cảm ơn 'Thank you...', ta dùng <strong>You’re welcome.</strong> (Không có gì đâu / Rất hân hạnh).",
+            trans: "A: 'Cảm ơn bạn rất nhiều vì sự giúp đỡ.' – B: 'Không có gì đâu.'"
+          }
+        ]
+      },
+      {
+        title: "II. SIGNS AND NOTICES",
+        instruction: "Look at each sign or notice and choose the best answer (A, B, C or D).",
+        questions: [
+          {
+            id: 15, type: "mcq",
+            signHtml: `<div class="sign-box">⛔ NO PARKING IN FRONT OF THE GATE</div>`,
+            prompt: "15. What does this sign mean?",
+            options: [
+              "A. You can park your car near the gate.",
+              "B. You must not leave your vehicle in front of the gate.",
+              "C. The gate is always closed.",
+              "D. Parking is free here."
+            ],
+            answer: "B",
+            explain: "<strong>NO PARKING IN FRONT OF THE GATE</strong> = Cấm đỗ xe trước cổng -> đồng nghĩa với <strong>You must not leave your vehicle in front of the gate</strong>.",
+            trans: "Biển báo: 'CẤM ĐỖ XE TRƯỚC CỔNG' -> Bạn không được để xe phía trước cổng."
+          },
+          {
+            id: 16, type: "mcq",
+            signHtml: `<div class="sign-box">⚠️ WET FLOOR – Watch your step</div>`,
+            prompt: "16. What does this sign tell you?",
+            options: [
+              "A. The floor is dry now.",
+              "B. You can run on this floor.",
+              "C. You must not walk here at all.",
+              "D. The floor is wet, so you should walk carefully."
+            ],
+            answer: "D",
+            explain: "<strong>WET FLOOR – Watch your step</strong> = Sàn ướt – Hãy cẩn thận bước chân.",
+            trans: "Sàn nhà đang ướt, vì vậy bạn nên bước đi cẩn thận."
+          }
+        ]
+      },
+      {
+        title: "III. GAP FILLING",
+        passageHtml: `
+          <div class="passage-box">
+            <strong>Read the passage and choose the best answer (A, B, C or D) for each blank.</strong><br><br>
+            Being a teenager is not always easy. Many students today have to deal (17) ________ a lot of pressure. They have too (18) ________ homework and many exams. Some of them also feel stressed (19) ________ they want to get good marks to make their parents happy. In addition, peer pressure is another problem. Teenagers sometimes do things they don’t want to do just to be (20) ________ by their friends. To reduce stress, teenagers should take part in club activities or do sports. They can also talk to their parents or teachers (21) ________ they have problems. Don’t keep your problems to yourself, (22) ________ you may feel worse.
+          </div>
+        `,
+        questions: [
+          {
+            id: 17, type: "mcq",
+            prompt: "17. Many students today have to deal ________ a lot of pressure.",
+            options: ["A. for", "B. with", "C. on", "D. at"],
+            answer: "B",
+            explain: "Cụm động từ <strong>deal with</strong> = đối mặt với, giải quyết.",
+            trans: "Nhiều học sinh ngày nay phải đối mặt với rất nhiều áp lực."
+          },
+          {
+            id: 18, type: "mcq",
+            prompt: "18. They have too ________ homework and many exams.",
+            options: ["A. much", "B. many", "C. few", "D. little"],
+            answer: "A",
+            explain: "'homework' (bài tập về nhà) là danh từ không đếm được, mang nghĩa nhiều -> dùng <strong>too much</strong>.",
+            trans: "Các em có quá nhiều bài tập về nhà và nhiều kỳ thi."
+          },
+          {
+            id: 19, type: "mcq",
+            prompt: "19. Some of them also feel stressed ________ they want to get good marks to make their parents happy.",
+            options: ["A. but", "B. because", "C. so", "D. although"],
+            answer: "B",
+            explain: "Mệnh đề sau giải thích nguyên nhân cho việc cảm thấy căng thẳng -> dùng <strong>because</strong> (bởi vì).",
+            trans: "Một số em cũng cảm thấy căng thẳng bởi vì các em muốn đạt điểm cao để làm bố mẹ vui lòng."
+          },
+          {
+            id: 20, type: "mcq",
+            prompt: "20. Teenagers sometimes do things they don’t want to do just to be ________ by their friends.",
+            options: ["A. accept", "B. accepted", "C. accepting", "D. acceptance"],
+            answer: "B",
+            explain: "Cấu trúc bị động <strong>to be + V3/ed + by...</strong> -> <strong>accepted</strong> (được chấp nhận bởi bạn bè).",
+            trans: "Thanh thiếu niên đôi khi làm những việc mình không muốn chỉ để được bạn bè chấp nhận."
+          },
+          {
+            id: 21, type: "mcq",
+            prompt: "21. They can also talk to their parents or teachers ________ they have problems.",
+            options: ["A. when", "B. what", "C. where", "D. who"],
+            answer: "A",
+            explain: "Liên từ chỉ thời gian <strong>when</strong> (khi) phù hợp với ngữ cảnh: trò chuyện với bố mẹ/thầy cô khi gặp vấn đề.",
+            trans: "Các em cũng có thể trò chuyện với bố mẹ hoặc thầy cô khi gặp rắc rối."
+          },
+          {
+            id: 22, type: "mcq",
+            prompt: "22. Don’t keep your problems to yourself, ________ you may feel worse.",
+            options: ["A. and", "B. so", "C. or", "D. but"],
+            answer: "C",
+            explain: "Câu mệnh lệnh + <strong>, or + mệnh đề</strong> mang nghĩa 'nếu không thì'.",
+            trans: "Đừng giữ những rắc rối cho riêng mình, nếu không bạn có thể sẽ cảm thấy tệ hơn."
+          }
+        ]
+      },
+      {
+        title: "IV. READING",
+        passageHtml: `
+          <div class="passage-box">
+            <strong>THE EDE PEOPLE</strong><br><br>
+            The Ede are one of the ethnic minority groups living in the Central Highlands of Viet Nam. Most of them live in Dak Lak Province.<br><br>
+            The Ede live in long houses on stilts. Some of these houses are more than 50 metres long, and several families of the same family line live together in one house. The Ede follow a matriarchal system, which means the women are the heads of the family. After the wedding, the husband moves to live in his wife’s house, and the children take their mother’s family name.<br><br>
+            Most Ede people are farmers. They grow rice, corn and coffee, and they also raise cattle and pigs. The Ede are famous for their gong music, long epics and colourful brocade.
+          </div>
+        `,
+        questions: [
+          {
+            id: 23, type: "tf",
+            prompt: "23. Most Ede people live in Dak Lak Province.",
+            options: ["True (T)", "False (F)"],
+            answer: "True (T)",
+            explain: "<strong>Dẫn chứng trong bài (Đoạn 1):</strong> <span class='evidence'><strong>“Most of them live in Dak Lak Province.”</strong></span> (Đa số họ sống ở tỉnh Đắk Lắk). Thông tin trùng khớp hoàn toàn → <strong>True</strong>.",
+            trans: "<strong>Dịch câu hỏi:</strong> Đa số người Ê-đê sinh sống ở tỉnh Đắk Lắk."
+          },
+          {
+            id: 24, type: "tf",
+            prompt: "24. Only one family lives in each long house.",
+            options: ["True (T)", "False (F)"],
+            answer: "False (F)",
+            explain: "<strong>Dẫn chứng trong bài (Đoạn 2):</strong> <span class='evidence'><strong>“Some of these houses are more than 50 metres long, and several families of the same family line live together in one house.”</strong></span> (Một số ngôi nhà này dài hơn 50 mét và <strong>nhiều gia đình</strong> cùng dòng họ sống chung trong một ngôi nhà). Câu hỏi nói 'chỉ có một gia đình' (Only one family) là sai → <strong>False</strong>.",
+            trans: "<strong>Dịch câu hỏi:</strong> Chỉ có một gia đình sống trong mỗi ngôi nhà dài."
+          },
+          {
+            id: 25, type: "tf",
+            prompt: "25. After the wedding, the wife moves to her husband’s house.",
+            options: ["True (T)", "False (F)"],
+            answer: "False (F)",
+            explain: "<strong>Dẫn chứng trong bài (Đoạn 2):</strong> <span class='evidence'><strong>“After the wedding, the husband moves to live in his wife’s house, and the children take their mother’s family name.”</strong></span> (Sau đám cưới, <strong>người chồng</strong> chuyển đến sống ở nhà vợ của mình, và con cái mang họ của mẹ). Câu hỏi nói người vợ chuyển về nhà chồng là ngược với bài → <strong>False</strong>.",
+            trans: "<strong>Dịch câu hỏi:</strong> Sau đám cưới, người vợ chuyển về nhà chồng sống."
+          },
+          {
+            id: 26, type: "tf",
+            prompt: "26. The Ede grow coffee.",
+            options: ["True (T)", "False (F)"],
+            answer: "True (T)",
+            explain: "<strong>Dẫn chứng trong bài (Đoạn 3):</strong> <span class='evidence'><strong>“They grow rice, corn and coffee, and they also raise cattle and pigs.”</strong></span> (Họ trồng lúa, ngô và <strong>cà phê</strong>, đồng thời cũng chăn nuôi gia súc và lợn). Thông tin hoàn toàn chính xác → <strong>True</strong>.",
+            trans: "<strong>Dịch câu hỏi:</strong> Người Ê-đê có trồng cà phê."
+          },
+          {
+            id: 27, type: "mcq",
+            prompt: "27. What is the passage mainly about?",
+            options: [
+              "A. The long houses of the Ede.",
+              "B. The Ede people and their way of life.",
+              "C. Farming in the Central Highlands.",
+              "D. The gong music of the Ede."
+            ],
+            answer: "B",
+            explain: "<strong>Dẫn chứng (Tổng hợp cả 3 đoạn):</strong> Đoạn 1 giới thiệu nơi ở (<span class='evidence'><strong>“The Ede are one of the ethnic minority groups...”</strong></span>), đoạn 2 nói về nhà dài và chế độ mẫu hệ, đoạn 3 nói về nghề nông và văn hóa cồng chiêng → Nói chung về người Ê-đê và lối sống của họ.",
+            trans: "<strong>Dịch câu hỏi:</strong> Đoạn văn chủ yếu nói về điều gì? → B. Người Ê-đê và lối sống của họ."
+          },
+          {
+            id: 28, type: "mcq",
+            prompt: "28. The word “their” in paragraph 2 refers to ________.",
+            options: ["A. the children", "B. the husbands", "C. the families", "D. the women"],
+            answer: "A",
+            explain: "<strong>Dẫn chứng (Đoạn 2):</strong> <span class='evidence'><strong>“After the wedding, the husband moves to live in his wife’s house, and the children take their mother’s family name.”</strong></span> → Từ <strong>'their'</strong> (của chúng) chỉ <strong>the children</strong> (những đứa trẻ mang họ mẹ của chúng).",
+            trans: "<strong>Dịch câu hỏi:</strong> Từ “their” ở đoạn 2 đề cập đến đối tượng nào? → A. những đứa trẻ."
+          }
+        ]
+      },
+      {
+        title: "V. WORD FORM",
+        instruction: "Give the correct form of the words in brackets.",
+        questions: [
+          {
+            id: 29, type: "text",
+            prompt: "29. Wearing new clothes on Tet is a long-standing ____________ in Vietnam. <strong>(traditional)</strong>",
+            answers: ["tradition"],
+            explain: "Sau 'a long-standing' (một ... lâu đời) cần một danh từ số ít -> <strong>tradition</strong> (truyền thống).",
+            trans: "Mặc quần áo mới vào dịp Tết là một truyền thống lâu đời ở Việt Nam."
+          },
+          {
+            id: 30, type: "text",
+            prompt: "30. Lan ____________ believes that life in the countryside is healthier because the air is fresher. <strong>(strong)</strong>",
+            answers: ["strongly"],
+            explain: "Trước động từ thường 'believes' cần một trạng từ bổ nghĩa -> <strong>strongly</strong> (một cách mạnh mẽ / tin chắc rằng).",
+            trans: "Lan tin chắc rằng cuộc sống ở nông thôn lành mạnh hơn vì không khí trong lành hơn."
+          },
+          {
+            id: 31, type: "text",
+            prompt: "31. It’s very ____________ to watch these movies. I think you should watch them. <strong>(entertain)</strong>",
+            answers: ["entertaining"],
+            explain: "Chủ ngữ giả 'It' miêu tả tính chất của bộ phim ('watch these movies') nên dùng tính từ đuôi -ing -> <strong>entertaining</strong> (thú vị, mang tính giải trí).",
+            trans: "Xem những bộ phim này rất giải trí/thú vị. Tôi nghĩ bạn nên xem chúng."
+          },
+          {
+            id: 32, type: "text",
+            prompt: "32. The women actively ____________ in the creation of the artwork last year. <strong>(participant)</strong>",
+            answers: ["participated"],
+            explain: "Câu thiếu động từ chính và có dấu hiệu quá khứ 'last year' -> động từ chia quá khứ đơn <strong>participated</strong> (đã tham gia).",
+            trans: "Những người phụ nữ đã tích cực tham gia vào việc sáng tạo tác phẩm nghệ thuật vào năm ngoái."
+          },
+          {
+            id: 33, type: "text",
+            prompt: "33. Many ____________ nations are facing economic challenges due to the global crisis. <strong>(develop)</strong>",
+            answers: ["developing"],
+            explain: "Cụm từ <strong>developing nations</strong> = các quốc gia đang phát triển (đang gặp thách thức kinh tế do khủng hoảng toàn cầu).",
+            trans: "Nhiều quốc gia đang phát triển đang phải đối mặt với những thách thức kinh tế do cuộc khủng hoảng toàn cầu."
+          },
+          {
+            id: 34, type: "text",
+            prompt: "34. The Pa Then believe that the god of fire brings them ____________ and prosperity. <strong>(peaceful)</strong>",
+            answers: ["peace"],
+            explain: "Từ nối 'and' nối hai danh từ. Sau 'and' là danh từ 'prosperity' (sự thịnh vượng) nên trước 'and' cần danh từ <strong>peace</strong> (sự bình an).",
+            trans: "Người Pà Thẻn tin rằng thần lửa mang lại cho họ sự bình an và thịnh vượng."
+          }
+        ]
+      },
+      {
+        title: "VI. DICTIONARY ENTRY",
+        passageHtml: `
+          <div class="dict-box">
+            <strong>Look at the entry of the word in a dictionary. Use what you can get from the entry to complete the sentences with TWO or THREE words.</strong><br><br>
+            <strong>hospitable</strong> /hɒˈspɪtəbl/ <em>adjective</em><br>
+            pleased to welcome guests; generous and friendly to visitors<br>
+            • The local people were very <strong>hospitable to</strong> us.<br>
+            • She is always hospitable to strangers.<br>
+            • The villagers gave us a <strong>hospitable welcome</strong>.<br>
+            • Country people are often more hospitable than city people.
+          </div>
+        `,
+        questions: [
+          {
+            id: 35, type: "text",
+            prompt: "35. When we visited the village, the farmers were very ____________________ us. (2 words)",
+            answers: ["hospitable to"],
+            explain: "Dựa vào ví dụ 1: <strong>“were very hospitable to us”</strong> (rất hiếu khách với chúng tôi).",
+            trans: "Khi chúng tôi đến thăm ngôi làng, những người nông dân đã rất hiếu khách với chúng tôi."
+          },
+          {
+            id: 36, type: "text",
+            prompt: "36. The villagers gave the tourists a ____________________ when they arrived. (2 words)",
+            answers: ["hospitable welcome"],
+            explain: "Dựa vào ví dụ 3: <strong>“gave us a hospitable welcome”</strong> (dành cho sự chào đón nồng hậu/hiếu khách).",
+            trans: "Dân làng đã dành cho du khách một sự chào đón nồng hậu khi họ đến nơi."
+          }
+        ]
+      },
+      {
+        title: "VII. SENTENCE TRANSFORMATION",
+        instruction: "Rewrite the sentences so that they have the same meaning as the original ones.",
+        questions: [
+          {
+            id: 37, type: "text",
+            prompt: "37. Spend more time revising the lesson, and we will get better grades.<br>→ If we ________________________________________________________________",
+            answers: ["spend more time revising the lesson, we will get better grades."],
+            explain: "Câu mệnh lệnh + 'and' chuyển sang câu điều kiện loại 1 khẳng định: <strong>If + S + V(hiện tại đơn), S + will + V</strong>.",
+            trans: "Hãy dành nhiều thời gian ôn bài hơn, và chúng ta sẽ đạt điểm cao hơn. → Nếu chúng ta dành nhiều thời gian ôn bài hơn, chúng ta sẽ đạt điểm cao hơn."
+          },
+          {
+            id: 38, type: "text",
+            prompt: "38. Don’t make noise in the library, especially during exam time.<br>→ We had better not ______________________________________________________",
+            answers: ["make noise in the library, especially during exam time."],
+            explain: "Cấu trúc <strong>had better not + V (nguyên mẫu)</strong> = tốt hơn hết là không nên làm gì.",
+            trans: "Đừng làm ồn trong thư viện, đặc biệt là vào mùa thi. → Chúng ta tốt hơn hết là không nên làm ồn trong thư viện, đặc biệt là vào mùa thi."
+          },
+          {
+            id: 39, type: "text",
+            prompt: "39. Because the weather in the mountains is cold, many ethnic families weave warm clothes.<br>→ The weather in the mountains ____________________________________________",
+            answers: ["is cold, so many ethnic families weave warm clothes."],
+            explain: "Đổi từ mệnh đề nguyên nhân ('Because') sang mệnh đề kết quả dùng <strong>, so</strong> (vì vậy).",
+            trans: "Thời tiết ở vùng núi rất lạnh, vì vậy nhiều gia đình dân tộc dệt quần áo ấm."
+          },
+          {
+            id: 40, type: "text",
+            prompt: "40. Mrs Ha is a more excellent guitar player than her father.<br>→ Mrs Ha plays __________________________________________________________",
+            answers: [
+              "the guitar more excellently than her father.",
+              "the guitar more excellently than her father does."
+            ],
+            explain: "Chuyển từ tính từ 'more excellent' sang trạng từ dài so sánh hơn <strong>more excellently</strong> đi với động từ 'plays the guitar'.",
+            trans: "Bà Hà chơi đàn ghi-ta xuất sắc hơn bố của bà ấy."
+          }
+        ]
+      }
+    ]
+  },
+
+  /* ================= ĐỀ SỐ 6 ================= */
+  6: {
+    title: "ĐỀ LUYỆN TẬP SỐ 6 – CUỐI HỌC KỲ 1",
+    sections: [
+      {
+        title: "I. PRONUNCIATION, STRESS, LEXICAL GRAMMAR AND COMMUNICATION",
+        instruction: "Choose the word whose underlined part is pronounced differently from that of the others.",
+        questions: [
+          {
+            id: 1, type: "mcq",
+            prompt: "1. A. wash<u>ed</u> &nbsp;&nbsp;&nbsp; B. want<u>ed</u> &nbsp;&nbsp;&nbsp; C. visit<u>ed</u> &nbsp;&nbsp;&nbsp; D. start<u>ed</u>",
+            options: ["A. washed", "B. wanted", "C. visited", "D. started"],
+            answer: "A",
+            explain: "<strong>washed</strong> kết thúc bằng âm vô thanh /ʃ/ nên '-ed' phát âm là /t/. Các từ 'wanted', 'visited', 'started' kết thúc bằng /t/ nên phát âm là /ɪd/.",
+            trans: "washed (đã giặt/rửa), wanted (đã muốn), visited (đã thăm), started (đã bắt đầu)."
+          },
+          {
+            id: 2, type: "mcq",
+            prompt: "2. A. c<u>oo</u>k &nbsp;&nbsp;&nbsp; B. g<u>oo</u>d &nbsp;&nbsp;&nbsp; C. l<u>oo</u>k &nbsp;&nbsp;&nbsp; D. sch<u>oo</u>l",
+            options: ["A. cook", "B. good", "C. look", "D. school"],
+            answer: "D",
+            explain: "<strong>school</strong> /skuːl/ có 'oo' phát âm là /uː/ (u dài). Các từ 'cook', 'good', 'look' phát âm là /ʊ/ (u ngắn).",
+            trans: "cook (nấu ăn), good (tốt), look (nhìn), school (trường học)."
+          }
+        ]
+      },
+      {
+        instruction: "Choose the word that has a different stress pattern from that of the others.",
+        questions: [
+          {
+            id: 3, type: "mcq",
+            prompt: "3. A. confident &nbsp;&nbsp;&nbsp; B. abandon &nbsp;&nbsp;&nbsp; C. depressed &nbsp;&nbsp;&nbsp; D. important",
+            options: ["A. confident", "B. abandon", "C. depressed", "D. important"],
+            answer: "A",
+            explain: "<strong>confident</strong> /ˈkɒnfɪdənt/ nhấn âm 1. Các từ 'abandon' (2), 'depressed' (2), 'important' (2) đều nhấn âm 2.",
+            trans: "confident (tự tin), abandon (từ bỏ), depressed (chán nản, trầm cảm), important (quan trọng)."
+          },
+          {
+            id: 4, type: "mcq",
+            prompt: "4. A. ceremony &nbsp;&nbsp;&nbsp; B. festival &nbsp;&nbsp;&nbsp; C. minority &nbsp;&nbsp;&nbsp; D. offering",
+            options: ["A. ceremony", "B. festival", "C. minority", "D. offering"],
+            answer: "C",
+            explain: "<strong>minority</strong> /maɪˈnɒrəti/ có hậu tố -ity nên trọng âm rơi vào âm tiết ngay trước nó (âm 2). Các từ 'ceremony' (1), 'festival' (1), 'offering' (1) nhấn âm 1.",
+            trans: "ceremony (nghi lễ), festival (lễ hội), minority (thiểu số), offering (lễ vật)."
+          }
+        ]
+      },
+      {
+        instruction: "Choose the best answer (A, B, C or D) to complete each sentence.",
+        questions: [
+          {
+            id: 5, type: "mcq",
+            prompt: "5. ________ are small circles of wool made around knitting needles.",
+            options: ["A. Pastimes", "B. Magics", "C. Stitches", "D. Patterns"],
+            answer: "C",
+            explain: "<strong>Stitches</strong> = các mũi đan/mũi khâu (những vòng len nhỏ tạo quanh que đan).",
+            trans: "Các mũi đan là những vòng len nhỏ được tạo ra xung quanh que đan."
+          },
+          {
+            id: 6, type: "mcq",
+            prompt: "6. From the hilltop, visitors can see row after row of orange trees ________ to the horizon.",
+            options: ["A. running", "B. expanding", "C. enlarging", "D. stretching"],
+            answer: "D",
+            explain: "Cụm từ <strong>stretch to the horizon</strong> = trải dài đến tận chân trời.",
+            trans: "Từ đỉnh đồi, du khách có thể nhìn thấy hết hàng cam này đến hàng cam khác trải dài tới tận chân trời."
+          },
+          {
+            id: 7, type: "mcq",
+            prompt: "7. Tay, Thai and Hmong are ________ minorities in Viet Nam.",
+            options: ["A. traditional", "B. ethnic", "C. awesome", "D. natural"],
+            answer: "B",
+            explain: "Cụm từ <strong>ethnic minorities</strong> = các dân tộc thiểu số.",
+            trans: "Tày, Thái và H'Mông là các dân tộc thiểu số ở Việt Nam."
+          },
+          {
+            id: 8, type: "mcq",
+            prompt: "8. Hoi An Ancient Town has been recognized by UNESCO as a world ________.",
+            options: ["A. ethnic minorities", "B. open-air market", "C. heritage site", "D. terraced field"],
+            answer: "C",
+            explain: "Cụm từ <strong>world heritage site</strong> = di sản văn hóa thế giới.",
+            trans: "Phố cổ Hội An đã được UNESCO công nhận là di sản thế giới."
+          },
+          {
+            id: 9, type: "mcq",
+            prompt: "9. It’s the ________ in that country for women to get married in white.",
+            options: ["A. habit", "B. custom", "C. costume", "D. hobby"],
+            answer: "B",
+            explain: "<strong>custom</strong> = phong tục, tập quán chung của một cộng đồng/quốc gia ('habit' là thói quen cá nhân; 'costume' là trang phục).",
+            trans: "Ở quốc gia đó, phụ nữ mặc váy trắng khi kết hôn là một phong tục."
+          },
+          {
+            id: 10, type: "mcq",
+            prompt: "10. How many people were there at the family ________ last weekend?",
+            options: ["A. reunion", "B. union", "C. unit", "D. united"],
+            answer: "A",
+            explain: "Cụm danh từ <strong>family reunion</strong> = buổi họp mặt/sum họp gia đình.",
+            trans: "Có bao nhiêu người đã có mặt tại buổi họp mặt gia đình vào cuối tuần trước?"
+          },
+          {
+            id: 11, type: "mcq",
+            prompt: "11. ________ is it from the centre to the Museum of Ethnology? – It’s about 7 km.",
+            options: ["A. How long", "B. How far", "C. How often", "D. How much"],
+            answer: "B",
+            explain: "Câu trả lời chỉ khoảng cách ('about 7 km') nên dùng từ để hỏi <strong>How far</strong> (Bao xa).",
+            trans: "Từ trung tâm đến Bảo tàng Dân tộc học bao xa? – Khoảng 7 km."
+          },
+          {
+            id: 12, type: "mcq",
+            prompt: "12. I wanted to join the English club; ________, I had too much homework.",
+            options: ["A. however", "B. so", "C. therefore", "D. because"],
+            answer: "A",
+            explain: "Đứng giữa dấu chấm phẩy (;) và dấu phẩy (,), nối 2 ý tương phản -> dùng trạng từ liên kết <strong>however</strong> (tuy nhiên).",
+            trans: "Tôi muốn tham gia câu lạc bộ tiếng Anh; tuy nhiên, tôi có quá nhiều bài tập về nhà."
+          },
+          {
+            id: 13, type: "mcq",
+            prompt: "13. Many local villagers are good ________ farming techniques.",
+            options: ["A. at", "B. for", "C. to", "D. on"],
+            answer: "A",
+            explain: "Cấu trúc <strong>be good at + N/V-ing</strong> = giỏi về lĩnh vực/việc gì.",
+            trans: "Nhiều người dân địa phương rất giỏi về các kỹ thuật canh tác nông nghiệp."
+          },
+          {
+            id: 14, type: "mcq",
+            prompt: "14. Student A: “Let me congratulate you on your cake!” – Student B: “________”",
+            options: [
+              "A. That’s my strong point!",
+              "B. Making cakes is not my forte.",
+              "C. Why do you say that?",
+              "D. That’s very kind of you!"
+            ],
+            answer: "D",
+            explain: "Khi nhận được lời chúc mừng/khen ngợi, cách đáp lịch sự nhất là <strong>That’s very kind of you!</strong> (Bạn thật tốt bụng / Cảm ơn lời khen của bạn).",
+            trans: "Học sinh A: 'Cho mình chúc mừng chiếc bánh tuyệt vời của bạn nhé!' – Học sinh B: 'Bạn thật tốt bụng!'"
+          }
+        ]
+      },
+      {
+        title: "II. SIGNS AND NOTICES",
+        instruction: "Look at each sign or notice and choose the best answer (A, B, C or D).",
+        questions: [
+          {
+            id: 15, type: "mcq",
+            signHtml: `<div class="sign-box">👞🚫 KINDLY REMOVE YOUR SHOES UPON ENTERING</div>`,
+            prompt: "15. What does this sign mean?",
+            options: [
+              "A. Visitors must buy new shoes before going into the temple.",
+              "B. Visitors should remove their shoes outside the temple.",
+              "C. Visitors are not allowed to visit the temple today.",
+              "D. Visitors can wear shoes inside the worshipping area."
+            ],
+            answer: "B",
+            explain: "<strong>KINDLY REMOVE YOUR SHOES UPON ENTERING</strong> = Vui lòng tháo giày dép trước khi bước vào.",
+            trans: "Du khách nên tháo giày dép bên ngoài đền trước khi vào."
+          },
+          {
+            id: 16, type: "mcq",
+            signHtml: `<div class="sign-box">📢 NOTICE: TEENAGERS' ENGLISH CLUB<br><span style="font-weight:400; font-size:0.9rem;">Meetings every Saturday at 8:00 AM • <em>All students are welcome!</em></span></div>`,
+            prompt: "16. What does this notice say?",
+            options: [
+              "A. Only teachers can join the English club on Saturday.",
+              "B. The club meets every Sunday morning at 8:00 AM.",
+              "C. Any student interested in English can join on Saturday morning.",
+              "D. Students have to pay a high fee to attend the meeting."
+            ],
+            answer: "C",
+            explain: "Thông báo ghi: Họp vào 8h sáng thứ Bảy hàng tuần và chào đón tất cả học sinh (<strong>All students are welcome!</strong>).",
+            trans: "Bất kỳ học sinh nào yêu thích tiếng Anh đều có thể tham gia vào sáng thứ Bảy."
+          }
+        ]
+      },
+      {
+        title: "III. GAP FILLING",
+        passageHtml: `
+          <div class="passage-box">
+            <strong>Read the passage and choose the best answer (A, B, C or D) for each blank.</strong><br><br>
+            Social networking is a technology that is becoming more and more (17) ________ these days because of how user-friendly it is. Social media websites like Facebook, Instagram, Twitter and others (18) ________ people to communicate with one another across distances. When we look (19) ________ social media’s positive aspects, there (20) ________ several advantages. Despite these clear benefits, social networking is viewed as one of society’s most damaging forces. (21) ________ social media is not used responsibly, it can have bad effects on a person who is using it. In conclusion, social networking has both advantages and disadvantages. Social media is (22) ________ when used excessively but useful if used productively.
+          </div>
+        `,
+        questions: [
+          {
+            id: 17, type: "mcq",
+            prompt: "17. Social networking is a technology that is becoming more and more ________ these days because of how user-friendly it is.",
+            options: ["A. excited", "B. unpopular", "C. popular", "D. interesting"],
+            answer: "C",
+            explain: "Vì thân thiện với người dùng ('user-friendly') nên mạng xã hội ngày càng trở nên phổ biến -> <strong>popular</strong>.",
+            trans: "Mạng xã hội là một công nghệ đang ngày càng trở nên phổ biến hiện nay vì tính thân thiện với người dùng của nó."
+          },
+          {
+            id: 18, type: "mcq",
+            prompt: "18. Social media websites like Facebook, Instagram, Twitter and others ________ people to communicate with one another across distances.",
+            options: ["A. enable", "B. connects", "C. connecting", "D. cannot"],
+            answer: "A",
+            explain: "Chủ ngữ số nhiều ('Social media websites') và cấu trúc <strong>enable sb to V</strong> = cho phép/giúp ai làm gì.",
+            trans: "Các trang mạng xã hội như Facebook, Instagram, Twitter... giúp mọi người giao tiếp với nhau bất chấp khoảng cách."
+          },
+          {
+            id: 19, type: "mcq",
+            prompt: "19. When we look ________ social media’s positive aspects...",
+            options: ["A. at", "B. for", "C. in", "D. on"],
+            answer: "A",
+            explain: "Cụm động từ <strong>look at</strong> = nhìn vào, xem xét khía cạnh nào đó.",
+            trans: "Khi chúng ta xem xét các khía cạnh tích cực của mạng xã hội..."
+          },
+          {
+            id: 20, type: "mcq",
+            prompt: "20. ...there ________ several advantages.",
+            options: ["A. is", "B. are", "C. isn’t", "D. aren’t"],
+            answer: "B",
+            explain: "Danh từ phía sau 'several advantages' (một vài lợi ích) ở dạng số nhiều nên dùng <strong>there are</strong>.",
+            trans: "...có một vài lợi ích rõ rệt."
+          },
+          {
+            id: 21, type: "mcq",
+            prompt: "21. ________ social media is not used responsibly, it can have bad effects on a person who is using it.",
+            options: ["A. Because", "B. Although", "C. If", "D. While"],
+            answer: "C",
+            explain: "Câu điều kiện loại 1 diễn tả giả định: <strong>If</strong> (Nếu) mạng xã hội không được sử dụng có trách nhiệm, nó sẽ gây tác hại.",
+            trans: "Nếu mạng xã hội không được sử dụng một cách có trách nhiệm, nó có thể gây ra những tác động xấu cho người dùng."
+          },
+          {
+            id: 22, type: "mcq",
+            prompt: "22. Social media is ________ when used excessively but useful if used productively.",
+            options: ["A. harmless", "B. better", "C. benefits", "D. harmful"],
+            answer: "D",
+            explain: "Đối lập với 'useful' (hữu ích) ở vế sau ('but useful') khi dùng quá mức ('excessively') là <strong>harmful</strong> (có hại).",
+            trans: "Mạng xã hội sẽ có hại khi bị lạm dụng quá mức nhưng lại hữu ích nếu được sử dụng hiệu quả."
+          }
+        ]
+      },
+      {
+        title: "IV. READING",
+        passageHtml: `
+          <div class="passage-box">
+            There is an ethnic group living in Ha Long Bay which is a UNESCO World Heritage site (W.H.S.) in Quang Ninh province, in the northeast of Viet Nam. It has got over 1,600 islands and islets.<br><br>
+            Among the many ancient fishing villages in Ha Long Bay, only Cua Van floating village remains. All the houses and buildings in the village float on huge wooden rafts. The villagers spend their days fishing and looking after the sea life. Then they sail to the mainland to trade their fish for things like food, drinking water or clothes. Most children go to floating schools and then spend the rest of their time learning important skills like swimming and fishing. They also help out their parents as much as they can.<br><br>
+            Although this lifestyle may seem strange to many people, it’s so wonderful to live among such natural beauty and know you are protecting it. The villagers are able to help preserve their beautiful bay because they live directly on the water.
+          </div>
+        `,
+        questions: [
+          {
+            id: 23, type: "tf",
+            prompt: "23. Ha Long Bay is located in Quang Ninh Province, in the southeast of Viet Nam.",
+            options: ["True (T)", "False (F)"],
+            answer: "False (F)",
+            explain: "<strong>Dẫn chứng trong bài (Đoạn 1):</strong> <span class='evidence'><strong>“There is an ethnic group living in Ha Long Bay which is a UNESCO World Heritage site (W.H.S.) in Quang Ninh province, in the northeast of Viet Nam.”</strong></span> (Vịnh Hạ Long thuộc tỉnh Quảng Ninh, ở phía <strong>Đông Bắc</strong> Việt Nam). Câu hỏi ghi phía Đông Nam ('southeast') là sai → <strong>False</strong>.",
+            trans: "<strong>Dịch câu hỏi:</strong> Vịnh Hạ Long nằm ở tỉnh Quảng Ninh, phía Đông Nam Việt Nam."
+          },
+          {
+            id: 24, type: "tf",
+            prompt: "24. Cua Van is the only ancient floating fishing village that remains in Ha Long Bay.",
+            options: ["True (T)", "False (F)"],
+            answer: "True (T)",
+            explain: "<strong>Dẫn chứng trong bài (Đoạn 2):</strong> <span class='evidence'><strong>“Among the many ancient fishing villages in Ha Long Bay, only Cua Van floating village remains.”</strong></span> (Trong số rất nhiều làng chài cổ ở Vịnh Hạ Long, chỉ còn duy nhất làng nổi Cửa Vạn tồn tại). Thông tin hoàn toàn trùng khớp → <strong>True</strong>.",
+            trans: "<strong>Dịch câu hỏi:</strong> Cửa Vạn là làng chài nổi cổ duy nhất còn tồn tại ở Vịnh Hạ Long."
+          },
+          {
+            id: 25, type: "tf",
+            prompt: "25. The villagers usually trade their fish to exchange food, drinking water or clothes.",
+            options: ["True (T)", "False (F)"],
+            answer: "True (T)",
+            explain: "<strong>Dẫn chứng trong bài (Đoạn 2):</strong> <span class='evidence'><strong>“Then they sail to the mainland to trade their fish for things like food, drinking water or clothes.”</strong></span> (Sau đó họ chèo thuyền vào đất liền để đổi cá lấy những thứ như thức ăn, nước uống hoặc quần áo). Thông tin hoàn toàn chính xác → <strong>True</strong>.",
+            trans: "<strong>Dịch câu hỏi:</strong> Dân làng thường đem cá đi trao đổi lấy thức ăn, nước uống hoặc quần áo."
+          },
+          {
+            id: 26, type: "tf",
+            prompt: "26. Most children in Cua Van floating village spend the rest of their time catching fish.",
+            options: ["True (T)", "False (F)"],
+            answer: "False (F)",
+            explain: "<strong>Dẫn chứng trong bài (Đoạn 2):</strong> <span class='evidence'><strong>“Most children go to floating schools and then spend the rest of their time learning important skills like swimming and fishing. They also help out their parents as much as they can.”</strong></span> (Hầu hết trẻ em đến trường học nổi và sau đó dành thời gian còn lại để <strong>học các kỹ năng quan trọng như bơi lội và đánh cá</strong>, đồng thời giúp đỡ bố mẹ hết sức có thể). Câu hỏi nói chỉ để 'bắt cá' (catching fish) là sai lệch → <strong>False</strong>.",
+            trans: "<strong>Dịch câu hỏi:</strong> Hầu hết trẻ em ở làng nổi Cửa Vạn dành thời gian còn lại để bắt cá."
+          },
+          {
+            id: 27, type: "mcq",
+            prompt: "27. What is the passage mainly about?",
+            options: [
+              "A. How Ha Long Bay became a W.H.S.",
+              "B. The beauty of nature in Ha Long Bay.",
+              "C. The life of people in Cua Van ancient village.",
+              "D. The natural features of Ha Long Bay."
+            ],
+            answer: "C",
+            explain: "<strong>Dẫn chứng (Đoạn 2 & 3):</strong> <span class='evidence'><strong>“Among the many ancient fishing villages in Ha Long Bay, only Cua Van floating village remains. All the houses and buildings in the village float on huge wooden rafts...”</strong></span> Toàn bộ bài tập trung miêu tả đời sống sinh hoạt của người dân tại làng chài cổ Cửa Vạn.",
+            trans: "<strong>Dịch câu hỏi:</strong> Đoạn văn chủ yếu nói về điều gì? → C. Cuộc sống của người dân ở làng cổ Cửa Vạn."
+          },
+          {
+            id: 28, type: "mcq",
+            prompt: "28. The word “they” in paragraph 2 refers to ________.",
+            options: ["A. the houses", "B. the villagers", "C. the builders", "D. the schools"],
+            answer: "B",
+            explain: "<strong>Dẫn chứng (Đoạn 2):</strong> <span class='evidence'><strong>“The villagers spend their days fishing and looking after the sea life. Then they sail to the mainland to trade their fish...”</strong></span> → Đại từ <strong>'they'</strong> thay thế cho chủ ngữ <strong>the villagers</strong> (những người dân làng chèo thuyền vào đất liền).",
+            trans: "<strong>Dịch câu hỏi:</strong> Từ “they” ở đoạn 2 đề cập đến đối tượng nào? → B. những người dân làng."
+          }
+        ]
+      },
+      {
+        title: "V. WORD FORM",
+        instruction: "Give the correct form of the words in brackets.",
+        questions: [
+          {
+            id: 29, type: "text",
+            prompt: "29. The population of Vietnam contains a rich ____________ of ethnic groups. <strong>(diverse)</strong>",
+            answers: ["diversity"],
+            explain: "Sau 'a rich' cần một danh từ -> <strong>diversity</strong> (sự đa dạng).",
+            trans: "Dân số Việt Nam bao gồm sự đa dạng phong phú của các dân tộc."
+          },
+          {
+            id: 30, type: "text",
+            prompt: "30. ____________, the Mid-Autumn Festival is celebrated on the 15th day of the eighth lunar month. <strong>(traditional)</strong>",
+            answers: ["Traditionally"],
+            explain: "Đứng đầu câu trước dấu phẩy để bổ nghĩa cho cả câu cần trạng từ -> <strong>Traditionally</strong> (Theo truyền thống).",
+            trans: "Theo truyền thống, Tết Trung thu được tổ chức vào ngày 15 tháng 8 Âm lịch."
+          },
+          {
+            id: 31, type: "text",
+            prompt: "31. She’s very good at coping in ____________ situations. <strong>(stress)</strong>",
+            answers: ["stressful"],
+            explain: "Trước danh từ chỉ sự việc 'situations' (những tình huống) cần tính từ miêu tả tính chất đuôi -ful -> <strong>stressful</strong> (gây căng thẳng).",
+            trans: "Cô ấy rất giỏi đối phó trong những tình huống căng thẳng."
+          },
+          {
+            id: 32, type: "text",
+            prompt: "32. Many ____________ nations are facing economic challenges due to the global crisis. <strong>(develop)</strong>",
+            answers: ["developing"],
+            explain: "Cụm từ <strong>developing nations</strong> = các quốc gia đang phát triển.",
+            trans: "Nhiều quốc gia đang phát triển đang đối mặt với các thách thức kinh tế do khủng hoảng toàn cầu."
+          },
+          {
+            id: 33, type: "text",
+            prompt: "33. Villagers join festivals to ____________ their relationships. <strong>(strong)</strong>",
+            answers: ["strengthen"],
+            explain: "Sau 'to' chỉ mục đích cần động từ nguyên mẫu -> <strong>strengthen</strong> (củng cố, thắt chặt).",
+            trans: "Dân làng tham gia các lễ hội để thắt chặt các mối quan hệ của họ."
+          },
+          {
+            id: 34, type: "text",
+            prompt: "34. The Pa Then believe that the god of fire brings them ____________ and prosperity. <strong>(peaceful)</strong>",
+            answers: ["peace"],
+            explain: "Song song với danh từ 'prosperity' (sự thịnh vượng) cần một danh từ -> <strong>peace</strong> (sự bình an).",
+            trans: "Người Pà Thẻn tin rằng thần lửa mang lại cho họ sự bình an và thịnh vượng."
+          }
+        ]
+      },
+      {
+        title: "VI. DICTIONARY ENTRY",
+        passageHtml: `
+          <div class="dict-box">
+            <strong>Look at the entry of the word in a dictionary. Use what you can get from the entry to complete the sentences with TWO or THREE words.</strong><br><br>
+            <strong>developed</strong> /dɪˈveləpt/ <em>adjective</em> – (of a country or region) rich and having many industries<br>
+            • There is a huge gap between <strong>developed countries</strong> and developing ones.<br>
+            • Japan is one of the most highly developed nations in the world.<br>
+            • Healthcare systems are much better in the developed world.<br>
+            • This region has a <strong>well-developed</strong> transport network.
+          </div>
+        `,
+        questions: [
+          {
+            id: 35, type: "text",
+            prompt: "35. In many ____________________, people have access to modern technology and good healthcare. (2 words)",
+            answers: ["developed countries"],
+            explain: "Dựa vào ví dụ 1 trong từ điển: <strong>“developed countries”</strong> (các quốc gia phát triển).",
+            trans: "Ở nhiều quốc gia phát triển, người dân được tiếp cận với công nghệ hiện đại và dịch vụ chăm sóc sức khỏe tốt."
+          },
+          {
+            id: 36, type: "text",
+            prompt: "36. Big cities usually have a ____________________ public transport system compared to rural areas. (2 words / hyphenated)",
+            answers: ["well-developed"],
+            explain: "Dựa vào ví dụ 4 trong từ điển: <strong>“a well-developed transport network”</strong> (mạng lưới giao thông phát triển tốt).",
+            trans: "Các thành phố lớn thường có hệ thống giao thông công cộng phát triển tốt hơn so với vùng nông thôn."
+          }
+        ]
+      },
+      {
+        title: "VII. SENTENCE TRANSFORMATION",
+        instruction: "Rewrite the sentences so that they have the same meaning as the original ones.",
+        questions: [
+          {
+            id: 37, type: "text",
+            prompt: "37. Hurry up, or you will miss the bus to the ethnic minority village.<br>→ If you _______________________________________________________________",
+            answers: [
+              "don't hurry up, you will miss the bus to the ethnic minority village.",
+              "do not hurry up, you will miss the bus to the ethnic minority village."
+            ],
+            explain: "Câu mệnh lệnh + 'or' chuyển sang câu điều kiện loại 1 phủ định: <strong>If + S + don't + V, S + will + V</strong>.",
+            trans: "Nhanh lên, nếu không bạn sẽ lỡ chuyến xe buýt đến bản làng dân tộc thiểu số. → Nếu bạn không nhanh lên, bạn sẽ lỡ chuyến xe buýt đến bản làng dân tộc thiểu số."
+          },
+          {
+            id: 38, type: "text",
+            prompt: "38. Don’t use bad words in conversations with others, especially with older people.<br>→ We had better not ______________________________________________________",
+            answers: ["use bad words in conversations with others, especially with older people."],
+            explain: "Cấu trúc <strong>had better not + V (nguyên mẫu)</strong> = tốt hơn hết là không nên làm gì.",
+            trans: "Đừng dùng từ ngữ thô tục khi trò chuyện với người khác, đặc biệt là với người lớn tuổi. → Chúng ta tốt hơn hết là không nên dùng từ ngữ thô tục khi trò chuyện với người khác, đặc biệt là với người lớn tuổi."
+          },
+          {
+            id: 39, type: "text",
+            prompt: "39. Because John didn’t study hard, he didn’t pass the entrance exam.<br>→ John _________________________________________________________________ (so)",
+            answers: ["didn't study hard, so he didn't pass the entrance exam.", "did not study hard, so he did not pass the entrance exam."],
+            explain: "Chuyển từ mệnh đề nguyên nhân ('Because') sang mệnh đề kết quả dùng <strong>, so</strong> (vì vậy).",
+            trans: "John đã không học hành chăm chỉ, vì vậy cậu ấy đã không đỗ kỳ thi tuyển sinh."
+          },
+          {
+            id: 40, type: "text",
+            prompt: "40. Linh is a more careful writer of English essays than Minh.<br>→ Linh writes __________________________________________________________",
+            answers: [
+              "English essays more carefully than Minh.",
+              "English essays more carefully than Minh does."
+            ],
+            explain: "Chuyển từ tính từ 'more careful' sang trạng từ so sánh hơn <strong>more carefully</strong> bổ nghĩa cho động từ 'writes'.",
+            trans: "Linh viết các bài luận tiếng Anh cẩn thận hơn Minh."
+          }
+        ]
+      }
+    ]
+  }
+};
+
+/* =========================================================================
+   LOGIC ĐIỀU KHIỂN ỨNG DỤNG
+   ========================================================================= */
+let selectedExamId = 4;
+let timerInterval = null;
+let secondsLeft = 3600;
+let startTimeTimestamp = null;
+let wrongQuestionIds = [];
+let isRetryMode = false;
+
+function selectExam(id) {
+  selectedExamId = id;
+  document.querySelectorAll('.exam-choice').forEach(el => {
+    el.classList.toggle('active', Number(el.dataset.exam) === id);
+  });
+}
+
+function formatTime(sec) {
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+}
+
+function normalizeAnswer(str) {
+  return (str || "")
+    .toLowerCase()
+    .replace(/[’‘]/g, "'")
+    .replace(/\s+/g, " ")
+    .replace(/[.,!?]+$/g, "")
+    .trim();
+}
+
+function startExam(retryWrongOnly) {
+  const name = document.getElementById('studentName').value.trim();
+  const cls = document.getElementById('studentClass').value.trim();
+
+  if (!name || !cls) {
+    alert("Vui lòng nhập đầy đủ Họ tên và Lớp trước khi bắt đầu!");
+    return;
+  }
+
+  isRetryMode = retryWrongOnly;
+  document.getElementById('setupScreen').classList.add('hidden');
+  document.getElementById('resultScreen').classList.add('hidden');
+  document.getElementById('examContainer').classList.remove('hidden');
+  document.getElementById('submitCard').classList.remove('hidden');
+
+  document.getElementById('displayStudent').textContent = `👤 ${name} (${cls}) • Đề ${selectedExamId}`;
+
+  if (isRetryMode) {
+    document.getElementById('retryBanner').classList.remove('hidden');
+    document.getElementById('retryTotal').textContent = wrongQuestionIds.length;
+  } else {
+    document.getElementById('retryBanner').classList.add('hidden');
+    wrongQuestionIds = [];
+  }
+
+  renderQuestions();
+  startTimer();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function startTimer() {
+  clearInterval(timerInterval);
+  secondsLeft = isRetryMode ? Math.max(300, wrongQuestionIds.length * 90) : 3600;
+  startTimeTimestamp = Date.now();
+  document.getElementById('timerDisplay').textContent = formatTime(secondsLeft);
+
+  timerInterval = setInterval(() => {
+    secondsLeft--;
+    document.getElementById('timerDisplay').textContent = formatTime(secondsLeft);
+    if (secondsLeft <= 0) {
+      clearInterval(timerInterval);
+      alert("⏰ Đã hết thời gian làm bài! Hệ thống sẽ tự động nộp bài.");
+      submitExam();
+    }
+  }, 1000);
+}
+
+function renderQuestions() {
+  const exam = EXAMS[selectedExamId];
+  const wrapper = document.getElementById('questionsWrapper');
+  wrapper.innerHTML = `<div class="card"><h2 style="margin-bottom:0;">${exam.title}</h2></div>`;
+
+  exam.sections.forEach(sec => {
+    const filteredQs = isRetryMode
+      ? sec.questions.filter(q => wrongQuestionIds.includes(q.id))
+      : sec.questions;
+
+    if (filteredQs.length === 0) return;
+
+    const secCard = document.createElement('div');
+    secCard.className = 'card';
+
+    if (sec.title) {
+      const h = document.createElement('div');
+      h.className = 'section-title';
+      h.textContent = sec.title;
+      secCard.appendChild(h);
+    }
+    if (sec.instruction) {
+      const p = document.createElement('p');
+      p.innerHTML = `<em>${sec.instruction}</em>`;
+      secCard.appendChild(p);
+    }
+    if (sec.passageHtml) {
+      const pass = document.createElement('div');
+      pass.innerHTML = sec.passageHtml;
+      secCard.appendChild(pass);
+    }
+
+    filteredQs.forEach(q => {
+      const qDiv = document.createElement('div');
+      qDiv.className = 'q-block';
+      qDiv.id = `qblock_${q.id}`;
+
+      let html = '';
+      if (q.signHtml) html += q.signHtml;
+      html += `<div class="q-header"><span class="q-num">Câu ${q.id}</span> ${q.prompt.replace(/^\d+\.\s*/, '')}</div>`;
+
+      if (q.type === 'mcq' || q.type === 'tf') {
+        html += `<div class="options-grid">`;
+        q.options.forEach((opt, idx) => {
+          const val = q.type === 'mcq' ? opt.charAt(0) : opt;
+          html += `
+            <label class="opt-label" id="opt_${q.id}_${idx}">
+              <input type="radio" name="q_${q.id}" value="${val}" />
+              <span>${opt}</span>
+            </label>
+          `;
+        });
+        html += `</div>`;
+      } else {
+        html += `<input type="text" class="text-answer" id="input_${q.id}" placeholder="Nhập câu trả lời của em tại đây..." autocomplete="off" />`;
+      }
+
+      html += `<div class="explain-box hidden" id="exp_${q.id}"></div>`;
+      qDiv.innerHTML = html;
+      secCard.appendChild(qDiv);
+    });
+
+    wrapper.appendChild(secCard);
+  });
+}
+
+function submitExam() {
+  clearInterval(timerInterval);
+  const elapsedSec = Math.floor((Date.now() - startTimeTimestamp) / 1000);
+
+  const exam = EXAMS[selectedExamId];
+  let correctCount = 0;
+  let totalEvaluated = 0;
+  const newWrongIds = [];
+
+  exam.sections.forEach(sec => {
+    sec.questions.forEach(q => {
+      if (isRetryMode && !wrongQuestionIds.includes(q.id)) return;
+      totalEvaluated++;
+
+      const qBlock = document.getElementById(`qblock_${q.id}`);
+      const expBox = document.getElementById(`exp_${q.id}`);
+      let isCorrect = false;
+      let displayCorrectAns = "";
+
+      if (q.type === 'mcq' || q.type === 'tf') {
+        const checked = document.querySelector(`input[name="q_${q.id}"]:checked`);
+        const userVal = checked ? checked.value : null;
+        isCorrect = (userVal === q.answer);
+        displayCorrectAns = q.answer;
+
+        q.options.forEach((opt, idx) => {
+          const optLabel = document.getElementById(`opt_${q.id}_${idx}`);
+          const inputEl = optLabel.querySelector('input');
+          inputEl.disabled = true;
+          const optVal = q.type === 'mcq' ? opt.charAt(0) : opt;
+
+          if (optVal === q.answer) optLabel.classList.add('opt-correct');
+          else if (userVal === optVal && !isCorrect) optLabel.classList.add('opt-wrong');
+        });
+      } else {
+        const inputEl = document.getElementById(`input_${q.id}`);
+        inputEl.disabled = true;
+        const userNorm = normalizeAnswer(inputEl.value);
+        isCorrect = q.answers.some(ans => normalizeAnswer(ans) === userNorm);
+        displayCorrectAns = q.answers[0];
+      }
+
+      if (isCorrect) {
+        correctCount++;
+        qBlock.classList.add('correct-card');
+      } else {
+        newWrongIds.push(q.id);
+        qBlock.classList.add('wrong-card');
+      }
+
+      expBox.innerHTML = `
+        <div>${isCorrect ? '✅ <strong>Chính xác!</strong>' : '❌ <strong>Chưa đúng.</strong>'} Đáp án đúng: <strong class="ans-tag">${displayCorrectAns}</strong></div>
+        <span class="trans">🇻🇳 ${q.trans}</span>
+        <div style="margin-top:6px;">💡 <strong>Giải thích:</strong> ${q.explain}</div>
+      `;
+      expBox.classList.remove('hidden');
+    });
+  });
+
+  wrongQuestionIds = newWrongIds;
+  document.getElementById('submitCard').classList.add('hidden');
+
+  const name = document.getElementById('studentName').value.trim();
+  const cls = document.getElementById('studentClass').value.trim();
+  const score = ((correctCount / totalEvaluated) * 10).toFixed(2);
+
+  document.getElementById('resStudentInfo').textContent = `Học sinh: ${name} • Lớp: ${cls} • ${exam.title} ${isRetryMode ? '(Luyện lại câu sai)' : ''}`;
+  document.getElementById('resScore').textContent = `${score} / 10`;
+  document.getElementById('resCorrect').textContent = `${correctCount}/${totalEvaluated}`;
+  document.getElementById('resWrong').textContent = `${newWrongIds.length}/${totalEvaluated}`;
+  document.getElementById('resTimeUsed').textContent = formatTime(elapsedSec);
+
+  let fb = "";
+  if (score >= 9) fb = "🌟 Xuất sắc! Em nắm kiến thức rất vững!";
+  else if (score >= 7.5) fb = "👏 Khá giỏi! Hãy xem lại vài câu sai để đạt điểm tối đa nhé.";
+  else if (score >= 5) fb = "💪 Đạt yêu cầu! Em nên luyện lại các câu sai bên dưới để nhớ bài hơn.";
+  else fb = "📚 Cần cố gắng thêm! Đọc kỹ giải thích từng câu và bấm luyện lại nhé.";
+  document.getElementById('resFeedback').textContent = fb;
+
+  const btnRetry = document.getElementById('btnRetryWrong');
+  if (newWrongIds.length > 0) {
+    btnRetry.classList.remove('hidden');
+    document.getElementById('wrongCountBtn').textContent = newWrongIds.length;
+  } else {
+    btnRetry.classList.add('hidden');
+  }
+
+  document.getElementById('resultScreen').classList.remove('hidden');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function backToMenu() {
+  clearInterval(timerInterval);
+  document.getElementById('examContainer').classList.add('hidden');
+  document.getElementById('resultScreen').classList.add('hidden');
+  document.getElementById('setupScreen').classList.remove('hidden');
+  document.getElementById('timerDisplay').textContent = "60:00";
+  document.getElementById('displayStudent').textContent = "Chưa bắt đầu";
+}
+</script>
+</body>
+</html>
