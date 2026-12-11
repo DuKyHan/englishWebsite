@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>English 8 · Sửa bài ôn tập HK1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Trình chiếu sửa bài cho cả lớp: mỗi câu một màn hình, chữ to, hiện từng bước bằng phím Space / → / bút trình chiếu. */
+:root{--z:24px;--fit:1;
+--bg:#f6f4ee;--card:#ffffff;--ink:#17202c;--mute:#5b6677;--line:#d8d2c4;--soft:#efece3;
+--blue:#1b5fd0;--blue-bg:#e2ecff;--green:#0f7f38;--green-bg:#d3f3dd;--red:#c42121;--red-bg:#fde0e0;
+--or:#b8420b;--or-bg:#ffe6d2;--yel:#ffd43b;--yel-bg:#fff4c2;--amber:#e69500;--vio:#6741d9;--vio-bg:#ebe4ff}
+:root[data-theme=dark]{--bg:#121820;--card:#1b2430;--ink:#f2f5f9;--mute:#a4b0c0;--line:#334155;--soft:#202b38;
+--blue:#7fb0ff;--blue-bg:#1b3157;--green:#5fd68a;--green-bg:#173a25;--red:#ff8a8a;--red-bg:#4a1f22;
+--or:#ffa66b;--or-bg:#45291a;--yel:#e6bc1f;--yel-bg:#3d3414;--vio:#b8a4ff;--vio-bg:#2d2552}
+*{box-sizing:border-box;min-width:0}
+html{font-size:var(--z);height:100%}
+body{margin:0;height:100%;display:flex;flex-direction:column;overflow:hidden;background:var(--bg);color:var(--ink);
+font:600 1rem/1.45 "Be Vietnam Pro","Segoe UI",Arial,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+
+/* ---------- thanh trên ---------- */
+.top{flex:none;display:flex;align-items:center;gap:.5rem;padding:.3rem 1rem;border-bottom:2px solid var(--line);background:var(--card)}
+.brand{font-weight:800;font-size:.68rem;color:var(--blue);white-space:nowrap;line-height:1.1}
+.brand b{display:block;font-size:.85rem;color:var(--ink)}
+.tabs{display:flex;gap:.3rem;overflow-x:auto;flex:1;padding:.15rem;scrollbar-width:thin}
+.tab{flex:none;border:2px solid var(--line);background:var(--card);border-radius:.5rem;padding:.15rem .55rem;font-size:.62rem;font-weight:800;color:var(--mute)}
+.tab.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.tools{display:flex;gap:.3rem;flex:none}
+.tool{border:2px solid var(--line);background:var(--card);border-radius:.5rem;height:1.6rem;min-width:1.6rem;padding:0 .4rem;font-size:.62rem;font-weight:800;display:inline-flex;align-items:center;justify-content:center}
+.tool svg{width:.9rem;height:.9rem}
+.dots{flex:none;display:flex;gap:.25rem;overflow-x:auto;padding:.3rem 1rem;border-bottom:1px solid var(--line);scrollbar-width:thin}
+.dot{flex:none;min-width:1.45rem;height:1.3rem;padding:0 .25rem;border-radius:.4rem;border:2px solid var(--line);background:var(--card);font-size:.55rem;font-weight:800;color:var(--mute)}
+.dot.ls{background:var(--yel-bg);border-color:var(--amber);color:var(--or)}
+.dot.seen{background:var(--green-bg);border-color:var(--green);color:var(--green)}
+.dot.cur{background:var(--blue);border-color:var(--blue);color:#fff}
+
+/* ---------- vùng chiếu ---------- */
+#stage{flex:1;overflow:auto;padding:.7rem 1.4rem .9rem}
+.slide{font-size:calc(var(--fit)*1rem);max-width:64em;margin:0 auto}
+.kick{display:flex;flex-wrap:wrap;align-items:center;gap:.4em .6em;margin-bottom:.55em;font-size:.72em;font-weight:800;color:var(--mute);text-transform:uppercase;letter-spacing:.03em}
+.kick .num{background:var(--ink);color:var(--bg);border-radius:.4em;padding:.1em .55em;font-size:1.25em;letter-spacing:0}
+.kick .tag{background:var(--vio-bg);color:var(--vio);border-radius:.4em;padding:.15em .6em;text-transform:none;letter-spacing:0;font-size:1.05em}
+.lbl{font-size:.66em;font-weight:800;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;margin:.2em 0 .15em}
+.big{font-size:1.55em;font-weight:700;line-height:1.55}
+.src{line-height:2.25;padding-top:.2em}
+.root{color:var(--vio);white-space:nowrap;font-weight:800}
+
+/* đoạn tô màu */
+.sg{border-radius:.22em;padding:0 .12em;position:relative;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.sg.a{background:var(--blue-bg);color:var(--blue);box-shadow:inset 0 -.12em 0 var(--blue)}
+.sg.b{background:var(--or-bg);color:var(--or);box-shadow:inset 0 -.12em 0 var(--or)}
+.sg.hl{background:var(--yel);color:#17202c}
+.sg.add{background:var(--green-bg);color:var(--green);font-weight:800;box-shadow:inset 0 -.12em 0 var(--green)}
+.sg[data-l]::before{content:attr(data-l);position:absolute;left:.1em;top:-1.2em;font-size:.42em;line-height:1;font-weight:800;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap;color:inherit}
+.sg.hl[data-l]::before{color:var(--or)}
+.plain .sg{background:none!important;color:inherit!important;box-shadow:none!important;font-weight:inherit;padding:0}
+.plain .sg::before{display:none}
+
+/* chỗ trống */
+.bl{display:inline-block;min-width:4.6em;border-bottom:.09em solid currentColor;text-align:center;margin:0 .1em;line-height:1.15}
+.bl.on{min-width:0;padding:0 .25em;border-radius:.2em;background:var(--green-bg);color:var(--green);border-color:var(--green);font-weight:800}
+
+/* dòng đáp án viết lại câu */
+.ansline{display:flex;align-items:baseline;gap:.35em;margin:.5em 0 .7em;padding:.35em .6em;border:2px dashed var(--line);border-radius:.6em;background:var(--card)}
+.ansline.done{border:2px solid var(--green);background:var(--card)}
+.ansline .arrow{font-size:1.55em;font-weight:800;color:var(--green);flex:none}
+.ansline .slot{flex:1;border-bottom:.08em dotted var(--mute);height:1.2em;min-width:3em}
+.pre{color:var(--mute)}
+
+/* khung phân tích */
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7em}
+.panel{background:var(--card);border:2px solid var(--line);border-radius:.6em;padding:.5em .8em .6em;font-size:.98em}
+.panel h4{margin:0 0 .3em;font-size:.72em;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);display:flex;align-items:center;gap:.45em}
+.panel h4 i{font-style:normal;display:inline-grid;place-items:center;width:1.6em;height:1.6em;border-radius:50%;background:var(--vio);color:#fff;font-size:1.05em}
+.panel p{margin:.15em 0}
+.panel ol{margin:.1em 0;padding-left:1.3em}
+.panel li{margin:.1em 0}
+.panel.ok{border-color:var(--green);background:var(--green-bg)}
+.panel.ok h4 i{background:var(--green)}
+.panel.full{margin-top:.7em}
+.fname{font-weight:800;color:var(--vio);margin-bottom:.25em}
+.fx{background:var(--soft);border-left:.3em solid var(--vio);border-radius:.35em;padding:.35em .6em;font-weight:700;line-height:1.9}
+.fx .to{color:var(--mute);font-weight:800;margin:0 .25em}
+.conv{display:flex;flex-wrap:wrap;gap:.4em;margin-top:.4em}
+.conv span{background:var(--vio-bg);color:var(--vio);border-radius:.4em;padding:.15em .55em;font-weight:800}
+.need{font-size:1.15em;font-weight:800;color:var(--vio);margin-bottom:.2em}
+.fam{font-size:1.15em;font-weight:700}
+.fam b{color:var(--green)}
+.tr{color:var(--mute);font-style:italic}
+.tr::before{content:"Dịch: ";font-style:normal;font-weight:800}
+.new{animation:pop .35s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(.4em)}to{opacity:1;transform:none}}
+
+/* đáp án trắc nghiệm */
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5em;margin:.6em 0 .7em;font-size:1.22em}
+.opts.one{grid-template-columns:minmax(0,1fr)}
+.opt{display:flex;align-items:center;gap:.5em;text-align:left;border:2px solid var(--line);border-bottom-width:.2em;border-radius:.6em;background:var(--card);padding:.35em .6em;font-weight:700}
+.opt b{flex:none;display:grid;place-items:center;width:1.55em;height:1.55em;border-radius:.4em;background:var(--soft);font-size:.85em}
+.opt.sel{border-color:var(--blue);background:var(--blue-bg)}
+.opt.r{border-color:var(--green);background:var(--green-bg);color:var(--green)}
+.opt.r b{background:var(--green);color:#fff}
+.opt.w{border-color:var(--red);background:var(--red-bg);color:var(--red)}
+.opt.dim{opacity:.45}
+.opt u{text-decoration-thickness:.12em;text-underline-offset:.15em}
+.tfopts{grid-template-columns:repeat(2,minmax(0,1fr))}
+
+/* bài đọc */
+.split{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:1.1em;align-items:start}
+.pass{background:var(--card);border:2px solid var(--line);border-radius:.6em;padding:.55em .8em;font-size:.95em;font-weight:500;line-height:1.55;max-height:calc(100vh - 10.5rem);overflow:auto}
+.measuring .pass{max-height:12em!important}
+.split .opts{font-size:1.02em;gap:.4em;margin:.45em 0 .55em}
+.split .panel{font-size:.9em}
+.pass h5{margin:0 0 .3em;font-size:.85em;color:var(--blue);text-transform:uppercase;letter-spacing:.04em}
+.pass p{margin:0 0 .45em}
+.gap{display:inline-block;padding:0 .3em;border-radius:.3em;border:2px dashed var(--mute);font-weight:800;color:var(--mute);line-height:1.25}
+.gap.now{border:2px solid var(--blue);background:var(--blue-bg);color:var(--blue)}
+.gap.now.on{border-color:var(--green);background:var(--green-bg);color:var(--green)}
+.gap.done{border:0;background:var(--soft);color:var(--green)}
+mark.ev{background:var(--yel);color:#17202c;border-radius:.2em;padding:0 .1em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.verdict{display:inline-block;font-size:1.3em;font-weight:800;padding:.05em .6em;border-radius:.4em;color:#fff}
+.verdict.T{background:var(--green)}.verdict.F{background:var(--red)}
+.quote{border-left:.3em solid var(--amber);padding:.1em .6em;margin:.25em 0;background:var(--yel-bg);border-radius:.3em;font-style:italic}
+
+/* phát âm – trọng âm */
+.words{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.6em;margin:.7em 0}
+.word{border:2px solid var(--line);border-bottom-width:.22em;border-radius:.7em;background:var(--card);padding:.5em .4em .55em;text-align:center}
+.word .L{display:inline-grid;place-items:center;width:1.5em;height:1.5em;border-radius:.4em;background:var(--soft);font-size:.8em;font-weight:800;color:var(--mute)}
+.word .w{display:block;font-size:1.75em;font-weight:800;margin:.1em 0}
+.word .w u{text-decoration-thickness:.1em;text-underline-offset:.12em;color:var(--blue)}
+.word .ipa{display:block;font-size:1.35em;font-weight:800;color:var(--blue);font-family:"Segoe UI","Lucida Sans Unicode","Arial Unicode MS",sans-serif}
+.word .full{display:block;font-size:.8em;color:var(--mute);font-family:"Segoe UI","Lucida Sans Unicode",sans-serif;font-weight:500}
+.word.r{border-color:var(--green);background:var(--green-bg)}
+.word.r .ipa,.word.r .L{color:var(--green)}
+.word.r .L{background:var(--green);color:#fff}
+.word.dim{opacity:.72}
+.word.sel{border-color:var(--blue);background:var(--blue-bg)}
+.syl{display:block;font-size:1.5em;font-weight:600;margin:.15em 0;color:var(--mute)}
+.syl s{text-decoration:none}
+.syl .st{color:var(--red);font-weight:800;text-decoration:underline;text-decoration-thickness:.08em}
+.word .pos{display:block;font-size:.85em;font-weight:800;color:var(--vio)}
+
+/* bài học */
+.lesson{background:var(--card);border:3px solid var(--amber);border-radius:.8em;overflow:hidden}
+.lesson>h2{margin:0;background:var(--amber);color:#17202c;padding:.35em .8em;font-size:1.15em;font-weight:800}
+.lesson .in{padding:.6em .9em .8em}
+.lesson h3{margin:.45em 0 .2em;font-size:.95em;color:var(--blue);text-transform:uppercase;letter-spacing:.03em}
+.lesson p{margin:.18em 0}
+.lesson .ex{color:var(--mute);font-weight:500}
+.lesson ul{margin:.1em 0;padding-left:1.2em}
+.lesson li{margin:.12em 0}
+.steps3{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:.55em;margin:.3em 0 .4em}
+.steps3>div{background:var(--soft);border-radius:.6em;padding:.45em .65em;border-top:.25em solid var(--blue)}
+.steps3>div>b:first-child{display:block;color:var(--blue);font-size:.8em;text-transform:uppercase}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55em}
+.cards>div{border-radius:.6em;padding:.45em .7em;background:var(--soft)}
+.cards>div>b:first-child{display:block;font-size:.9em}
+.c1{border-left:.35em solid var(--blue)}.c1>b:first-child{color:var(--blue)}
+.c2{border-left:.35em solid var(--green)}.c2>b:first-child{color:var(--green)}
+.c3{border-left:.35em solid var(--or)}.c3>b:first-child{color:var(--or)}
+.c4{border-left:.35em solid var(--vio)}.c4>b:first-child{color:var(--vio)}
+table{border-collapse:collapse;width:100%;font-size:.88em}
+th,td{border:2px solid var(--line);padding:.25em .5em;text-align:left;vertical-align:top}
+th{background:var(--blue-bg);color:var(--blue)}
+td:first-child{font-weight:800}
+.lesson .big2{font-size:1.15em}
+.entry{background:var(--card);border:2px solid var(--line);border-radius:.6em;padding:.5em .8em;font-size:.84em}
+.entry .hw{font-size:1.5em;font-weight:800;color:var(--blue)}
+.entry .ipa2{font-family:"Segoe UI","Lucida Sans Unicode",sans-serif;color:var(--mute);font-weight:500}
+.entry .pos2{font-style:italic;color:var(--vio)}
+.entry .def{margin:.2em 0 .35em;color:var(--mute);font-weight:500}
+.entry .e{margin:.25em 0;padding-left:.8em;border-left:.2em solid var(--line)}
+.entry .e .vn{display:block;color:var(--mute);font-style:italic;font-weight:500;font-size:.92em}
+.kw{background:var(--yel-bg);color:var(--or);border-radius:.2em;padding:0 .1em;font-weight:800}
+.kw.pick{background:var(--yel);color:#17202c}
+
+/* ---------- chân trang ---------- */
+.fb{flex:none;display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;padding:.4rem 1rem;border-top:2px solid var(--line);background:var(--card)}
+.chips{display:flex;gap:.3rem;flex-wrap:wrap;flex:1}
+.chip{font-size:.6rem;font-weight:800;border-radius:2rem;padding:.15rem .55rem;border:2px solid var(--line);color:var(--mute)}
+.chip.done{background:var(--green-bg);border-color:var(--green);color:var(--green)}
+.chip.next{border-color:var(--blue);color:var(--blue)}
+.btns{display:flex;gap:.35rem;flex-wrap:wrap}
+.btn{border:2px solid var(--line);background:var(--card);border-radius:.6rem;padding:.25rem .7rem;font-size:.68rem;font-weight:800;min-height:1.95rem;display:inline-flex;align-items:center;gap:.3rem}
+.btn svg{width:.9rem;height:.9rem}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff;font-size:.78rem;padding:.25rem 1rem}
+.btn.go{background:var(--green);border-color:var(--green);color:#fff;font-size:.78rem;padding:.25rem 1rem}
+.btn:disabled{opacity:.4;cursor:default}
+.help{font-size:.55rem;color:var(--mute);width:100%;text-align:right;margin-top:-.2rem}
+@media (max-width:900px){.split,.grid2,.cards{grid-template-columns:minmax(0,1fr)}.words{grid-template-columns:repeat(2,minmax(0,1fr))}.pass{max-height:none}}
+@media (prefers-reduced-motion:reduce){.new{animation:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">ENGLISH 8 · HK1<b>Sửa bài ôn tập</b></div>
+  <nav class="tabs" id="tabs"></nav>
+  <div class="tools">
+    <button class="tool" id="zDown" title="Thu nhỏ chữ (phím -)">A−</button>
+    <button class="tool" id="zUp" title="Phóng to chữ (phím +)">A+</button>
+    <button class="tool" id="theme" title="Đổi nền sáng / tối">Nền</button>
+    <button class="tool" id="fs" title="Toàn màn hình (phím F)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  </div>
+</header>
+<div class="dots" id="dots"></div>
+<main id="stage"></main>
+<footer class="fb">
+  <div class="chips" id="chips"></div>
+  <div class="btns" id="btns"></div>
+  <div class="help">Space / → / bút trình chiếu: hiện bước tiếp · ←: lùi · ↓ ↑: sang câu · H: hiện hết · F: toàn màn hình · + −: cỡ chữ · bấm vào đáp án để đánh dấu lựa chọn của HS</div>
+</footer>
+<script>
+{
+/* =====================================================================
+   DỮ LIỆU
+   Đánh dấu trong câu: [[loại|chữ]] hoặc [[loại:nhãn|chữ]]
+   loại: a (xanh dương) · b (cam) · hl (vàng – từ gợi ý) · add (xanh lá – phần mới)
+   ___ = chỗ trống
+   ===================================================================== */
+
+const FORMS = {
+  '1': {name:'Dạng 1 · Mệnh lệnh + and → If',
+    fx:`<span class="sg a">V…</span>, <span class="sg hl">and</span> <span class="sg b">S + will + V</span><span class="to">→</span><span class="sg add">If you / we</span> <span class="sg a">V…</span>, <span class="sg b">S + will + V</span>`,
+    how:[`Bỏ <b>and</b>`, `Thêm <b>If you / If we</b> vào đầu câu, giữ V nguyên mẫu`, `Đặt dấu phẩy giữa hai vế, giữ nguyên vế sau`]},
+  '1b': {name:'Dạng 1 · Mệnh lệnh + or → If … don’t',
+    fx:`<span class="sg a">V…</span>, <span class="sg hl">or</span> <span class="sg b">S + will + V</span><span class="to">→</span><span class="sg add">If you don’t</span> <span class="sg a">V…</span>, <span class="sg b">S + will + V</span>`,
+    how:[`Bỏ <b>or</b> (or = nếu không thì)`, `Thêm <b>If you don’t</b> vào đầu câu`, `Đặt dấu phẩy, giữ nguyên vế sau`]},
+  '2': {name:'Dạng 2 · Don’t / shouldn’t → had better not',
+    fx:`<span class="sg hl">Don’t</span> / <span class="sg hl">shouldn’t</span> + <span class="sg a">V…</span><span class="to">→</span>S + <span class="sg add">had better not</span> + <span class="sg a">V nguyên mẫu…</span>`,
+    how:[`Bỏ <b>Don’t</b> / <b>shouldn’t</b>`, `Viết <b>had better not</b> + V nguyên mẫu (KHÔNG có “to”)`, `Chép lại nguyên phần còn lại của câu`]},
+  '3': {name:'Dạng 3 · because → so',
+    fx:`<span class="sg b">Kết quả</span> <span class="sg hl">because</span> <span class="sg a">nguyên nhân</span><span class="to">→</span><span class="sg a">Nguyên nhân</span><span class="sg add">, so</span> <span class="sg b">kết quả</span>`,
+    how:[`Tìm vế <b style="color:var(--blue)">nguyên nhân</b> (đi ngay sau because)`, `Viết vế nguyên nhân lên trước, bỏ <b>because</b>`, `Thêm <b>, so</b> rồi viết vế <b style="color:var(--or)">kết quả</b>`, `Chủ ngữ lặp lại → đổi sang đại từ (Tom → he)`]},
+  '4': {name:'Dạng 4 · Tính từ + Danh từ → Động từ + Trạng từ',
+    fx:`S + is + <span class="sg hl">a more adj + N (người)</span> + than…<span class="to">→</span>S + <span class="sg add">V(s) + more adv</span> + than…`,
+    how:[`Danh từ chỉ người → <b>động từ</b> (chủ ngữ số ít thêm <b>s</b>)`, `Tính từ → <b>trạng từ</b>`, `Bỏ “is a”, giữ nguyên phần “than …”`]}
+};
+
+const RW = [
+ {f:'1', src:`[[a:điều kiện|Practice speaking English every day]], [[hl|and]] [[b:kết quả|you will become more fluent]].`, pre:`If you`,
+  ans:`[[add|If you]] [[a|practice speaking English every day]], [[b|you will become more fluent]].`,
+  note:`Động từ sau <b>If you</b> giữ nguyên mẫu: <b>practice</b>. Nhớ dấu phẩy trước vế “you will…”.`, tr:`Nếu bạn luyện nói tiếng Anh mỗi ngày, bạn sẽ nói trôi chảy hơn.`},
+ {f:'1', src:`[[a:điều kiện|Leave the house early]], [[hl|and]] [[b:kết quả|we won't miss the morning train]].`, pre:`If we`,
+  ans:`[[add|If we]] [[a|leave the house early]], [[b|we won't miss the morning train]].`,
+  note:`Đề cho sẵn <b>If we</b> → chủ ngữ là <b>we</b> ở cả hai vế. Leave viết thường vì không còn đứng đầu câu.`, tr:`Nếu chúng ta rời nhà sớm, chúng ta sẽ không lỡ chuyến tàu buổi sáng.`},
+ {f:'2', src:`[[hl|Don’t]] [[a:giữ nguyên|stay up too late before an important exam]].`, pre:`You had better not`,
+  ans:`[[add|You had better not]] [[a|stay up too late before an important exam]].`,
+  note:`Sau <b>had better not</b> là V nguyên mẫu: <b>stay</b> – không viết “to stay”, không viết “staying”.`, tr:`Tốt hơn hết là bạn đừng thức quá khuya trước một kỳ thi quan trọng.`},
+ {f:'2', src:`[[hl|Don’t]] [[a:giữ nguyên|throw trash into the river, especially plastic bags]].`, pre:`We had better not`,
+  ans:`[[add|We had better not]] [[a|throw trash into the river, especially plastic bags]].`,
+  note:`Phần “, especially plastic bags” chép lại nguyên ở cuối câu.`, tr:`Tốt hơn hết chúng ta đừng vứt rác xuống sông, nhất là túi ni-lông.`},
+ {f:'3', src:`[[b:kết quả|She gets up early every morning]] [[hl|because]] [[a:nguyên nhân|she wants to do yoga]].`, pre:`She`,
+  ans:`[[a|She wants to do yoga]][[add|, so]] [[b|she gets up early every morning]].`,
+  note:`Đề cho sẵn “She” đầu câu → phải bắt đầu bằng vế nguyên nhân <b>She wants to do yoga</b>. Trước <b>so</b> có dấu phẩy.`, tr:`Cô ấy muốn tập yoga, vì vậy cô ấy dậy sớm mỗi sáng.`},
+ {f:'3', src:`[[b:kết quả|Tom saves his pocket money]] [[hl|because]] [[a:nguyên nhân|he wants to buy a new bicycle]].`, pre:`Tom`,
+  ans:`[[a|Tom wants to buy a new bicycle]][[add|, so]] [[b|he saves his pocket money]].`,
+  note:`Đổi <b>he → Tom</b> ở vế đầu, rồi vế sau dùng <b>he</b> (không lặp lại Tom). Tom số ít → <b>wants</b>, <b>saves</b>.`, tr:`Tom muốn mua một chiếc xe đạp mới, vì vậy cậu ấy để dành tiền tiêu vặt.`},
+ {f:'4', src:`Mr. Minh is [[hl:tính từ + danh từ|a more careful driver]] than his son.`, pre:`Mr. Minh drives`,
+  ans:`Mr. Minh [[add|drives more carefully]] than his son.`, conv:[`driver → drives`, `careful → carefully`],
+  note:`Mr. Minh số ít → <b>drives</b> (thêm s). carefully là trạng từ dài → giữ <b>more</b>.`, tr:`Ông Minh lái xe cẩn thận hơn con trai ông ấy.`},
+ {f:'4', src:`Lisa is [[hl:tính từ + danh từ|a faster swimmer]] than anyone else in her class.`, pre:`Lisa swims`,
+  ans:`Lisa [[add|swims faster]] than anyone else in her class.`, conv:[`swimmer → swims`, `fast → fast (faster)`],
+  note:`<b>fast</b> vừa là tính từ vừa là trạng từ → giữ <b>faster</b>. KHÔNG viết “more fastly”.`, tr:`Lisa bơi nhanh hơn bất kỳ ai khác trong lớp.`},
+ {f:'1', src:`[[a:điều kiện|Spend more time revising the lesson]], [[hl|and]] [[b:kết quả|we will get better grades]].`, pre:`If we`,
+  ans:`[[add|If we]] [[a|spend more time revising the lesson]], [[b|we will get better grades]].`,
+  note:`Thấy “V…, and … will …” → Dạng 1. spend giữ nguyên mẫu sau If we.`, tr:`Nếu chúng ta dành nhiều thời gian ôn bài hơn, chúng ta sẽ đạt điểm cao hơn.`},
+ {f:'2', src:`[[hl|Don’t]] [[a:giữ nguyên|use bad words in conversations with others, especially with older people]].`, pre:`We had better not`,
+  ans:`[[add|We had better not]] [[a|use bad words in conversations with others, especially with older people]].`,
+  note:`Thấy “Don’t …” → Dạng 2. Chép nguyên phần sau, kể cả “especially with older people”.`, tr:`Tốt hơn hết chúng ta đừng nói tục khi trò chuyện với người khác, nhất là với người lớn tuổi.`},
+ {f:'3', src:`[[b:kết quả|My friends turn off their mobile phones]] [[hl|because]] [[a:nguyên nhân|they want to study better]].`, pre:`My friends`,
+  ans:`[[a|My friends want to study better]][[add|, so]] [[b|they turn off their mobile phones]].`,
+  note:`My friends số nhiều → <b>want</b> (không s), vế sau dùng <b>they</b>.`, tr:`Các bạn tôi muốn học tốt hơn, vì vậy họ tắt điện thoại.`},
+ {f:'4', src:`Mrs Ha is [[hl:tính từ + danh từ|a more excellent guitar player]] than her father.`, pre:`Mrs Ha plays`,
+  ans:`Mrs Ha [[add|plays the guitar more excellently]] than her father.`, conv:[`guitar player → plays the guitar`, `excellent → excellently`],
+  note:`Nhớ <b>the</b> trước nhạc cụ: plays <b>the</b> guitar. Mrs Ha số ít → <b>plays</b>.`, tr:`Cô Hà chơi đàn ghi-ta hay hơn bố cô ấy.`},
+ {f:'3', src:`[[hl|Because]] [[a:nguyên nhân|John didn’t study hard]], [[b:kết quả|he didn’t pass the entrance exam]]. (so)`, pre:`John`,
+  ans:`[[a|John didn’t study hard]][[add|, so]] [[b|he didn’t pass the entrance exam]].`,
+  note:`Câu này <b>Because</b> đứng ĐẦU câu → nguyên nhân đã ở trước. Chỉ cần bỏ Because và thay dấu phẩy bằng <b>, so</b>.`, tr:`John không học chăm chỉ, vì vậy cậu ấy đã không đỗ kỳ thi đầu vào.`},
+ {f:'2', src:`[[hl|Don’t]] [[a:giữ nguyên|make noise in the library, especially during exam time]].`, pre:`We had better not`,
+  ans:`[[add|We had better not]] [[a|make noise in the library, especially during exam time]].`,
+  note:`make giữ nguyên mẫu sau had better not.`, tr:`Tốt hơn hết chúng ta đừng làm ồn trong thư viện, nhất là trong mùa thi.`},
+ {f:'4', src:`He is [[hl:tính từ + danh từ|a more fluent English speaker]] than his sister.`, pre:`He speaks English`,
+  ans:`He [[add|speaks English more fluently]] than his sister.`, conv:[`English speaker → speaks English`, `fluent → fluently`],
+  note:`Thứ tự: <b>speaks + English + more fluently</b>. Không viết “speaks more fluently English”.`, tr:`Anh ấy nói tiếng Anh trôi chảy hơn chị (em) gái của mình.`},
+ {f:'1b', src:`[[a:điều kiện|Pay the electricity bill today]] [[hl|or]] [[b:kết quả|your electricity will be cut off]].`, pre:`If you`,
+  ans:`[[add|If you don't]] [[a|pay the electricity bill today]], [[b|your electricity will be cut off]].`,
+  note:`<b>or</b> = nếu không thì → câu If phải có <b>don’t</b>. Nếu quên “don’t” câu sẽ sai nghĩa hoàn toàn!`, tr:`Nếu bạn không trả tiền điện hôm nay, nhà bạn sẽ bị cắt điện.`},
+ {f:'1b', src:`[[a:điều kiện|Hurry up]], [[hl|or]] [[b:kết quả|you will miss the bus to the ethnic minority village]].`, pre:`If you`,
+  ans:`[[add|If you don't]] [[a|hurry up]], [[b|you will miss the bus to the ethnic minority village]].`,
+  note:`Hurry up, <b>or</b> … → If you <b>don’t</b> hurry up, …`, tr:`Nếu bạn không nhanh lên, bạn sẽ lỡ chuyến xe buýt đến bản dân tộc thiểu số.`},
+ {f:'2', src:`You [[hl|shouldn’t]] [[a:giữ nguyên|take photos inside the temple during the ceremony]].`, pre:`You had better`,
+  ans:`You had better [[add|not]] [[a|take photos inside the temple during the ceremony]].`,
+  note:`Đề chỉ cho sẵn “You had better” → HS phải tự viết <b>not</b>. shouldn’t = had better not.`, tr:`Bạn không nên chụp ảnh bên trong ngôi đền trong lúc diễn ra buổi lễ.`},
+ {f:'3', src:`[[hl|Because]] [[a:nguyên nhân|the weather in the mountains is cold]], [[b:kết quả|many ethnic families weave warm clothes]].`, pre:`The weather in the mountains`,
+  ans:`[[a|The weather in the mountains is cold]][[add|, so]] [[b|many ethnic families weave warm clothes]].`,
+  note:`Giống câu 13: Because ở đầu câu → bỏ Because, thêm <b>, so</b>.`, tr:`Thời tiết ở vùng núi lạnh, vì vậy nhiều gia đình dân tộc dệt quần áo ấm.`},
+ {f:'4', src:`Linh is [[hl:tính từ + danh từ|a more careful writer of English essays]] than Minh.`, pre:`Linh writes`,
+  ans:`Linh [[add|writes English essays more carefully]] than Minh.`, conv:[`writer of English essays → writes English essays`, `careful → carefully`],
+  note:`Tân ngữ <b>English essays</b> đứng ngay sau động từ, trạng từ <b>more carefully</b> đứng sau tân ngữ.`, tr:`Linh viết bài luận tiếng Anh cẩn thận hơn Minh.`}
+];
+
+const WF = [
+ {q:`Students should take part in [[hl|outdoor]] ___ to stay healthy.`, root:`act`, ans:`activities`, pos:`DANH TỪ (số nhiều)`, why:`Sau tính từ <b>outdoor</b> cần danh từ. Nói chung về các hoạt động → số nhiều.`, fam:`act → activity → <b>activities</b>`, tr:`Học sinh nên tham gia các hoạt động ngoài trời để giữ sức khỏe.`},
+ {q:`My grandfather is over 70, but he still leads [[hl|a very]] ___ [[hl|life]].`, root:`act`, ans:`active`, pos:`TÍNH TỪ`, why:`Sau <b>very</b>, trước danh từ <b>life</b> → tính từ.`, fam:`act → <b>active</b>`, tr:`Ông tôi đã hơn 70 tuổi nhưng vẫn sống rất năng động.`},
+ {q:`I couldn't join the online class because [[hl|the internet]] ___ [[hl|was]] too weak.`, root:`connect`, ans:`connection`, pos:`DANH TỪ (làm chủ ngữ)`, why:`Đứng trước động từ <b>was</b> → làm chủ ngữ → danh từ. internet connection = kết nối mạng.`, fam:`connect → <b>connection</b>`, tr:`Tôi không vào được lớp học trực tuyến vì kết nối mạng quá yếu.`},
+ {q:`After moving to a new city, he [[hl|felt]] ___ from his old friends.`, root:`connect`, ans:`disconnected`, pos:`TÍNH TỪ (-ed, nghĩa phủ định)`, why:`Sau <b>feel</b> → tính từ. Chuyển đi xa → cảm thấy <i>xa cách</i> → thêm tiền tố <b>dis-</b>.`, fam:`connect → connected → <b>disconnected</b>`, tr:`Sau khi chuyển đến thành phố mới, anh ấy cảm thấy xa cách những người bạn cũ.`},
+ {q:`Listening to music is a popular form [[hl|of]] ___ for many teenagers.`, root:`entertain`, ans:`entertainment`, pos:`DANH TỪ`, why:`Sau giới từ <b>of</b> → danh từ.`, fam:`entertain → <b>entertainment</b>`, tr:`Nghe nhạc là một hình thức giải trí phổ biến với nhiều thanh thiếu niên.`},
+ {q:`[[hl|The cartoon]] was [[hl|so]] ___ that the kids couldn't stop laughing.`, root:`entertain`, ans:`entertaining`, pos:`TÍNH TỪ đuôi -ing`, why:`Sau <b>so</b> → tính từ. Chủ ngữ là <b>the cartoon</b> (vật gây ra cảm xúc) → đuôi <b>-ing</b>.`, fam:`entertain → <b>entertaining</b>`, tr:`Bộ phim hoạt hình thú vị đến nỗi bọn trẻ cười mãi không thôi.`},
+ {q:`My uncle is [[hl|a famous]] ___ [[hl|who]] owns hundreds of rare coins.`, root:`collect`, ans:`collector`, pos:`DANH TỪ chỉ người`, why:`Sau <b>a famous</b> → danh từ. Có <b>who</b> → chỉ người → đuôi <b>-or</b>.`, fam:`collect → <b>collector</b>`, tr:`Chú tôi là một nhà sưu tầm nổi tiếng sở hữu hàng trăm đồng xu hiếm.`},
+ {q:`The villagers [[hl|live]] ___ in harmony with nature.`, root:`peace`, ans:`peacefully`, pos:`TRẠNG TỪ`, why:`Bổ nghĩa cho động từ <b>live</b> (sống như thế nào?) → trạng từ đuôi <b>-ly</b>.`, fam:`peace → peaceful → <b>peacefully</b>`, tr:`Dân làng sống yên bình, hòa hợp với thiên nhiên.`},
+ {q:`Modern technology has contributed greatly to [[hl|the]] ___ [[hl|of]] agriculture.`, root:`develop`, ans:`development`, pos:`DANH TỪ`, why:`Cấu trúc <b>the ___ of</b> → danh từ.`, fam:`develop → <b>development</b>`, tr:`Công nghệ hiện đại đã đóng góp rất lớn vào sự phát triển của nông nghiệp.`},
+ {q:`Vietnam is famous for [[hl|its cultural]] ___, with 54 ethnic groups living together.`, root:`diverse`, ans:`diversity`, pos:`DANH TỪ`, why:`Sau tính từ sở hữu <b>its</b> + tính từ <b>cultural</b> → danh từ.`, fam:`diverse → <b>diversity</b>`, tr:`Việt Nam nổi tiếng với sự đa dạng văn hóa, với 54 dân tộc cùng chung sống.`},
+ {q:`Living in the countryside is much [[hl|more]] ___ [[hl|than]] living in a noisy city.`, root:`peace`, ans:`peaceful`, pos:`TÍNH TỪ`, why:`<b>is … more ___ than</b> → so sánh hơn của tính từ dài.`, fam:`peace → <b>peaceful</b>`, tr:`Sống ở nông thôn yên bình hơn nhiều so với sống ở thành phố ồn ào.`},
+ {q:`My sister has [[hl|a large]] ___ [[hl|of stamps]] from many different countries.`, root:`collect`, ans:`collection`, pos:`DANH TỪ chỉ vật`, why:`Sau <b>a large</b> → danh từ. <b>a collection of stamps</b> = một bộ sưu tập tem (vật, không phải người).`, fam:`collect → <b>collection</b>`, tr:`Chị tôi có một bộ sưu tập tem lớn từ nhiều quốc gia khác nhau.`},
+ {q:`The population of Vietnam contains [[hl|a rich]] ___ [[hl|of]] ethnic groups.`, root:`diverse`, ans:`diversity`, pos:`DANH TỪ`, why:`Sau <b>a rich</b>, trước <b>of</b> → danh từ.`, fam:`diverse → <b>diversity</b>`, tr:`Dân số Việt Nam gồm rất nhiều dân tộc đa dạng.`},
+ {q:`[[hl|Lan]] ___ [[hl|believes]] that life in the countryside is healthier because the air is fresher.`, root:`strong`, ans:`strongly`, pos:`TRẠNG TỪ`, why:`Đứng giữa chủ ngữ <b>Lan</b> và động từ <b>believes</b> → trạng từ bổ nghĩa cho động từ.`, fam:`strong → <b>strongly</b>`, tr:`Lan tin chắc rằng sống ở nông thôn tốt cho sức khỏe hơn vì không khí trong lành hơn.`},
+ {q:`It’s [[hl|very]] ___ to watch these movies. I think you should watch them.`, root:`entertain`, ans:`entertaining`, pos:`TÍNH TỪ đuôi -ing`, why:`Sau <b>very</b> → tính từ. Nói về việc xem phim (sự việc) → <b>-ing</b>.`, fam:`entertain → <b>entertaining</b>`, tr:`Xem những bộ phim này rất thú vị. Mình nghĩ bạn nên xem.`},
+ {q:`[[hl|My daughter]] [[hl|this year]] [[hl|actively]] ___ in the creation of the artwork.`, root:`participant`, ans:`participates`, pos:`ĐỘNG TỪ (hiện tại đơn, số ít)`, why:`Sau trạng từ <b>actively</b> cần động từ. Chủ ngữ <b>My daughter</b> số ít, <b>this year</b> → hiện tại đơn → thêm <b>-s</b>. participate in = tham gia.`, fam:`participant → participate → <b>participates</b>`, tr:`Năm nay con gái tôi tích cực tham gia sáng tạo tác phẩm nghệ thuật.`},
+ {q:`Wearing new clothes on Tet is [[hl|a long-standing]] ___ in Vietnam.`, root:`traditional`, ans:`tradition`, pos:`DANH TỪ`, why:`Sau <b>a</b> + tính từ <b>long-standing</b> → danh từ.`, fam:`traditional → <b>tradition</b>`, tr:`Mặc quần áo mới vào dịp Tết là một truyền thống lâu đời ở Việt Nam.`},
+ {q:`Minh and his colleagues are very good at coping in ___ [[hl|situations]].`, root:`stress`, ans:`stressful`, pos:`TÍNH TỪ (-ful)`, why:`Trước danh từ <b>situations</b> → tính từ. Tình huống <i>gây</i> căng thẳng → <b>stressful</b>.`, fam:`stress → <b>stressful</b>`, tr:`Minh và các đồng nghiệp rất giỏi xử lý những tình huống căng thẳng.`},
+ {q:`Vietnam is a country of [[hl|great cultural]] ___ with 54 ethnic groups.`, root:`diverse`, ans:`diversity`, pos:`DANH TỪ`, why:`Sau các tính từ <b>great cultural</b> → danh từ.`, fam:`diverse → <b>diversity</b>`, tr:`Việt Nam là đất nước có sự đa dạng văn hóa lớn với 54 dân tộc.`},
+ {q:`The Pa Then believe that the god of fire brings them ___ [[hl|and prosperity]].`, root:`peaceful`, ans:`peace`, pos:`DANH TỪ`, why:`<b>and</b> nối hai từ cùng loại. <b>prosperity</b> (sự thịnh vượng) là danh từ → cần danh từ.`, fam:`peaceful → <b>peace</b>`, tr:`Người Pà Thẻn tin rằng thần lửa mang lại cho họ bình an và thịnh vượng.`},
+ {q:`In the Asian region, China and Vietnam are home to many different ___ [[hl|groups]].`, root:`ethnicity`, ans:`ethnic`, pos:`TÍNH TỪ`, why:`Trước danh từ <b>groups</b> → tính từ. ethnic groups = các dân tộc.`, fam:`ethnicity → <b>ethnic</b>`, tr:`Ở khu vực châu Á, Trung Quốc và Việt Nam là nơi sinh sống của nhiều dân tộc khác nhau.`},
+ {q:`She's very good at coping in ___ [[hl|situations]].`, root:`stress`, ans:`stressful`, pos:`TÍNH TỪ (-ful)`, why:`Trước danh từ <b>situations</b> → tính từ; tình huống gây căng thẳng → <b>stressful</b>.`, fam:`stress → <b>stressful</b>`, tr:`Cô ấy rất giỏi xử lý những tình huống căng thẳng.`},
+ {q:`___[[hl|,]] the Mid-Autumn Festival is celebrated on the 15th day of the eighth lunar month.`, root:`traditional`, ans:`Traditionally`, pos:`TRẠNG TỪ (đầu câu)`, why:`Đứng đầu câu, trước dấu phẩy, bổ nghĩa cho cả câu → trạng từ. Viết hoa chữ cái đầu.`, fam:`traditional → <b>Traditionally</b>`, tr:`Theo truyền thống, Tết Trung thu được tổ chức vào ngày 15 tháng 8 âm lịch.`},
+ {q:`The women [[hl|actively]] ___ in the creation of the artwork [[hl|last year]].`, root:`participant`, ans:`participated`, pos:`ĐỘNG TỪ (quá khứ đơn)`, why:`Sau trạng từ <b>actively</b> → động từ. Có <b>last year</b> → quá khứ đơn → <b>-ed</b>.`, fam:`participant → participate → <b>participated</b>`, tr:`Năm ngoái, những người phụ nữ đã tích cực tham gia sáng tạo tác phẩm nghệ thuật.`},
+ {q:`[[hl|Many]] ___ [[hl|nations]] are facing economic challenges due to the global crisis.`, root:`develop`, ans:`developing`, pos:`TÍNH TỪ (-ing)`, why:`Trước danh từ <b>nations</b> → tính từ. Đang gặp khó khăn kinh tế → các nước <b>đang</b> phát triển → <b>developing</b>.`, fam:`develop → <b>developing</b>`, tr:`Nhiều quốc gia đang phát triển đang đối mặt với thách thức kinh tế do khủng hoảng toàn cầu.`},
+ {q:`The Pa Then believe that the god of fire brings them ___ [[hl|and prosperity]].`, root:`peaceful`, ans:`peace`, pos:`DANH TỪ`, why:`Giống câu 20: <b>and prosperity</b> (danh từ) → cần danh từ.`, fam:`peaceful → <b>peace</b>`, tr:`Người Pà Thẻn tin rằng thần lửa mang lại cho họ bình an và thịnh vượng.`},
+ {q:`Many [[hl|teenagers]] [[hl|feel]] ___ because of too much homework and exam pressure.`, root:`stress`, ans:`stressed`, pos:`TÍNH TỪ đuôi -ed`, why:`Sau <b>feel</b> → tính từ. Chỉ cảm xúc của <b>người</b> (teenagers) → đuôi <b>-ed</b>.`, fam:`stress → <b>stressed</b>`, tr:`Nhiều thanh thiếu niên cảm thấy căng thẳng vì quá nhiều bài tập và áp lực thi cử.`},
+ {q:`Farmers in this region [[hl|grow crops]] ___ to supply the local markets.`, root:`diverse`, ans:`diversely`, pos:`TRẠNG TỪ`, why:`Đứng sau <b>động từ + tân ngữ</b> (grow crops), nói về cách trồng → trạng từ.`, fam:`diverse → <b>diversely</b>`, tr:`Nông dân ở vùng này trồng trọt đa dạng để cung cấp cho các chợ địa phương.`},
+ {q:`She has [[hl|a valuable]] ___ [[hl|of ancient coins]] that she has gathered over the past ten years.`, root:`collect`, ans:`collection`, pos:`DANH TỪ chỉ vật`, why:`Sau <b>a valuable</b>, trước <b>of ancient coins</b> → danh từ chỉ bộ sưu tập.`, fam:`collect → <b>collection</b>`, tr:`Bà ấy có một bộ sưu tập tiền xu cổ quý giá đã gom góp trong mười năm qua.`},
+ {q:`Villagers join festivals [[hl|to]] ___ their relationships.`, root:`strong`, ans:`strengthen`, pos:`ĐỘNG TỪ (nguyên mẫu)`, why:`Sau <b>to</b> → động từ nguyên mẫu. Hậu tố <b>-en</b> tạo động từ: strength → strengthen (làm mạnh thêm, thắt chặt).`, fam:`strong → strength → <b>strengthen</b>`, tr:`Dân làng tham gia lễ hội để thắt chặt mối quan hệ.`}
+];
+
+const CL_PASS = [
+`MOUNTAIN CLIMBING
+There are a lot of pastimes that young people like, and one of {1} is mountain climbing. It is an activity that people can do either indoors or outdoors. {2} you go climbing outdoors, it is a great way to increase your strength and enjoy nature at the same time. You can even set up your own climbing wall in your backyard or {3} your home. By this way, you don’t have to go out and still can {4} fit and enjoy the activity. So how can you start mountain climbing? Many people take a class to learn how to climb and use their equipment {5}. Others join climbing clubs to make new friends with the same interest and go climb together. If you are an active person and like outdoor activities, {6} don’t you try this activity?`,
+`LIVING IN THE MOUNTAINS
+Living in the mountains can be very hard. First, there is not enough land to {7} crops or raise livestock. Building houses is also difficult {8} the land is not flat. The air in the mountains is another problem. The higher we get, the thinner the air becomes. This means there is less oxygen, which makes breathing harder.
+{9} these challenges, people around the world have lived and worked in mountainous areas for centuries. There are {10} health benefits of living in the mountains. Being on the mountaintops allows you to live far from pollution. The air you breathe is fresher. There are places where you cannot drive a car or a motorbike, so you {11} walk. Travelling up and down hills and mountains on foot helps keep you active. Finally, mountain people are quite simple and {12}. They live a peaceful life.`,
+`SOCIAL NETWORKING
+Social networking is a technology that is becoming more and more {13} these days because of how user-friendly it is. Social media websites like Facebook, Instagram, Twitter, and others {14} people to communicate with one another across distances.
+When we look {15} social media’s positive aspects, there {16} several advantages. Despite these clear benefits, social networking is viewed as one of society’s most damaging forces. {17} social media is not used responsibly, it can have detrimental effects on a person who is using it. In conclusion, social networking has both advantages and disadvantages. Social media is {18} when used excessively but useful if used productively.`
+];
+const CL = [
+ {p:0,n:1,opts:[`them`,`they`,`theirs`,`their`],ans:0,ex:`<b>one of + them</b> (một trong số chúng). Sau giới từ <b>of</b> dùng đại từ tân ngữ; them = pastimes.`},
+ {p:0,n:2,opts:[`because`,`so`,`however`,`if`],ans:3,ex:`<b>If</b> you go climbing outdoors, … = <i>Nếu</i> bạn leo núi ngoài trời, … (câu điều kiện).`},
+ {p:0,n:3,opts:[`indoor`,`inside`,`within`,`among`],ans:1,ex:`<b>inside your home</b> = bên trong nhà. <i>indoor</i> là tính từ, phải đứng trước danh từ (indoor games).`},
+ {p:0,n:4,opts:[`keep`,`take`,`go`,`give`],ans:0,ex:`<b>keep fit</b> = giữ dáng, giữ sức khỏe.`},
+ {p:0,n:5,opts:[`effective`,`effect`,`effectively`,`effectiveness`],ans:2,ex:`use + <b>their equipment</b> (tân ngữ) + <b>trạng từ</b>: dùng thiết bị một cách hiệu quả.`},
+ {p:0,n:6,opts:[`Why`,`How`,`What`,`Who`],ans:0,ex:`<b>Why don’t you + V?</b> = Sao bạn không …? (lời gợi ý).`},
+ {p:1,n:7,opts:[`collect`,`grow`,`feed`,`upload`],ans:1,ex:`<b>grow crops</b> = trồng trọt (trồng cây lương thực).`},
+ {p:1,n:8,opts:[`because`,`when`,`so`,`although`],ans:0,ex:`Xây nhà khó <b>vì</b> đất không bằng phẳng → nêu lí do → <b>because</b> + mệnh đề.`},
+ {p:1,n:9,opts:[`Although`,`But`,`Despite`,`Because`],ans:2,ex:`Sau chỗ trống là cụm danh từ <b>these challenges</b> (không có động từ) → <b>Despite</b> + N. <i>Although</i> phải đi với mệnh đề.`},
+ {p:1,n:10,opts:[`a lot`,`many`,`a little`,`a few`],ans:1,ex:`<b>many</b> + danh từ số nhiều (health benefits). <i>a lot</i> thiếu “of”; <i>a little</i> + không đếm được; <i>a few</i> = một vài (ít), không hợp ý “nhiều lợi ích”.`},
+ {p:1,n:11,opts:[`cannot`,`should`,`mustn’t`,`have to`],ans:3,ex:`Không lái xe được, <b>nên phải</b> đi bộ → <b>have to</b> (bắt buộc do hoàn cảnh).`},
+ {p:1,n:12,opts:[`friend`,`unfriend`,`friendly`,`unfriendly`],ans:2,ex:`<b>simple and ___</b> → tính từ cùng loại với simple; nghĩa tích cực (sống yên bình) → <b>friendly</b> (thân thiện).`},
+ {p:2,n:13,opts:[`excited`,`unpopular`,`popular`,`interesting`],ans:2,ex:`Ngày càng <b>phổ biến</b> vì dễ sử dụng → <b>popular</b>. <i>excited</i> chỉ cảm xúc người.`},
+ {p:2,n:14,opts:[`enable`,`connects`,`connecting`,`cannot`],ans:0,ex:`<b>enable sb to V</b> = giúp ai có thể làm gì. Chủ ngữ số nhiều (websites) → <b>enable</b> không thêm s.`},
+ {p:2,n:15,opts:[`at`,`for`,`in`,`on`],ans:0,ex:`<b>look at</b> = nhìn vào, xem xét.`},
+ {p:2,n:16,opts:[`is`,`are`,`isn’t`,`aren’t`],ans:1,ex:`<b>there are</b> + danh từ số nhiều (several advantages); nghĩa khẳng định.`},
+ {p:2,n:17,opts:[`Because`,`Although`,`If`,`While`],ans:2,ex:`<b>Nếu</b> mạng xã hội không được dùng có trách nhiệm, nó có thể gây hại → câu điều kiện → <b>If</b>.`},
+ {p:2,n:18,opts:[`harmless`,`better`,`benefits`,`harmful`],ans:3,ex:`Dùng quá mức → <b>có hại</b>, đối lập với “but useful” → <b>harmful</b>.`}
+];
+const CL_FILL = {}; CL.forEach(c => CL_FILL[c.n] = c.opts[c.ans]);
+
+const TF_PASS = [
+`CUA VAN FLOATING VILLAGE
+There is an ethnic group living in Ha Long Bay which is a UNESCO World Heritage site (W.H.S.) in Quang Ninh province, in the northeast of Viet Nam. It has got over 1,600 islands and islets.
+Among the many ancient fishing villages in Ha Long Bay, only Cua Van floating village remains. All the houses and buildings in the village float on huge wooden rafts. The villagers spend their days fishing and looking after the sea life. Then they sail to the mainland to trade their fish for things like food, drinking water or clothes. Most children go to floating schools and then spend the rest of their time learning important skills like swimming and fishing. They also help out their parents as much as they can.
+Although this lifestyle may seem strange to many people, it’s so wonderful to live among such natural beauty and know you are protecting it. The villagers are able to help preserve their beautiful bay because they live directly on the water.`,
+`SOMETHING OLD, SOMETHING NEW
+Although there are various wedding styles in America, most weddings still follow certain traditions. One of those is an old saying that dates back to 19th century England about what a bride should wear or carry: “Something old, something new, something borrowed, something blue.”
+A bride wears something old to remind her of her family and the past. Some brides wear their mother’s wedding dress or a piece of her jewelry. Something new means good luck and hope for a happy future with her new husband. Again, this item may be the dress, but often it is a pair of new shoes. Something borrowed such as a friend’s handkerchief or a married friend’s bridal veil means the bride has friends and family who are willing to help her. Something blue is a symbol of trust and faith between the couple. These days, some brides are creative with this item by painting their fingernails a light blue color or wearing a blue garter on their leg. Another tradition says that the groom should take the garter after the ceremony and throw it to the single men. The man who catches it will be the next one to get married.`,
+`HA LONG BAY & CUA VAN
+There is an ethnic group living in Ha Long Bay which is a UNESCO World Heritage site in Quang Ninh province, in the northeast of Viet Nam. It has got over 1,600 islands and islets. Among the many ancient fishing villages in Ha Long Bay, only Cua Van floating village remains. All the houses and buildings in the village float on huge wooden rafts.
+The villagers spend their days fishing and looking after the sea life. Then they sail to the mainland to trade their fish for things like food, drinking water or clothes. Most children go to floating schools and then spend the rest of their time learning important skills like swimming and fishing. They also help out their parents as much as they can. This lifestyle may seem strange to many people, but it’s so wonderful to live among such natural beauty and know you are protecting it. The villagers are able to help preserve their beautiful bay because they live directly on the water.`
+];
+const MAIN_OPTS = [`How Ha Long Bay became a W.H.S.`, `The beauty of nature in Ha Long Bay.`, `The life of people in Cua Van ancient village.`, `The natural features of Ha Long Bay.`];
+const MAIN_EX = `Bài nói về công việc, việc mua bán, việc học của trẻ em ở làng Cửa Vạn → <b>cuộc sống của người dân làng Cửa Vạn</b>. B, D chỉ là chi tiết nhỏ; A không hề được nhắc tới.`;
+const THEY_EX = `Đọc câu ngay trước: <b>The villagers</b> spend their days fishing… → Then <b>they</b> sail to the mainland… → they = <b>the villagers</b> (người mới đi thuyền và đổi cá được).`;
+const TF = [
+ {k:'tf',p:0,n:1,s:`Ha Long Bay is located in Quang Ninh Province, in the [[hl|southeast]] of Viet Nam.`,ans:'F',ev:[`in the northeast of Viet Nam`],ex:`Bài viết: <b>northeast</b> (đông bắc) ≠ câu hỏi: <b>southeast</b> (đông nam) → sai hướng.`,tr:`Vịnh Hạ Long nằm ở tỉnh Quảng Ninh, phía đông nam Việt Nam.`},
+ {k:'tf',p:0,n:2,s:`Cua Van is [[hl|the only]] ancient floating fishing village that [[hl|remains]] in Ha Long Bay.`,ans:'T',ev:[`only Cua Van floating village remains`],ex:`<b>only … remains</b> = chỉ còn lại duy nhất → khớp với câu hỏi.`,tr:`Cửa Vạn là làng chài nổi cổ duy nhất còn lại ở vịnh Hạ Long.`},
+ {k:'tf',p:0,n:3,s:`The villagers usually [[hl|trade their fish]] to exchange food, drinking water or clothes.`,ans:'T',ev:[`trade their fish for things like food, drinking water or clothes`],ex:`<b>trade A for B</b> = đổi A lấy B → khớp với “trade their fish to exchange food…”.`,tr:`Dân làng thường đổi cá lấy thức ăn, nước uống hoặc quần áo.`},
+ {k:'tf',p:0,n:4,s:`Most children in Cua Van floating village spend the rest of their time [[hl|catching fish]].`,ans:'F',ev:[`spend the rest of their time learning important skills like swimming and fishing`],ex:`Trẻ em dùng thời gian còn lại để <b>học kỹ năng</b> (bơi, đánh cá), không phải để <b>bắt cá</b>.`,tr:`Hầu hết trẻ em ở làng chài nổi Cửa Vạn dành thời gian còn lại để bắt cá.`},
+ {k:'mc',p:0,n:5,q:`What is the passage [[hl|mainly about]]?`,opts:MAIN_OPTS,ans:2,ev:[`The villagers spend their days fishing and looking after the sea life`,`Most children go to floating schools`],ex:MAIN_EX,tr:`Đoạn văn chủ yếu nói về điều gì?`},
+ {k:'mc',p:0,n:6,q:`What does the word “[[hl|they]]” in paragraph 2 refer to?`,opts:[`the houses`,`the villagers`,`the builders`,`the schools`],ans:1,ev:[`The villagers spend their days fishing`,`Then they sail`],ex:THEY_EX,tr:`Từ “they” ở đoạn 2 chỉ ai?`},
+ {k:'tf',p:1,n:1,s:`The saying “something old, something new, something borrowed, something blue” [[hl|dates back to 19th century England]].`,ans:'T',ev:[`dates back to 19th century England`],ex:`Khớp hoàn toàn với bài: câu nói có từ nước Anh thế kỷ 19.`,tr:`Câu nói “thứ cũ, thứ mới, thứ đi mượn, thứ màu xanh” có từ nước Anh thế kỷ 19.`},
+ {k:'tf',p:1,n:2,s:`A bride wears [[hl|something new]] to remind her of her family and the past.`,ans:'F',ev:[`A bride wears something old to remind her of her family and the past`],ex:`Đồ <b>cũ</b> (something old) mới để nhớ về gia đình và quá khứ. Đồ <b>mới</b> là để cầu may mắn.`,tr:`Cô dâu mặc một thứ mới để nhớ về gia đình và quá khứ.`},
+ {k:'tf',p:1,n:3,s:`[[hl|Something borrowed]] shows that the bride has friends and family who are willing to help her.`,ans:'T',ev:[`means the bride has friends and family who are willing to help her`],ex:`Khớp ý: thứ đi mượn cho thấy bạn bè, gia đình sẵn lòng giúp đỡ cô dâu.`,tr:`Thứ đi mượn cho thấy cô dâu có bạn bè và gia đình sẵn lòng giúp đỡ.`},
+ {k:'tf',p:1,n:4,s:`The man who catches the garter will be [[hl|the last person]] to get married.`,ans:'F',ev:[`will be the next one to get married`],ex:`Bài viết: <b>the next one</b> (người tiếp theo) ≠ câu hỏi: <b>the last person</b> (người cuối cùng).`,tr:`Người đàn ông bắt được nịt tất sẽ là người cuối cùng kết hôn.`},
+ {k:'mc',p:1,n:5,q:`Which of the following is a good [[hl|title]] for the text?`,opts:[`Various types of weddings.`,`A wedding tradition and its meaning.`,`What should be worn on your wedding day.`,`How to plan a traditional wedding.`],ans:1,ev:[`Something old, something new, something borrowed, something blue`],ex:`Cả bài giải thích <b>ý nghĩa</b> của một câu nói truyền thống trong đám cưới → <b>Một truyền thống đám cưới và ý nghĩa của nó</b>.`,tr:`Tiêu đề nào phù hợp với bài đọc?`},
+ {k:'mc',p:1,n:6,q:`Why do some brides wear [[hl|a blue garter]] on their leg?`,opts:[`Because too many brides paint their fingernails a light blue color.`,`Because it is a symbol of trust and faith between the bride and the groom.`,`To show how the couple can be lucky in their marriage.`,`To show how popular something blue is in a wedding.`],ans:1,ev:[`Something blue is a symbol of trust and faith between the couple`,`wearing a blue garter on their leg`],ex:`Nịt tất xanh là một “something blue” – <b>biểu tượng của sự tin tưởng và chung thủy</b> giữa hai vợ chồng.`,tr:`Vì sao một số cô dâu đeo nịt tất màu xanh ở chân?`},
+ {k:'tf',p:2,n:1,s:`Ha Long Bay is located in Quang Ninh Province, in the [[hl|northeast]] of Viet Nam.`,ans:'T',ev:[`in the northeast of Viet Nam`],ex:`Bài viết: <b>northeast</b> = câu hỏi: <b>northeast</b> → đúng. (So sánh với câu 1 bài 1!)`,tr:`Vịnh Hạ Long nằm ở tỉnh Quảng Ninh, phía đông bắc Việt Nam.`},
+ {k:'tf',p:2,n:2,s:`Cua Van is [[hl|the only]] ancient floating fishing village that [[hl|remains]] in Ha Long Bay.`,ans:'T',ev:[`only Cua Van floating village remains`],ex:`<b>only … remains</b> → khớp.`,tr:`Cửa Vạn là làng chài nổi cổ duy nhất còn lại ở vịnh Hạ Long.`},
+ {k:'tf',p:2,n:3,s:`The villagers usually [[hl|buy fish from the mainland and sell it]] to other people.`,ans:'F',ev:[`trade their fish for things like food, drinking water or clothes`],ex:`Dân làng mang <b>cá của mình</b> đi đổi lấy đồ dùng, KHÔNG phải mua cá từ đất liền rồi bán lại.`,tr:`Dân làng thường mua cá từ đất liền và bán cho người khác.`},
+ {k:'tf',p:2,n:4,s:`Most children in Cua Van floating village [[hl|attend floating schools]].`,ans:'T',ev:[`Most children go to floating schools`],ex:`<b>go to</b> floating schools = <b>attend</b> floating schools → đúng.`,tr:`Hầu hết trẻ em ở làng chài nổi Cửa Vạn đi học ở trường nổi.`},
+ {k:'mc',p:2,n:5,q:`The passage is [[hl|mainly about]]:`,opts:[`How Ha Long Bay became a UNESCO World Heritage.`,`The beauty of nature in Ha Long Bay.`,`The life of people in Cua Van ancient village.`,`The geographical features of Ha Long Bay.`],ans:2,ev:[`The villagers spend their days fishing and looking after the sea life`,`Most children go to floating schools`],ex:MAIN_EX,tr:`Đoạn văn chủ yếu nói về:`},
+ {k:'mc',p:2,n:6,q:`The word “[[hl|they]]” in paragraph 2 refers to:`,opts:[`the houses`,`the villagers`,`the builders`,`the schools`],ans:1,ev:[`The villagers spend their days fishing`,`Then they sail`],ex:THEY_EX,tr:`Từ “they” ở đoạn 2 chỉ:`}
+];
+
+const MC = [
+ [`Nowadays, many teenagers don’t ___ the tradition of living with their parents.`,[`try`,`follow`,`obey`,`take`],1,`<b>follow the tradition</b> = theo truyền thống. <i>obey</i> dùng với luật lệ, mệnh lệnh (obey the rules).`,`Ngày nay, nhiều thanh thiếu niên không theo truyền thống sống cùng bố mẹ.`],
+ [`Our headteacher is always ___ first person to arrive at the school every morning.`,[`the`,`Ø`,`a`,`an`],0,`Trước số thứ tự (first, second…) dùng <b>the</b>: the first person.`,`Thầy hiệu trưởng luôn là người đầu tiên đến trường mỗi sáng.`],
+ [`If tourists go to Sapa, they can distinguish people from different ethnic groups by their ___.`,[`costumes`,`livestock`,`highlands`,`staircases`],0,`Phân biệt các dân tộc qua <b>costumes</b> (trang phục). livestock = vật nuôi · highlands = cao nguyên · staircases = cầu thang.`,`Nếu du khách đến Sa Pa, họ có thể phân biệt người các dân tộc qua trang phục.`],
+ [`___ is it from the centre to the Museum of Ethnology? ~ It’s about 7km.`,[`How long`,`How far`,`How often`,`How much`],1,`Trả lời <b>about 7km</b> → hỏi khoảng cách → <b>How far</b>. How long = bao lâu · How often = bao lâu một lần · How much = bao nhiêu.`,`Từ trung tâm đến Bảo tàng Dân tộc học bao xa? – Khoảng 7 km.`],
+ [`___ are small circles of wool made around knitting needles.`,[`Pastimes`,`Magics`,`Stitches`,`Patterns`],2,`<b>stitch</b> = mũi đan (vòng len quấn quanh que đan). pattern = hoa văn · pastime = trò tiêu khiển.`,`Mũi đan là những vòng len nhỏ quấn quanh que đan.`],
+ [`From the hilltop, visitors can see row after row of orange trees ___ to the horizon.`,[`running`,`expanding`,`enlarging`,`stretching`],3,`<b>stretch to the horizon</b> = trải dài đến tận chân trời.`,`Từ đỉnh đồi, du khách thấy những hàng cam nối tiếp nhau trải dài đến tận chân trời.`],
+ [`His uncle ___ for the car factory in 1995.`,[`works`,`is working`,`worked`,`has worked`],2,`<b>in 1995</b> = mốc thời gian trong quá khứ → quá khứ đơn <b>worked</b>.`,`Chú của anh ấy làm việc cho nhà máy ô tô vào năm 1995.`],
+ [`Nam likes showing off his new things; ___, he often posts pictures on social media.`,[`because`,`therefore`,`although`,`however`],1,`Cấu trúc <b>; therefore,</b> = vì vậy. Đăng ảnh lên mạng là <i>kết quả</i> của việc thích khoe đồ mới.`,`Nam thích khoe đồ mới; vì vậy, cậu ấy thường đăng ảnh lên mạng xã hội.`],
+ [`Many local villagers are good ___ farming techniques.`,[`at`,`for`,`to`,`on`],0,`<b>be good at</b> + N / V-ing = giỏi về.`,`Nhiều dân làng giỏi các kỹ thuật canh tác.`],
+ [`A: How do you feel when you spend time with your mum? – B: ___`,[`That sounds good`,`It lifts my mood`,`It’s on weekends`,`That’s not bad`],1,`Hỏi về <b>cảm xúc</b> (How do you feel…?) → <b>It lifts my mood</b> = Nó làm tâm trạng mình tốt lên.`,`A: Bạn cảm thấy thế nào khi dành thời gian với mẹ? – B: Nó làm mình vui lên.`],
+ [`In Japan, visitors should take ___ their shoes at the entrance to all homes, and most businesses and hotels.`,[`off`,`at`,`in`,`to`],0,`<b>take off</b> = cởi (giày, áo).`,`Ở Nhật Bản, du khách nên cởi giày ở lối vào mọi ngôi nhà, hầu hết cửa hàng và khách sạn.`],
+ [`Thank you. It was ___ very nice lunch.`,[`the`,`a`,`an`,`Ø`],1,`Danh từ số ít nhắc lần đầu, có tính từ đi kèm → <b>a</b> very nice lunch (“very” bắt đầu bằng phụ âm).`,`Cảm ơn bạn. Đó là một bữa trưa rất ngon.`],
+ [`Tourists can visit Gia Lai to enjoy the gong ___.`,[`special`,`different`,`communal`,`festival`],3,`<b>the gong festival</b> = lễ hội cồng chiêng (Tây Nguyên).`,`Du khách có thể đến Gia Lai để thưởng thức lễ hội cồng chiêng.`],
+ [`Does she know ___ language is spoken in Kenya?`,[`which`,`who`,`what`,`how`],0,`<b>which + danh từ</b>: which language = ngôn ngữ nào.`,`Cô ấy có biết ở Kenya người ta nói ngôn ngữ nào không?`],
+ [`My grandfather ___ for the car factory in 1995.`,[`worked`,`was working`,`has worked`,`is working`],0,`<b>in 1995</b> → quá khứ đơn <b>worked</b>.`,`Ông tôi làm việc cho nhà máy ô tô vào năm 1995.`],
+ [`If visitors go to Sapa, they can distinguish people from different ethnic groups by their ___.`,[`costumes`,`livestock`,`highlands`,`staircase`],0,`Giống câu 3: phân biệt qua <b>costumes</b> (trang phục).`,`Nếu khách tham quan đến Sa Pa, họ có thể phân biệt người các dân tộc qua trang phục.`],
+ [`Ms. Lan decided ___ a new laptop last week.`,[`buy`,`bought`,`buying`,`to buy`],3,`<b>decide + to V</b>. (Cùng nhóm: want, plan, hope + to V.)`,`Cô Lan đã quyết định mua một chiếc máy tính xách tay mới vào tuần trước.`],
+ [`Minh worked hard, ___ he passed the exam easily.`,[`so`,`because`,`if`,`although`],0,`Đỗ dễ dàng là <i>kết quả</i> của học chăm → <b>, so</b>.`,`Minh học chăm chỉ, vì vậy cậu ấy đỗ kỳ thi dễ dàng.`],
+ [`Tet is important ___ the Kinh.`,[`to`,`with`,`from`,`of`],0,`<b>be important to sb</b> = quan trọng đối với ai.`,`Tết rất quan trọng đối với người Kinh.`],
+ [`Student A: Let me congratulate you on your cake! – Student B: ___`,[`That’s my strong point!`,`Making cakes is not my forte.`,`Why do you say that?`,`That’s very kind of you!`],3,`Được chúc mừng / khen → đáp lại bằng lời cảm ơn: <b>That’s very kind of you!</b> (Bạn thật tốt!).`,`A: Chúc mừng bạn về chiếc bánh! – B: Bạn thật tốt!`],
+ [`The tourists spent hours in ___ house to talk with local people.`,[`terraced`,`close`,`communal`,`awesome`],2,`<b>communal house</b> = nhà rông / nhà cộng đồng.`,`Du khách đã dành hàng giờ trong nhà rông để trò chuyện với người dân địa phương.`],
+ [`Hoi An Ancient Town has been recognized by UNESCO as a world ___.`,[`ethnic minorities`,`open-air market`,`heritage site`,`terraced field`],2,`<b>world heritage site</b> = di sản thế giới.`,`Phố cổ Hội An đã được UNESCO công nhận là di sản thế giới.`],
+ [`Doing the housework is ___ considered women’s duty in many Eastern countries.`,[`traditional`,`traditionally`,`tradition`,`traditionalism`],1,`Đứng giữa <b>is</b> và động từ <b>considered</b> → trạng từ bổ nghĩa cho động từ.`,`Ở nhiều nước phương Đông, việc nhà theo truyền thống được coi là bổn phận của phụ nữ.`],
+ [`The local people here are good ___ farming techniques.`,[`at`,`for`,`to`,`on`],0,`<b>be good at</b> = giỏi về.`,`Người dân địa phương ở đây giỏi kỹ thuật canh tác.`],
+ [`Local villagers ___ the Spring Festival on the 15th of January in the lunar calendar every year.`,[`will hold`,`are holding`,`held`,`hold`],3,`<b>every year</b> → việc lặp lại → hiện tại đơn. Chủ ngữ số nhiều → <b>hold</b>.`,`Hằng năm, dân làng tổ chức Lễ hội mùa xuân vào ngày 15 tháng Giêng âm lịch.`],
+ [`Our country has 54 ethnic ___.`,[`groups`,`levels`,`turkeys`,`fields`],0,`<b>ethnic groups</b> = các dân tộc.`,`Đất nước ta có 54 dân tộc.`],
+ [`Tay, Thai, and Hmong are ___ minorities in Viet Nam.`,[`traditional`,`ethnic`,`awesome`,`natural`],1,`<b>ethnic minorities</b> = các dân tộc thiểu số.`,`Tày, Thái và Mông là các dân tộc thiểu số ở Việt Nam.`],
+ [`My brother tried to park his car but ___ space wasn't big enough.`,[`the`,`Ø`,`a`,`an`],0,`<b>space</b> đã xác định (chỗ đỗ cho chiếc xe vừa nói) → <b>the</b>.`,`Anh tôi cố đỗ xe nhưng chỗ đó không đủ rộng.`],
+ [`If Vietnamese families ___ the bamboo pole in the front yard at Tet, it will help chase away bad luck.`,[`put`,`puts`,`will put`,`are putting`],0,`Điều kiện loại 1: <b>If + hiện tại đơn</b>, S + will + V. Chủ ngữ số nhiều (families) → <b>put</b>.`,`Nếu các gia đình Việt Nam dựng cây nêu ở sân trước dịp Tết, nó sẽ giúp xua đuổi vận xui.`],
+ [`Student A: Ooh, what a great tie! Where did you get it? – Student B: ___`,[`Oh, thank you! I got it at a shop in Le Loi Street.`,`Don’t mention it. I bought it at a shop in Ha Noi.`,`No, it doesn’t look great at all.`,`Yes, I like it very much.`],0,`Được khen → <b>cảm ơn</b>, rồi trả lời câu hỏi <b>Where</b> (mua ở đâu). “Don’t mention it” dùng để đáp lời cảm ơn, không dùng khi được khen.`,`A: Ôi, cà vạt đẹp quá! Bạn mua ở đâu vậy? – B: Ồ, cảm ơn bạn! Mình mua ở một cửa hàng trên phố Lê Lợi.`],
+ [`Many families have a ___ every New Year's Day.`,[`martial arts`,`table manners`,`chase away`,`family reunion`],3,`<b>family reunion</b> = sự đoàn tụ gia đình. Có “a” → cần danh từ số ít.`,`Nhiều gia đình đoàn tụ vào mỗi dịp năm mới.`],
+ [`It’s the ___ in that country for women to get married in white.`,[`habit`,`custom`,`costume`,`hobby`],1,`<b>It’s the custom (for sb) to V</b> = Theo phong tục… habit = thói quen cá nhân · costume = trang phục.`,`Ở đất nước đó, phong tục là phụ nữ mặc đồ trắng khi kết hôn.`],
+ [`Parents ___ presents under the Christmas trees on Christmas day.`,[`maintain`,`place`,`release`,`pray`],1,`<b>place</b> = đặt: place presents under the tree = đặt quà dưới cây thông.`,`Cha mẹ đặt quà dưới cây thông vào ngày Giáng sinh.`],
+ [`Many Vietnamese families ___ to give Ong Cong Ong Tao a ride to Heaven.`,[`release carps`,`unicorn dance`,`release lanterns`,`bad spirit`],0,`<b>release carps</b> = thả cá chép (ngày 23 tháng Chạp, tiễn ông Công ông Táo về trời).`,`Nhiều gia đình Việt Nam thả cá chép để đưa ông Công ông Táo về trời.`],
+ [`A handshake is the most popular way ___ greeting in Britain.`,[`at`,`of`,`against`,`to`],1,`<b>the way of + V-ing</b> = cách làm gì.`,`Bắt tay là cách chào hỏi phổ biến nhất ở Anh.`],
+ [`How many people were there at the family ___ last weekend?`,[`reunion`,`union`,`unit`,`united`],0,`<b>family reunion</b> = buổi họp mặt / đoàn tụ gia đình.`,`Có bao nhiêu người ở buổi họp mặt gia đình cuối tuần trước?`],
+ [`My mother should buy some ___ for the house before Tet.`,[`decoratively`,`decorate`,`decorations`,`decorative`],2,`Sau <b>some</b> cần danh từ → <b>decorations</b> (đồ trang trí, số nhiều).`,`Mẹ tôi nên mua ít đồ trang trí nhà trước Tết.`],
+ [`In Maori culture, it’s the ___ for people to press their noses when it comes to greeting.`,[`customer`,`customize`,`customary`,`custom`],3,`Sau <b>the</b> cần danh từ: it’s the <b>custom</b> for sb to V. customer = khách hàng · customary là tính từ.`,`Trong văn hóa Maori, phong tục chào hỏi là chạm mũi vào nhau.`],
+ [`Most young adults don’t ___ the tradition of living with their parents when they are eighteen.`,[`try`,`follow`,`obey`,`take`],1,`Giống câu 1: <b>follow the tradition</b>.`,`Hầu hết thanh niên không theo truyền thống sống cùng bố mẹ khi 18 tuổi.`],
+ [`In Japan, guests should take ___ their shoes at the entrance to all homes, and most businesses and hotels.`,[`off`,`at`,`in`,`to`],0,`Giống câu 11: <b>take off</b> = cởi.`,`Ở Nhật Bản, khách nên cởi giày ở lối vào mọi ngôi nhà, hầu hết cửa hàng và khách sạn.`]
+];
+
+/* Phát âm: [chữ có [gạch chân], phiên âm phần gạch chân, phiên âm cả từ] */
+const PR = [
+ {w:[[`wash[ed]`,`/t/`,`/wɒʃt/`],[`want[ed]`,`/ɪd/`,`/ˈwɒntɪd/`],[`visit[ed]`,`/ɪd/`,`/ˈvɪzɪtɪd/`],[`start[ed]`,`/ɪd/`,`/ˈstɑːtɪd/`]],ans:0,rule:`wash tận cùng âm /ʃ/ → -ed đọc <b>/t/</b>. Want, visit, start tận cùng /t/ → <b>/ɪd/</b>.`},
+ {w:[[`f[i]t`,`/ɪ/`,`/fɪt/`],[`mus[i]c`,`/ɪ/`,`/ˈmjuːzɪk/`],[`l[i]ke`,`/aɪ/`,`/laɪk/`],[`d[i]ffer`,`/ɪ/`,`/ˈdɪfə/`]],ans:2,rule:`like có <b>e câm</b> ở cuối (i + phụ âm + e) → i đọc <b>/aɪ/</b>. Các từ còn lại đọc /ɪ/.`},
+ {w:[[`need[ed]`,`/ɪd/`,`/ˈniːdɪd/`],[`collect[ed]`,`/ɪd/`,`/kəˈlektɪd/`],[`laugh[ed]`,`/t/`,`/lɑːft/`],[`decid[ed]`,`/ɪd/`,`/dɪˈsaɪdɪd/`]],ans:2,rule:`laugh tận cùng âm <b>/f/</b> (chữ gh) → -ed đọc <b>/t/</b>. Need, collect, decide tận cùng /d/, /t/ → /ɪd/.`},
+ {w:[[`r[i]ce`,`/aɪ/`,`/raɪs/`],[`spr[i]ng`,`/ɪ/`,`/sprɪŋ/`],[`m[i]neral`,`/ɪ/`,`/ˈmɪnərəl/`],[`dr[i]nk`,`/ɪ/`,`/drɪŋk/`]],ans:0,rule:`rice có e câm ở cuối → i đọc <b>/aɪ/</b>. Các từ còn lại /ɪ/.`},
+ {w:[[`ch[oo]se`,`/uː/`,`/tʃuːz/`],[`c[oo]l`,`/uː/`,`/kuːl/`],[`g[oo]d`,`/ʊ/`,`/ɡʊd/`],[`t[oo]l`,`/uː/`,`/tuːl/`]],ans:2,rule:`good đọc <b>/ʊ/</b> (ngắn). choose, cool, tool đọc /uː/ (dài).`},
+ {w:[[`design[ed]`,`/d/`,`/dɪˈzaɪnd/`],[`preserv[ed]`,`/d/`,`/prɪˈzɜːvd/`],[`sound[ed]`,`/ɪd/`,`/ˈsaʊndɪd/`],[`admir[ed]`,`/d/`,`/ədˈmaɪəd/`]],ans:2,rule:`sound tận cùng /d/ → -ed đọc <b>/ɪd/</b>. Các từ còn lại /d/.`},
+ {w:[[`w[oo]d`,`/ʊ/`,`/wʊd/`],[`m[oo]n`,`/uː/`,`/muːn/`],[`s[oo]n`,`/uː/`,`/suːn/`],[`l[oo]se`,`/uː/`,`/luːs/`]],ans:0,rule:`wood đọc <b>/ʊ/</b>. moon, soon, loose đọc /uː/.`},
+ {w:[[`look[ed]`,`/t/`,`/lʊkt/`],[`cultivat[ed]`,`/ɪd/`,`/ˈkʌltɪveɪtɪd/`],[`sound[ed]`,`/ɪd/`,`/ˈsaʊndɪd/`],[`unload[ed]`,`/ɪd/`,`/ʌnˈləʊdɪd/`]],ans:0,rule:`look tận cùng /k/ → -ed đọc <b>/t/</b>. Các từ còn lại tận cùng /t/, /d/ → /ɪd/.`},
+ {w:[[`decorat[ed]`,`/ɪd/`,`/ˈdekəreɪtɪd/`],[`weav[ed]`,`/d/`,`/wiːvd/`],[`pray[ed]`,`/d/`,`/preɪd/`],[`rais[ed]`,`/d/`,`/reɪzd/`]],ans:0,rule:`decorate tận cùng /t/ → <b>/ɪd/</b>. weave (/v/), pray (nguyên âm), raise (/z/) → /d/.`},
+ {w:[[`c[oo]k`,`/ʊ/`,`/kʊk/`],[`g[oo]d`,`/ʊ/`,`/ɡʊd/`],[`l[oo]k`,`/ʊ/`,`/lʊk/`],[`sch[oo]l`,`/uː/`,`/skuːl/`]],ans:3,rule:`school đọc <b>/uː/</b>. cook, good, look đọc /ʊ/.`}
+];
+/* Trọng âm: [âm tiết…], vị trí nhấn (từ 0) */
+const SS = [
+ {w:[[[`ex`,`pert`],0],[[`men`,`tion`],0],[[`wor`,`ship`],0],[[`re`,`spect`],1]],ans:3,rule:`Danh từ 2 âm tiết nhấn <b>âm 1</b> (expert, mention, worship). Động từ 2 âm tiết nhấn <b>âm 2</b>: reSPECT.`},
+ {w:[[[`con`,`fi`,`dent`],0],[[`a`,`ban`,`don`],1],[[`de`,`pressed`],1],[[`im`,`por`,`tant`],1]],ans:0,rule:`CONfident nhấn <b>âm 1</b>. abandon, depressed, important nhấn âm 2.`},
+ {w:[[[`tra`,`di`,`tion`],1],[[`col`,`lec`,`tion`],1],[[`pic`,`tu`,`resque`],2],[[`de`,`vel`,`op`,`er`],1]],ans:2,rule:`Đuôi <b>-esque</b> nhận trọng âm → pictuRESQUE (<b>âm 3</b>). Đuôi -tion nhấn âm ngay trước: traDItion, colLECtion; deVELoper nhấn âm 2.`},
+ {w:[[[`pres`,`sure`],0],[[`de`,`ci`,`sion`],1],[[`friend`,`ship`],0],[[`guid`,`ance`],0]],ans:1,rule:`Đuôi <b>-sion</b> nhấn âm ngay trước nó → deCIsion (<b>âm 2</b>). Các danh từ 2 âm tiết còn lại nhấn âm 1.`},
+ {w:[[[`eth`,`nic`],0],[[`bam`,`boo`],1],[[`peace`,`ful`],0],[[`wood`,`en`],0]],ans:1,rule:`Danh từ / tính từ 2 âm tiết thường nhấn âm 1. <b>Ngoại lệ:</b> bamBOO nhấn <b>âm 2</b>.`},
+ {w:[[[`cer`,`e`,`mo`,`ny`],0],[[`fes`,`ti`,`val`],0],[[`mi`,`nor`,`i`,`ty`],1],[[`of`,`fer`,`ing`],0]],ans:2,rule:`Đuôi <b>-ity</b> nhấn âm ngay trước nó → miNORity (<b>âm 2</b>). Các từ còn lại nhấn âm 1.`},
+ {w:[[[`beau`,`ti`,`ful`],0],[[`won`,`der`,`ful`],0],[[`gen`,`er`,`al`],0],[[`vol`,`un`,`teer`],2]],ans:3,rule:`Đuôi <b>-eer</b> nhận trọng âm → volunTEER (<b>âm 3</b>). Các từ còn lại nhấn âm 1.`},
+ {w:[[[`be`,`gin`],1],[[`wa`,`ter`],0],[[`heal`,`thy`],0],[[`gar`,`lic`],0]],ans:0,rule:`Động từ 2 âm tiết nhấn <b>âm 2</b>: beGIN. Danh từ / tính từ water, healthy, garlic nhấn âm 1.`}
+];
+
+const ENT = {
+ bully:{hw:`bully`,ipa:`/ˈbʊli/`,pos:`verb`,vn:`bắt nạt, ức hiếp (Unit 3)`,def:`to frighten or hurt a weaker person; to use your strength or power to make somebody do something`,
+  ex:[[`Bullying is a problem in many schools — some students **bully their classmates**.`,`Một số học sinh bắt nạt bạn cùng lớp.`],[`He was bullied into signing the contract by his boss.`,`Anh ấy bị sếp ép ký hợp đồng.`],[`She refused to be bullied by threats of violence.`,`Cô ấy không khuất phục trước những lời đe dọa.`],[`The older boys used to **cyberbully younger students** on social media.`,`Những anh lớn từng bắt nạt các em nhỏ hơn trên mạng.`]]},
+ costume:{hw:`costume`,ipa:`/ˈkɒstjuːm/`,pos:`noun`,vn:`trang phục (biểu diễn, hóa trang, dân tộc) (Unit 4)`,def:`the clothes worn by actors in a play or film/movie, or worn by somebody pretending to be somebody else`,
+  ex:[[`The actors were already in **full costume**.`,`Các diễn viên đã mặc đầy đủ trang phục.`],[`The film won an Oscar for **best costume design**.`,`Phim đoạt giải Oscar thiết kế trang phục.`],[`She wore an elaborate **historical costume** to the party.`,`Cô ấy mặc một bộ trang phục cổ cầu kỳ.`],[`The children dressed up in **Halloween costumes**.`,`Bọn trẻ hóa trang bằng trang phục Halloween.`],[`She wears a traditional **national costume** for the festival.`,`Cô ấy mặc trang phục dân tộc đến lễ hội.`]]},
+ custom:{hw:`custom`,ipa:`/ˈkʌstəm/`,pos:`noun`,vn:`phong tục, tập quán (Unit 5)`,def:`custom (of doing something): an accepted way of behaving or of doing things in a society or a community`,
+  ex:[[`They still **follow the custom** of pinning money to the bride's dress.`,`Họ vẫn giữ phong tục gài tiền lên váy cô dâu.`],[`**It is the custom** here to put flowers on the graves at Easter.`,`Theo phong tục ở đây, người ta đặt hoa lên mộ vào lễ Phục sinh.`],[`**the custom of** giving presents at Christmas`,`phong tục tặng quà vào dịp Giáng sinh`]]}
+};
+const DC = [
+ {e:'bully',q:`With the rise of [[hl|smartphones]], it has become easier for teenagers [[hl|to]] ___, which causes severe mental health issues.`,ans:`cyberbully younger students`,pick:`cyberbully younger students`,why:`Có <b>smartphones</b> (điện thoại thông minh) → bắt nạt <b>trên mạng</b>. Sau <b>to</b> cần động từ nguyên mẫu → <b>cyberbully</b> (bắt nạt trên mạng).`,tr:`Khi điện thoại thông minh ngày càng phổ biến, thanh thiếu niên càng dễ bắt nạt các em nhỏ hơn trên mạng, gây ra các vấn đề nghiêm trọng về sức khỏe tinh thần.`},
+ {e:'bully',q:`The school has a strict rule against students who try [[hl|to]] ___ during [[hl|break time]].`,ans:`bully their classmates`,pick:`bully their classmates`,why:`Nói về <b>nội quy trường học</b>, bắt nạt nhau lúc <b>ra chơi</b> (trực tiếp, không qua mạng) → <b>bully their classmates</b> (bắt nạt bạn cùng lớp).`,tr:`Nhà trường có nội quy nghiêm khắc với những học sinh bắt nạt bạn cùng lớp trong giờ ra chơi.`},
+ {e:'costume',q:`For the museum's opening night, [[hl|the staff]] wore ___ [[hl|from the 18th century]].`,ans:`historical costumes`,alt:`costumes`,pick:`historical costume`,why:`<b>from the 18th century</b> (từ thế kỷ 18) → trang phục cổ = <b>historical costume</b>. Nhiều nhân viên → số nhiều costume<b>s</b>.`,tr:`Trong đêm khai mạc bảo tàng, nhân viên mặc những bộ trang phục cổ từ thế kỷ 18.`},
+ {e:'costume',q:`At the [[hl|international cultural fair]], [[hl|each participant]] proudly wears their ___.`,ans:`national costume`,alt:`traditional costume / traditional national costume`,pick:`national costume`,why:`Hội chợ văn hóa <b>quốc tế</b> → mỗi người mặc trang phục của <b>dân tộc / đất nước</b> mình → <b>national costume</b>. “each participant” → số ít.`,tr:`Tại hội chợ văn hóa quốc tế, mỗi người tham gia đều tự hào mặc trang phục dân tộc của mình.`},
+ {e:'custom',q:`Every Tet, Vietnamese people ___ [[hl|visiting]] their relatives and giving lucky money to children.`,ans:`follow the custom of`,pick:`follow the custom`,why:`Sau chỗ trống là <b>V-ing</b> (visiting) → cần cụm kết thúc bằng giới từ <b>of</b>: <b>follow the custom of + V-ing</b> (giữ phong tục…).`,tr:`Mỗi dịp Tết, người Việt Nam giữ phong tục đi thăm họ hàng và lì xì cho trẻ em.`},
+ {e:'custom',q:`___ [[hl|here for]] the bride [[hl|to wear]] a red ao dai on her wedding day.`,ans:`It is the custom`,pick:`It is the custom`,why:`Chỗ trống đứng đầu câu, phía sau là <b>here for sb to V</b> → cấu trúc <b>It is the custom here (for sb) to V</b> = Theo phong tục ở đây…`,tr:`Theo phong tục ở đây, cô dâu mặc áo dài đỏ trong ngày cưới.`}
+];
+
+/* ---------- BÀI HỌC (cách làm) ---------- */
+const S = s => `<span class="sg ${s}">`, E_ = `</span>`;
+const LS = {
+ intro:{title:`Trọng tâm kiến thức Unit 1 – 5`,body:`
+<div class="cards">
+ <div class="c1"><b>Unit 1 · Leisure time</b>Động từ + V-ing: enjoy, fancy, detest, avoid, mind…<br>love / like / hate / prefer + V-ing hoặc to V<br>be fond of / keen on / interested in + V-ing</div>
+ <div class="c2"><b>Unit 2 · Life in the countryside</b>So sánh hơn của trạng từ:<br>ngắn: <b>harder, faster</b> · dài: <b>more carefully</b><br>well → better · badly → worse</div>
+ <div class="c3"><b>Unit 3 · Teenagers</b>Câu đơn · Câu ghép nối bằng FANBOYS<br>(for, and, nor, but, or, yet, so)<br>hoặc <b>; however, / ; therefore, / ; otherwise,</b></div>
+ <div class="c4"><b>Unit 4 · Ethnic groups of Viet Nam</b>Câu hỏi Yes/No và Wh- (how far, how long, which…)<br>Danh từ đếm được / không đếm được + lượng từ</div>
+ <div class="c1"><b>Unit 5 · Customs and traditions</b><b>a / an</b>: số ít, nhắc lần đầu · <b>the</b>: đã xác định, duy nhất, số thứ tự, so sánh nhất<br>Ø: số nhiều / không đếm được nói chung, môn học, bữa ăn, by + phương tiện</div>
+ <div class="c2"><b>Cách xem bài này</b>Mỗi câu một màn hình. Bấm <b>Space</b> hoặc <b>→</b> (hoặc bút trình chiếu) để hiện từng bước: phân tích → đáp án → giải thích. Trước mỗi phần có màn hình <b>Cách làm</b>.</div>
+</div>`},
+ p1a:{title:`Phần I · Viết lại câu – Cách làm`,body:`
+<div class="steps3">
+ <div><b>Bước 1</b>Đọc câu gốc, tìm <span class="sg hl">từ dấu hiệu</span> để biết câu thuộc dạng nào.</div>
+ <div><b>Bước 2</b>Nhìn phần đầu câu cho sẵn sau dấu → để chọn đúng công thức.</div>
+ <div><b>Bước 3</b>Viết lại, giữ nguyên nghĩa. Kiểm tra: thì, dạng động từ, dấu phẩy.</div>
+</div>
+<h3>Nhìn dấu hiệu → biết dạng</h3>
+<table class="big2"><tr><th>Câu gốc có…</th><th>Dạng</th><th>Câu mới bắt đầu bằng…</th></tr>
+<tr><td>V…, <span class="sg hl">and</span> … will …</td><td>Dạng 1</td><td>If you / we + V…</td></tr>
+<tr><td>V…, <span class="sg hl">or</span> … will …</td><td>Dạng 1</td><td>If you <b>don’t</b> + V…</td></tr>
+<tr><td><span class="sg hl">Don’t</span> … / <span class="sg hl">shouldn’t</span> …</td><td>Dạng 2</td><td>… had better not + V</td></tr>
+<tr><td>… <span class="sg hl">because</span> …</td><td>Dạng 3</td><td>Nguyên nhân, so kết quả</td></tr>
+<tr><td>is <span class="sg hl">a more + adj + N (người)</span></td><td>Dạng 4</td><td>V(s) + more + adv</td></tr></table>`},
+ p1d1:{title:`Dạng 1 · Câu mệnh lệnh + and / or → If`,body:`
+<h3>Mệnh lệnh + AND → If</h3>
+<div class="fx big2">${FORMS['1'].fx}</div>
+<p class="ex">Hãy làm…, và bạn sẽ… = Nếu bạn làm…, bạn sẽ…</p>
+<p class="big2">${S('a')}Study hard${E_}, ${S('hl')}and${E_} ${S('b')}you will pass${E_}.<br>→ ${S('add')}If you${E_} ${S('a')}study hard${E_}, ${S('b')}you will pass${E_}.</p>
+<h3>Mệnh lệnh + OR → If … don’t</h3>
+<div class="fx big2">${FORMS['1b'].fx}</div>
+<p class="ex">Hãy làm…, kẻo… = Nếu bạn KHÔNG làm…, bạn sẽ…</p>
+<p class="big2">${S('a')}Hurry up${E_}, ${S('hl')}or${E_} ${S('b')}you’ll be late${E_}.<br>→ ${S('add')}If you don’t${E_} ${S('a')}hurry up${E_}, ${S('b')}you’ll be late${E_}.</p>`},
+ p1d2:{title:`Dạng 2 · Don’t… / shouldn’t… → had better not`,body:`
+<div class="fx big2">${FORMS['2'].fx}</div>
+<ul class="big2"><li>Nghĩa: Đừng… / Không nên… = <b>Tốt hơn hết là đừng…</b></li>
+<li>Sau <b>had better (not)</b> là <b>V nguyên mẫu</b>, KHÔNG có “to”.</li></ul>
+<h3>Ví dụ</h3>
+<p class="big2">${S('hl')}Don’t${E_} ${S('a')}run in class${E_}.<br>→ We ${S('add')}had better not${E_} ${S('a')}run in class${E_}.</p>
+<p class="big2">You ${S('hl')}shouldn’t${E_} ${S('a')}eat too much sugar${E_}.<br>→ You ${S('add')}had better not${E_} ${S('a')}eat too much sugar${E_}.</p>
+<p class="ex">❌ had better not <s>to run</s> · ❌ had better not <s>running</s></p>`},
+ p1d3:{title:`Dạng 3 · because → so`,body:`
+<div class="fx big2">${FORMS['3'].fx}</div>
+<ul class="big2"><li><b>because</b> + nguyên nhân (vì…) · <b>so</b> + kết quả (nên…)</li>
+<li>Đưa vế <b style="color:var(--blue)">nguyên nhân</b> lên trước, thêm <b>, so</b>, rồi viết vế <b style="color:var(--or)">kết quả</b>.</li>
+<li>Chủ ngữ lặp lại → đổi sang đại từ (Tom → he, My friends → they).</li></ul>
+<h3>Ví dụ</h3>
+<p class="big2 src">${S('b" data-l="kết quả')}I stayed home${E_} ${S('hl')}because${E_} ${S('a" data-l="nguyên nhân')}it rained${E_}.<br>→ ${S('a')}It rained${E_}${S('add')}, so${E_} ${S('b')}I stayed home${E_}.</p>
+<p class="ex">Nếu <b>Because</b> đứng đầu câu: nguyên nhân đã ở trước → chỉ cần bỏ Because, thêm “, so”.</p>`},
+ p1d4:{title:`Dạng 4 · Tính từ + Danh từ → Động từ + Trạng từ`,body:`
+<div class="fx big2">${FORMS['4'].fx}</div>
+<p class="big2">Ann is ${S('hl')}a better singer${E_} than Mai. → Ann ${S('add')}sings better${E_} than Mai.</p>
+<div class="cards" style="margin-top:.5em">
+ <div class="c4"><b>Danh từ chỉ người → động từ</b>driver → drives<br>swimmer → swims<br>speaker → speaks<br>writer → writes<br>guitar player → plays the guitar</div>
+ <div class="c2"><b>Tính từ → trạng từ</b>careful → carefully<br>fluent → fluently<br>fast → fast (faster)<br>good → well (better)<br>hard → hard (harder)</div>
+</div>`},
+ p1fp:{title:`Further practice · Câu 9 – 20`,body:`
+<p class="big2">Các câu tiếp theo trộn lẫn 4 dạng. Với mỗi câu, HS <b>tự nhận dạng trước</b> rồi mới viết.</p>
+<table class="big2"><tr><th>Thấy…</th><th>→ Dạng</th><th>Câu</th></tr>
+<tr><td>, and … will</td><td>Dạng 1</td><td>9</td></tr>
+<tr><td>, or … will / or …</td><td>Dạng 1 (If … don’t)</td><td>16, 17</td></tr>
+<tr><td>Don’t / shouldn’t</td><td>Dạng 2</td><td>10, 14, 18</td></tr>
+<tr><td>because</td><td>Dạng 3</td><td>11, 13, 19</td></tr>
+<tr><td>is a more + adj + N</td><td>Dạng 4</td><td>12, 15, 20</td></tr></table>`},
+ p2a:{title:`Phần II · Dạng đúng của từ – Cách làm`,body:`
+<div class="steps3">
+ <div><b>Bước 1</b>Nhìn từ đứng <b>trước</b> và <b>sau</b> chỗ trống.</div>
+ <div><b>Bước 2</b>Xác định cần danh từ, tính từ, trạng từ hay động từ.</div>
+ <div><b>Bước 3</b>Đổi từ trong ngoặc cho đúng loại; kiểm tra số nhiều (-s) và chia động từ.</div>
+</div>
+<div class="cards">
+ <div class="c1"><b>DANH TỪ đứng…</b>sau a / an / the, sau tính từ, sau sở hữu (my, its…), sau giới từ; làm chủ ngữ.<br><span class="ex">outdoor activities · cultural diversity</span></div>
+ <div class="c2"><b>TÍNH TỪ đứng…</b>trước danh từ; sau be, feel, seem, become; sau very / so / more.<br><span class="ex">an active life · feel stressed</span></div>
+ <div class="c3"><b>TRẠNG TỪ đứng…</b>sau động từ (+ tân ngữ); trước động từ; đầu câu trước dấu phẩy.<br><span class="ex">live peacefully · strongly believes · Traditionally, …</span></div>
+ <div class="c4"><b>ĐỘNG TỪ đứng…</b>sau chủ ngữ; sau to / can / will / should.<br><span class="ex">to strengthen · actively participates</span></div>
+</div>`},
+ p2b:{title:`Phần II · Hậu tố giúp nhận biết từ loại`,body:`
+<table class="big2">
+<tr><th>Loại từ</th><th>Hậu tố thường gặp</th><th>Ví dụ</th></tr>
+<tr><td>Danh từ</td><td>-tion, -ment, -ity, -ness, -th</td><td>connection, development, diversity, strength</td></tr>
+<tr><td>Danh từ chỉ người</td><td>-er, -or, -ant</td><td>farmer, collector, participant</td></tr>
+<tr><td>Tính từ</td><td>-ful, -ive, -al, -ic, -ing, -ed</td><td>peaceful, active, traditional</td></tr>
+<tr><td>Trạng từ</td><td>tính từ + -ly</td><td>peacefully, strongly</td></tr>
+<tr><td>Động từ</td><td>-en</td><td>strengthen</td></tr></table>
+<h3>-ing hay -ed?</h3>
+<div class="cards">
+ <div class="c3"><b>-ING → tả sự vật, sự việc</b>an entertaining cartoon<br>a stressful situation</div>
+ <div class="c1"><b>-ED → cảm xúc của NGƯỜI</b>I feel stressed.<br>He felt disconnected.</div>
+</div>`},
+ p2c:{title:`Bảng họ từ cần thuộc (1/2)`,body:`
+<table class="big2"><tr><th>Từ gốc</th><th>Họ từ</th></tr>
+<tr><td>act (v)</td><td>action (n) · activity (n: hoạt động) · active (adj: năng động)</td></tr>
+<tr><td>connect (v)</td><td>connection (n) · connected (adj) · disconnected (adj: xa cách)</td></tr>
+<tr><td>entertain (v)</td><td>entertainment (n) · entertaining (adj: thú vị) · entertained (adj)</td></tr>
+<tr><td>collect (v)</td><td>collection (n: bộ sưu tập) · collector (n: nhà sưu tầm)</td></tr>
+<tr><td>peace (n)</td><td>peaceful (adj) · peacefully (adv)</td></tr>
+<tr><td>develop (v)</td><td>development (n) · developing (adj: đang phát triển) · developed (adj)</td></tr>
+<tr><td>diverse (adj)</td><td>diversity (n: sự đa dạng) · diversely (adv)</td></tr>
+<tr><td>farm (n)</td><td>farmer (n) · farming (n)</td></tr></table>`},
+ p2d:{title:`Bảng họ từ cần thuộc (2/2)`,body:`
+<table class="big2"><tr><th>Từ gốc</th><th>Họ từ</th></tr>
+<tr><td>participate (v)</td><td>participation (n) · participant (n: người tham gia)</td></tr>
+<tr><td>stress (n)</td><td>stressful (adj: gây căng thẳng) · stressed (adj: bị căng thẳng)</td></tr>
+<tr><td>expect (v)</td><td>expectation (n) · expected (adj) · expectedly (adv)</td></tr>
+<tr><td>popular (adj)</td><td>popularity (n) · popularly (adv) · unpopular (adj)</td></tr>
+<tr><td>strong (adj)</td><td>strength (n) · strengthen (v: củng cố) · strongly (adv)</td></tr>
+<tr><td>ethnic (adj)</td><td>ethnicity (n: dân tộc) · ethnically (adv)</td></tr>
+<tr><td>tradition (n)</td><td>traditional (adj) · traditionally (adv)</td></tr></table>`},
+ p3a:{title:`Phần III · Điền từ vào đoạn văn – Cách làm`,body:`
+<div class="steps3">
+ <div><b>Bước 1</b>Đọc lướt cả đoạn để biết chủ đề.</div>
+ <div><b>Bước 2</b>Ở mỗi chỗ trống, nhìn từ <b>ngay trước</b> và <b>ngay sau</b>.</div>
+ <div><b>Bước 3</b>4 đáp án là 1 từ ở nhiều dạng → ngữ pháp; 4 từ khác nhau → dựa vào nghĩa.</div>
+ <div><b>Bước 4</b>Đọc lại câu sau khi điền; câu trước, câu sau thường có gợi ý.</div>
+</div>
+<div class="cards">
+ <div class="c1"><b>Liên từ</b>because + mệnh đề (lí do)<br>although + mệnh đề · <b>despite + danh từ</b><br>if (điều kiện) · so (kết quả)</div>
+ <div class="c2"><b>Lượng từ</b>many + N số nhiều · much + không đếm được<br>a lot <b>of</b> · a few / a little = một ít</div>
+ <div class="c3"><b>Đại từ – trạng từ</b>one of <b>them</b><br>V + tân ngữ + <b>trạng từ</b> (use their equipment effectively)</div>
+ <div class="c4"><b>Cụm hay gặp</b>keep fit · grow crops · Why don’t you…?<br>enable sb to V · look at · there are + N số nhiều · have to</div>
+</div>`},
+ p4a:{title:`Phần IV · Đọc hiểu True / False – Cách làm`,body:`
+<div class="steps3">
+ <div><b>Bước 1</b>Đọc câu hỏi trước, <span class="sg hl">gạch chân từ khóa</span> (tên, nơi chốn, con số, hành động).</div>
+ <div><b>Bước 2</b>Tìm trong bài câu chứa từ khóa đó = <b>dẫn chứng</b>.</div>
+ <div><b>Bước 3</b>So từng chi tiết. Chỉ cần <b>sai một chi tiết</b> là False.</div>
+</div>
+<div class="cards">
+ <div class="c3"><b>Bẫy thường gặp</b>Đổi hướng: northeast → <b>south</b>east<br>Đổi hành động: trade → buy and sell<br>Đổi từ: the next → the last · old → new</div>
+ <div class="c1"><b>Câu hỏi trắc nghiệm</b>Ý chính / tiêu đề: chọn ý <b>bao quát cả bài</b>, không chọn chi tiết nhỏ.<br>“they / it” chỉ gì: đọc <b>câu ngay trước</b>, tìm danh từ phù hợp.</div>
+</div>`},
+ p5a:{title:`Phần V · Trắc nghiệm tổng hợp – Cách làm`,body:`
+<div class="steps3">
+ <div><b>Bước 1</b>Đọc cả câu, gạch chân từ gợi ý (in 1995, every year, If…).</div>
+ <div><b>Bước 2</b>Câu hỏi kiểm tra gì: thì, mạo từ, giới từ, từ vựng, từ loại hay hội thoại?</div>
+ <div><b>Bước 3</b>Loại đáp án sai nghĩa / sai ngữ pháp, chọn đáp án còn lại.</div>
+</div>
+<div class="cards">
+ <div class="c1"><b>Thì</b>in 1995, last week → quá khứ đơn<br>every year → hiện tại đơn<br>If + hiện tại đơn, S + will + V</div>
+ <div class="c2"><b>Mạo từ</b>the + số thứ tự / vật đã xác định<br>a / an + danh từ số ít nhắc lần đầu</div>
+ <div class="c3"><b>Cấu trúc</b>decide / want / plan + to V<br>S + V; therefore, S + V · S + V, so S + V<br>How far (bao xa) · which + N</div>
+ <div class="c4"><b>Giới từ</b>good at · important to · take off (cởi)<br>the way of + V-ing</div>
+</div>`},
+ p5b:{title:`Phần V · Từ vựng & hội thoại cần nhớ`,body:`
+<table class="big2"><tr><th>Từ / cụm</th><th>Nghĩa</th></tr>
+<tr><td>custom ≠ costume ≠ habit</td><td>phong tục ≠ trang phục ≠ thói quen</td></tr>
+<tr><td>communal house · heritage site</td><td>nhà rông · di sản</td></tr>
+<tr><td>family reunion · release carps</td><td>đoàn tụ gia đình · thả cá chép</td></tr>
+<tr><td>ethnic groups / minorities</td><td>các dân tộc / dân tộc thiểu số</td></tr>
+<tr><td>Được khen / chúc mừng →</td><td>That’s very kind of you! · Oh, thank you!</td></tr>
+<tr><td>How do you feel…? →</td><td>It lifts my mood.</td></tr></table>`},
+ p6a:{title:`Phần VI · Phát âm – Cách đọc đuôi -ED, chữ I và OO`,body:`
+<div class="cards">
+ <div class="c3"><b>-ED đọc /ɪd/</b>sau âm /t/, /d/<br><span class="ex">wanted, visited, needed, sounded, decorated</span></div>
+ <div class="c1"><b>-ED đọc /t/</b>sau âm /p/, /k/, /f/, /s/, /ʃ/, /tʃ/<br><span class="ex">washed, laughed (gh = /f/), looked</span></div>
+ <div class="c2"><b>-ED đọc /d/</b>các trường hợp còn lại<br><span class="ex">designed, preserved, weaved, prayed, raised</span></div>
+ <div class="c4"><b>Chữ I</b>/aɪ/ khi có <b>e câm</b> ở cuối: like, rice<br>/ɪ/ các từ còn lại: fit, music, spring, drink</div>
+ <div class="c1"><b>Chữ OO</b>/uː/ (dài): choose, cool, moon, soon, school, tool<br>/ʊ/ (ngắn): good, wood, cook, look</div>
+ <div class="c2"><b>Cách làm</b>Đọc to từng từ, ghi phiên âm phần gạch chân, tìm từ khác ba từ còn lại. Bấm vào từ để nghe.</div>
+</div>`},
+ p6b:{title:`Phần VI · Trọng âm`,body:`
+<div class="cards">
+ <div class="c1"><b>Từ 2 âm tiết</b>Danh từ, tính từ: thường nhấn <b>âm 1</b> (EXpert, PRESsure, ETHnic)<br>Động từ: nhấn <b>âm 2</b> (reSPECT, beGIN)<br>Ngoại lệ: bamBOO</div>
+ <div class="c3"><b>-tion, -sion, -ity</b>Nhấn âm <b>ngay trước</b> đuôi<br>traDItion, deCIsion, miNOrity</div>
+ <div class="c4"><b>-esque, -eer</b>Đuôi nhận trọng âm<br>pictuRESQUE, volunTEER</div>
+ <div class="c2"><b>Cách làm</b>Chia âm tiết, đánh dấu âm được nhấn, tìm từ có vị trí nhấn khác.</div>
+</div>`},
+ p7a:{title:`Phần VII · Tra từ điển – Cách làm`,body:`
+<div class="steps3">
+ <div><b>Bước 1</b>Đọc mục từ: nghĩa và các <span class="kw">cụm in đậm</span> trong ví dụ.</div>
+ <div><b>Bước 2</b>Đọc câu cần điền, tìm <span class="sg hl">từ gợi ý</span> về <b>nghĩa</b> (smartphones, 18th century…).</div>
+ <div><b>Bước 3</b>Nhìn từ <b>ngay sau</b> chỗ trống để chọn đúng <b>cấu trúc</b> (… of + V-ing, … here for sb to V).</div>
+ <div><b>Bước 4</b>Chép cụm in đậm, sửa số ít / số nhiều cho hợp câu.</div>
+</div>`},
+ e_bully:{entry:'bully'}, e_costume:{entry:'costume'}, e_custom:{entry:'custom'}
+};
+
+/* ---------- CẤU TRÚC CÁC PHẦN ---------- */
+const L = k => Object.assign({k:'ls',key:k}, LS[k]);
+const rw = (i) => Object.assign({k:'rw', n:i+1}, RW[i]);
+const PARTS = [
+ {tab:`Trọng tâm`, name:`Trọng tâm Unit 1–5`, slides:[L('intro')]},
+ {tab:`I. Viết lại câu`, name:`Phần I · Viết lại câu`, slides:[L('p1a'),L('p1d1'),rw(0),rw(1),L('p1d2'),rw(2),rw(3),L('p1d3'),rw(4),rw(5),L('p1d4'),rw(6),rw(7),L('p1fp'),...RW.slice(8).map((_,i)=>rw(i+8))]},
+ {tab:`II. Dạng từ`, name:`Phần II · Word form`, slides:[L('p2a'),L('p2b'),L('p2c'),L('p2d'),...WF.map((x,i)=>Object.assign({k:'wf',n:i+1},x))]},
+ {tab:`III. Điền từ`, name:`Phần III · Gap filling`, slides:[L('p3a'),...CL.map(x=>Object.assign({k:'cl'},x))]},
+ {tab:`IV. Đọc hiểu`, name:`Phần IV · True / False`, slides:[L('p4a'),...TF.map(x=>Object.assign({},x,{lab:`B${x.p+1}·${x.n}`}))]},
+ {tab:`V. Trắc nghiệm`, name:`Phần V · Multiple choice`, slides:[L('p5a'),L('p5b'),...MC.map((m,i)=>({k:'mc',n:i+1,q:m[0],opts:m[1],ans:m[2],ex:m[3],tr:m[4]}))]},
+ {tab:`VI. Ngữ âm`, name:`Phần VI · Pronunciation & Stress`, slides:[L('p6a'),...PR.map((x,i)=>Object.assign({k:'pr',n:i+1},x)),L('p6b'),...SS.map((x,i)=>Object.assign({k:'ss',n:i+11},x))]},
+ {tab:`VII. Từ điển`, name:`Phần VII · Dictionary`, slides:[L('p7a'),L('e_bully'),...DC.slice(0,2).map((x,i)=>Object.assign({k:'dc',n:i+1},x)),L('e_costume'),...DC.slice(2,4).map((x,i)=>Object.assign({k:'dc',n:i+3},x)),L('e_custom'),...DC.slice(4).map((x,i)=>Object.assign({k:'dc',n:i+5},x))]}
+];
+const STEPS = {rw:[`Nhận dạng`,`Cách đổi`,`Đáp án`,`Ghi nhớ`], wf:[`Phân tích vị trí`,`Đáp án`], mc:[`Đáp án`,`Giải thích`], cl:[`Đáp án`,`Giải thích`], tf:[`Tìm dẫn chứng`,`Đáp án`], pr:[`Phiên âm`,`Quy tắc`], ss:[`Trọng âm`,`Quy tắc`], dc:[`Gợi ý`,`Đáp án`], ls:[]};
+
+/* =====================================================================
+   HIỂN THỊ
+   ===================================================================== */
+const $ = s => document.querySelector(s);
+const store = {get(k,d){try{const v=localStorage.getItem('e8sua_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('e8sua_'+k,JSON.stringify(v))}catch(e){}}};
+let st = {p:1, i:0, r:0, sel:null, zAdj:store.get('z',0), seen:{}};
+const LET = 'ABCD';
+const part = () => PARTS[st.p];
+const slide = () => part().slides[st.i];
+const nSteps = s => STEPS[s.k].length;
+const seg = s => s.replace(/\[\[(\w+)(?::([^|\]]+))?\|([^\]]+)\]\]/g, (m,t,l,x) => `<span class="sg ${t}"${l?` data-l="${l}"`:''}>${x}</span>`);
+const strip = s => s.replace(/\[\[\w+(?::[^|\]]+)?\|([^\]]+)\]\]/g,'$1').replace(/<[^>]+>/g,'');
+const blanks = (h, fill) => h.replace(/_{3,}/g, () => fill!=null ? `<span class="bl on">${fill}</span>` : `<span class="bl">&nbsp;</span>`);
+const bold = s => s.replace(/\*\*(.+?)\*\*/g,'<span class="kw">$1</span>');
+const qnum = s => s.k==='ls' ? '' : (s.lab || s.n);
+
+function kick(s, extra){
+  return `<div class="kick"><span>${part().name}</span>${s.k!=='ls'?`<span class="num">Câu ${s.lab||s.n}</span>`:''}${extra||''}</div>`;
+}
+function panel(num, title, body, cls){ return `<div class="panel ${cls||''}"><h4><i>${num}</i>${title}</h4>${body}</div>`; }
+
+function passage(text, opt){
+  const lines = text.split('\n');
+  let h = `<h5>${lines[0]}</h5>`;
+  h += lines.slice(1).map(ln => {
+    let t = ln;
+    if (opt.ev) opt.ev.forEach(e => { const j = t.indexOf(e); if (j >= 0) t = t.slice(0,j) + `<mark class="ev">${e}</mark>` + t.slice(j+e.length); });
+    if (opt.gap) t = t.replace(/\{(\d+)\}/g, (m,n) => {
+      n = +n;
+      if (n === opt.gap.n) return `<span class="gap now ${opt.gap.show?'on':''}" id="gapNow">(${n}) ${opt.gap.show ? opt.gap.text.replace(/^./, c => (!t.slice(0, t.indexOf(m)).trim() || /[.?!]$/.test(t.slice(0, t.indexOf(m)).trim())) ? c.toUpperCase() : c) : '______'}</span>`;
+      if (n < opt.gap.n) { const before = t.slice(0, t.indexOf(m)).trim(); const w = CL_FILL[n]; return `<span class="gap done">${(!before || /[.?!]$/.test(before)) ? w[0].toUpperCase()+w.slice(1) : w}</span>`; }
+      return `<span class="gap">(${n})</span>`;
+    });
+    return `<p>${t}</p>`;
+  }).join('');
+  return `<div class="pass" id="pass">${h}</div>`;
+}
+function optsHtml(s, r, revealAt){
+  const long = s.opts.some(o => o.length > 30);
+  return `<div class="opts ${long?'one':''}">${s.opts.map((o,i)=>{
+    let c = '';
+    if (r >= revealAt) c = i === s.ans ? 'r' : (i === st.sel ? 'w' : 'dim');
+    else if (i === st.sel) c = 'sel';
+    return `<button class="opt ${c}" data-o="${i}"><b>${LET[i]}</b><span>${o}</span></button>`;
+  }).join('')}</div>`;
+}
+
+function html(s, r){
+  const k = s.k;
+  if (k === 'ls') {
+    if (s.entry) return kick(s, `<span class="tag">Mục từ điển</span>`) + entryHtml(ENT[s.entry], null, true);
+    return kick(s) + `<div class="lesson"><h2>${s.title}</h2><div class="in">${s.body}</div></div>`;
+  }
+  if (k === 'rw') {
+    const F = FORMS[s.f];
+    let h = kick(s, `<span class="tag">${r>=1 ? F.name : 'Dạng ?'}</span>`);
+    h += `<div class="lbl">Câu gốc</div><div class="big src ${r>=1?'':'plain'}">${seg(s.src)}</div>`;
+    h += r >= 3
+      ? `<div class="ansline done ${r===3?'new':''}"><span class="arrow">→</span><div class="big" style="line-height:1.5">${seg(s.ans)}</div></div>`
+      : `<div class="ansline"><span class="arrow">→</span><span class="big pre">${s.pre}</span><span class="slot"></span></div>`;
+    if (r >= 1) {
+      const p1 = panel(1, 'Nhận dạng', `<div class="fname">${F.name}</div><div class="fx">${F.fx}</div>`, r===1?'new':'');
+      const conv = s.conv ? `<div class="conv">${s.conv.map(c=>`<span>${c}</span>`).join('')}</div>` : '';
+      const p2 = r >= 2 ? panel(2, 'Cách đổi', `<ol>${F.how.map(x=>`<li>${x}</li>`).join('')}</ol>${conv}`, r===2?'new':'') : '<div></div>';
+      h += `<div class="grid2">${p1}${p2}</div>`;
+    }
+    if (r >= 4) h += panel(4, 'Ghi nhớ', `<p>${s.note}</p><p class="tr">${s.tr}</p>`, 'full ok new');
+    return h;
+  }
+  if (k === 'wf') {
+    let h = kick(s, `<span class="tag">Từ gốc: ${s.root}</span>`);
+    h += `<div class="big ${r>=1?'':'plain'}">${blanks(seg(s.q), r>=2 ? s.ans : null)} <span class="root">(${s.root})</span></div>`;
+    if (r >= 1) h += panel(1, 'Phân tích vị trí', `<div class="need">→ Cần: ${s.pos}</div><p>${s.why}</p>`, 'full ' + (r===1?'new':''));
+    if (r >= 2) h += panel(2, 'Đáp án', `<div class="fam">${s.fam}</div><p class="tr">${s.tr}</p>`, 'full ok new');
+    return h;
+  }
+  if (k === 'mc' && s.p == null) {
+    const fill = s.opts[s.ans] === 'Ø' ? 'Ø' : s.opts[s.ans];
+    let h = kick(s);
+    h += `<div class="big">${blanks(seg(s.q), r>=1 ? fill : null)}</div>`;
+    h += optsHtml(s, r, 1);
+    if (r >= 2) h += panel(2, 'Giải thích', `<p>${s.ex}</p><p class="tr">${s.tr}</p>`, 'ok new');
+    return h;
+  }
+  if (k === 'cl') {
+    const show = r >= 1;
+    let right = `<div class="big">Chỗ trống <span style="color:var(--blue)">(${s.n})</span></div>` + optsHtml(s, r, 1);
+    if (r >= 2) right += panel(2, 'Giải thích', `<p>${s.ex}</p>`, 'ok new');
+    return kick(s, `<span class="tag">Đoạn văn ${s.p+1}</span>`) + `<div class="split">${passage(CL_PASS[s.p], {gap:{n:s.n, show, text:s.opts[s.ans]}})}<div>${right}</div></div>`;
+  }
+  if (k === 'tf') {
+    let right = `<div class="big ${r>=1?'':'plain'}" style="font-size:1.3em">${seg(s.s)}</div>`;
+    right += `<div class="opts tfopts">${['T','F'].map((v,i)=>{
+      let c = r >= 2 ? (v === s.ans ? 'r' : (st.sel === i ? 'w' : 'dim')) : (st.sel === i ? 'sel' : '');
+      return `<button class="opt ${c}" data-o="${i}"><b>${v}</b><span>${v==='T'?'TRUE':'FALSE'}</span></button>`;
+    }).join('')}</div>`;
+    if (r >= 1) right += panel(1, 'Dẫn chứng trong bài', s.ev.map(e=>`<div class="quote">“${e}”</div>`).join(''), r===1?'new':'');
+    if (r >= 2) right += panel(2, 'Đáp án', `<p><span class="verdict ${s.ans}">${s.ans==='T'?'TRUE':'FALSE'}</span></p><p>${s.ex}</p><p class="tr">${s.tr}</p>`, 'full ok new');
+    return kick(s, `<span class="tag">Bài đọc ${s.p+1}</span>`) + `<div class="split">${passage(TF_PASS[s.p], {ev: r>=1 ? s.ev : null})}<div>${right}</div></div>`;
+  }
+  if (k === 'mc' && s.p != null) {
+    let right = `<div class="big ${r>=1?'':'plain'}" style="font-size:1.3em">${seg(s.q)}</div>` + optsHtml(s, r, 1);
+    if (r >= 2) right += panel(2, 'Giải thích', `<p>${s.ex}</p><p class="tr">${s.tr}</p>`, 'ok new');
+    return kick(s, `<span class="tag">Bài đọc ${s.p+1}</span>`) + `<div class="split">${passage(TF_PASS[s.p], {ev: r>=1 ? s.ev : null})}<div>${right}</div></div>`;
+  }
+  if (k === 'pr') {
+    let h = kick(s, `<span class="tag">Phát âm phần gạch chân</span>`) + `<div class="big" style="font-size:1.15em">Chọn từ có phần gạch chân phát âm <b>khác</b> các từ còn lại.</div>`;
+    h += `<div class="words">${s.w.map((w,i)=>{
+      const c = r >= 1 ? (i === s.ans ? 'r' : 'dim') : (st.sel === i ? 'sel' : '');
+      return `<button class="word ${c}" data-say="${w[0].replace(/[\[\]]/g,'')}" data-o="${i}"><span class="L">${LET[i]}</span><span class="w">${w[0].replace(/\[(.+?)\]/,'<u>$1</u>')}</span>${r>=1?`<span class="ipa">${w[1]}</span><span class="full">${w[2]}</span>`:''}</button>`;
+    }).join('')}</div>`;
+    if (r >= 1) h += `<div class="big" style="font-size:1.2em">Đáp án: <span style="color:var(--green)">${LET[s.ans]}. ${s.w[s.ans][0].replace(/[\[\]]/g,'')}</span></div>`;
+    if (r >= 2) h += panel(2, 'Quy tắc', `<p>${s.rule}</p>`, 'full ok new');
+    return h;
+  }
+  if (k === 'ss') {
+    let h = kick(s, `<span class="tag">Trọng âm</span>`) + `<div class="big" style="font-size:1.15em">Chọn từ có trọng âm <b>khác</b> các từ còn lại.</div>`;
+    h += `<div class="words">${s.w.map((w,i)=>{
+      const word = w[0].join(''), c = r >= 1 ? (i === s.ans ? 'r' : 'dim') : (st.sel === i ? 'sel' : '');
+      const syl = w[0].map((x,j)=> j === w[1] ? `<s class="st">${x.toUpperCase()}</s>` : `<s>${x}</s>`).join('·');
+      return `<button class="word ${c}" data-say="${word}" data-o="${i}"><span class="L">${LET[i]}</span><span class="w">${word}</span>${r>=1?`<span class="syl">${syl}</span><span class="pos">nhấn âm ${w[1]+1}</span>`:''}</button>`;
+    }).join('')}</div>`;
+    if (r >= 1) h += `<div class="big" style="font-size:1.2em">Đáp án: <span style="color:var(--green)">${LET[s.ans]}. ${s.w[s.ans][0].join('')}</span></div>`;
+    if (r >= 2) h += panel(2, 'Quy tắc', `<p>${s.rule}</p>`, 'full ok new');
+    return h;
+  }
+  if (k === 'dc') {
+    let right = `<div class="big ${r>=1?'':'plain'}" style="font-size:1.35em">${blanks(seg(s.q), r>=2 ? s.ans : null)}</div>`;
+    if (r >= 1) right += panel(1, 'Gợi ý', `<p>${s.why}</p>`, 'full ' + (r===1?'new':''));
+    if (r >= 2) right += panel(2, 'Đáp án', `<div class="fam"><b>${s.ans}</b></div>${s.alt?`<p>Chấp nhận: ${s.alt}</p>`:''}<p class="tr">${s.tr}</p>`, 'full ok new');
+    return kick(s, `<span class="tag">Từ: ${s.e}</span>`) + `<div class="split">${entryHtml(ENT[s.e], r>=1 ? s.pick : null)}<div>${right}</div></div>`;
+  }
+  return '';
+}
+function entryHtml(e, pick, large){
+  return `<div class="entry" ${large?'style="font-size:1.05em"':''}><span class="hw">${e.hw}</span> <span class="ipa2">${e.ipa}</span> <span class="pos2">${e.pos}</span> → <b>${e.vn}</b>
+  <div class="def">${e.def}</div>${e.ex.map(x=>{
+    let en = bold(x[0]);
+    if (pick) en = en.replace(new RegExp(`<span class="kw">([^<]*${pick.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}[^<]*)</span>`,'i'), '<span class="kw pick">$1</span>');
+    return `<div class="e">• ${en}<span class="vn">${x[1]}</span></div>`;
+  }).join('')}</div>`;
+}
+
+/* ---------- vẽ màn hình ---------- */
+function baseZ(){ return Math.max(15, Math.min(44, Math.min(innerWidth/50, innerHeight/29))) ; }
+function applyZ(){ document.documentElement.style.setProperty('--z', Math.max(12, baseZ() + st.zAdj) + 'px'); }
+function render(){
+  const s = slide(), stage = $('#stage'), full = nSteps(s);
+  /* chọn cỡ chữ vừa màn hình với nội dung đầy đủ nhất, rồi mới vẽ bước hiện tại */
+  stage.style.setProperty('--fit', 1);
+  stage.classList.add('measuring');
+  stage.innerHTML = `<div class="slide">${html(s, full)}</div>`;
+  let f = 1;
+  while (stage.scrollHeight > stage.clientHeight + 2 && f > 0.58) { f -= 0.04; stage.style.setProperty('--fit', f); }
+  stage.classList.remove('measuring');
+  stage.innerHTML = `<div class="slide">${html(s, st.r)}</div>`;
+  const ps = $('#pass'); if (ps && innerWidth > 900) ps.style.maxHeight = Math.max(200, stage.getBoundingClientRect().bottom - ps.getBoundingClientRect().top - 34) + 'px';
+  if (st.r >= full) st.seen[st.p + ':' + st.i] = 1;
+  const g = $('#gapNow'); if (g) g.scrollIntoView({block:'nearest'});
+  const m = $('#pass mark'); if (m) m.scrollIntoView({block:'nearest'});
+  const nw = stage.querySelector('.new'); if (nw) nw.scrollIntoView({block:'nearest', behavior:'smooth'});
+  renderTop(); renderFoot();
+}
+function renderTop(){
+  $('#tabs').innerHTML = PARTS.map((p,i)=>`<button class="tab ${i===st.p?'on':''}" data-p="${i}">${p.tab}</button>`).join('');
+  $('#dots').innerHTML = part().slides.map((s,i)=>{
+    const cls = i === st.i ? 'cur' : s.k === 'ls' ? 'ls' : st.seen[st.p+':'+i] ? 'seen' : '';
+    return `<button class="dot ${cls}" data-i="${i}" title="${s.k==='ls'?(s.title||'Mục từ điển'):'Câu '+qnum(s)}">${s.k==='ls'?'KT':qnum(s)}</button>`;
+  }).join('');
+  const c = $('#dots .cur'); if (c) c.scrollIntoView({block:'nearest', inline:'center'});
+  const t = $('#tabs .on'); if (t) t.scrollIntoView({block:'nearest', inline:'nearest'});
+}
+function renderFoot(){
+  const s = slide(), steps = STEPS[s.k];
+  $('#chips').innerHTML = s.k === 'ls'
+    ? `<span class="chip next">Kiến thức & cách làm</span>`
+    : steps.map((x,i)=>`<span class="chip ${i < st.r ? 'done' : i === st.r ? 'next' : ''}">${i+1} · ${x}</span>`).join('');
+  const atEnd = st.r >= steps.length, last = st.p === PARTS.length - 1 && st.i === part().slides.length - 1;
+  const prim = atEnd
+    ? (last ? `<button class="btn go" disabled>Hết bài</button>` : `<button class="btn go" id="next">${s.k==='ls'?'Tiếp tục':'Câu tiếp'} ▶</button>`)
+    : `<button class="btn pri" id="next">Hiện: ${steps[st.r]} ▶</button>`;
+  $('#btns').innerHTML = `<button class="btn" id="back">◀ Lùi</button>${!atEnd?`<button class="btn" id="all">Hiện hết</button>`:''}${s.k!=='ls'?`<button class="btn" id="say" title="Đọc to câu"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 4V5L7 9H3z"/><path d="M16 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Nghe</button>`:''}${prim}`;
+}
+
+/* ---------- điều khiển ---------- */
+function go(p, i, r){
+  if (i < 0) { if (p > 0) { p--; i = PARTS[p].slides.length - 1; } else i = 0; }
+  if (i >= PARTS[p].slides.length) { if (p < PARTS.length - 1) { p++; i = 0; } else return; }
+  st.p = p; st.i = i; st.sel = null;
+  st.r = r === 'full' ? nSteps(PARTS[p].slides[i]) : 0;
+  render(); $('#stage').scrollTop = 0;
+}
+function fwd(){ const s = slide(); if (st.r < nSteps(s)) { st.r++; render(); } else go(st.p, st.i + 1); }
+function back(){ if (st.r > 0) { st.r--; render(); } else go(st.p, st.i - 1, 'full'); }
+function showAll(){ st.r = nSteps(slide()); render(); }
+function zoom(d){ st.zAdj += d; store.set('z', st.zAdj); applyZ(); render(); }
+
+let voices = [];
+try { voices = speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => { voices = speechSynthesis.getVoices(); }; } catch(e) {}
+function speak(t){
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(t.replace(/_{3,}/g,' ... ').replace(/Ø/g,''));
+    u.lang = 'en-US'; u.rate = .85;
+    const v = voices.find(v => /^en[-_]US/i.test(v.lang) && /Google|Natural|Samantha|Aria|Jenny/i.test(v.name)) || voices.find(v => /^en/i.test(v.lang));
+    if (v) u.voice = v;
+    speechSynthesis.speak(u);
+  } catch(e) {}
+}
+function sayText(){
+  const s = slide(), done = st.r >= 1;
+  switch (s.k) {
+    case 'rw': return strip(st.r >= 3 ? s.ans : s.src);
+    case 'wf': return strip(s.q).replace(/_{3,}/, st.r >= 2 ? s.ans : '...');
+    case 'mc': return s.p != null ? strip(s.q) : strip(s.q).replace(/_{3,}/, done ? s.opts[s.ans] : '...');
+    case 'cl': return s.opts.join(', ');
+    case 'tf': return strip(s.s);
+    case 'pr': return s.w.map(w => w[0].replace(/[\[\]]/g,'')).join(', ');
+    case 'ss': return s.w.map(w => w[0].join('')).join(', ');
+    case 'dc': return strip(s.q).replace(/_{3,}/, st.r >= 2 ? s.ans : '...');
+  }
+  return '';
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.dataset.p != null) return go(+t.dataset.p, 0);
+  if (t.dataset.i != null) return go(st.p, +t.dataset.i);
+  if (t.dataset.say) speak(t.dataset.say);
+  if (t.dataset.o != null) { const o = +t.dataset.o; st.sel = st.sel === o ? null : o; return render(); }
+  switch (t.id) {
+    case 'next': return fwd();
+    case 'back': return back();
+    case 'all': return showAll();
+    case 'say': return speak(sayText());
+    case 'zUp': return zoom(2);
+    case 'zDown': return zoom(-2);
+    case 'theme': { const d = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = d; store.set('theme', d); return; }
+    case 'fs': return toggleFs();
+  }
+});
+function toggleFs(){ try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(()=>{}); } catch(e) {} }
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.key;
+  if ([' ','ArrowRight','PageDown','Enter'].includes(k)) { e.preventDefault(); fwd(); }
+  else if (['ArrowLeft','PageUp','Backspace'].includes(k)) { e.preventDefault(); back(); }
+  else if (k === 'ArrowDown') { e.preventDefault(); go(st.p, st.i + 1); }
+  else if (k === 'ArrowUp') { e.preventDefault(); go(st.p, st.i - 1); }
+  else if (k === 'h' || k === 'H') showAll();
+  else if (k === 'f' || k === 'F') toggleFs();
+  else if (k === '+' || k === '=') zoom(2);
+  else if (k === '-') zoom(-2);
+  else if (k >= '1' && k <= '4') { const o = +k - 1; const s = slide(); if ((s.opts && o < s.opts.length) || (s.w && o < 4) || (s.k === 'tf' && o < 2)) { st.sel = o; render(); } }
+});
+addEventListener('resize', () => { applyZ(); render(); });
+
+const th = store.get('theme', null); if (th) document.documentElement.dataset.theme = th;
+applyZ();
+go(0, 0);
+}
+</script>
+</body>
+</html>
