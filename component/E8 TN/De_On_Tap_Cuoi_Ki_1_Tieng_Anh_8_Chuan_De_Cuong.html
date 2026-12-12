@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bộ Đề Ôn Tập Cuối Kì I – Tiếng Anh 8 (Chuẩn Đề Cương)</title>
+<style>
+  :root {
+    --primary: #1e3a8a;
+    --primary-light: #eff6ff;
+    --accent: #0d9488;
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #cbd5e1;
+    --success: #15803d;
+    --success-bg: #dcfce7;
+    --error: #b91c1c;
+    --error-bg: #fee2e2;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    margin: 0;
+    padding: 0;
+    line-height: 1.6;
+  }
+  header {
+    background: linear-gradient(135deg, #1e3a8a, #0f766e);
+    color: #fff;
+    padding: 24px 16px;
+    text-align: center;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  }
+  header h1 { margin: 0 0 6px; font-size: 1.6rem; }
+  header p { margin: 0; opacity: 0.92; font-size: 0.95rem; }
+  .container { max-width: 960px; margin: 20px auto; padding: 0 16px 60px; }
+  .tabs {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .tab-group { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tab-btn {
+    padding: 10px 18px;
+    border: 2px solid var(--primary);
+    background: #fff;
+    color: var(--primary);
+    font-weight: 700;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .tab-btn.active, .tab-btn:hover {
+    background: var(--primary);
+    color: #fff;
+  }
+  .timer-box {
+    background: #fff;
+    border: 1px solid var(--border);
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-weight: 700;
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .card {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 8px rgba(15,23,42,0.06);
+    border: 1px solid #e2e8f0;
+  }
+  .sec-title {
+    background: var(--primary-light);
+    color: var(--primary);
+    padding: 10px 14px;
+    border-left: 5px solid var(--primary);
+    font-weight: 700;
+    font-size: 1.1rem;
+    border-radius: 4px;
+    margin: 0 0 14px;
+  }
+  .part-title { font-weight: 700; color: #0f172a; margin: 16px 0 10px; }
+  .audio-bar {
+    background: #f0fdfa;
+    border: 1px solid #99f6e4;
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+  }
+  .audio-controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .btn {
+    padding: 8px 14px;
+    border: none;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 0.92rem;
+    transition: opacity 0.2s;
+  }
+  .btn:hover { opacity: 0.9; }
+  .btn-play { background: var(--accent); color: #fff; }
+  .btn-stop { background: #64748b; color: #fff; }
+  .btn-script { background: #e2e8f0; color: #1e293b; }
+  .btn-submit { background: #16a34a; color: #fff; font-size: 1.05rem; padding: 12px 26px; }
+  .btn-reset { background: #f59e0b; color: #fff; font-size: 1.05rem; padding: 12px 22px; }
+  .transcript-box {
+    display: none;
+    margin-top: 12px;
+    padding: 12px;
+    background: #fff;
+    border-radius: 6px;
+    border: 1px dashed #0d9488;
+    font-style: italic;
+    font-size: 0.95rem;
+  }
+  .passage-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin-bottom: 14px;
+    text-align: justify;
+    white-space: pre-line;
+  }
+  .q-item {
+    padding: 10px 12px;
+    border-bottom: 1px solid #f1f5f9;
+    border-radius: 6px;
+  }
+  .q-item:last-child { border-bottom: none; }
+  .q-text { font-weight: 600; margin-bottom: 6px; }
+  .options { display: flex; flex-wrap: wrap; gap: 10px 22px; }
+  .options.vertical { flex-direction: column; gap: 6px; }
+  .opt-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 5px;
+  }
+  .opt-label:hover { background: #f1f5f9; }
+  input[type="text"] {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 0.96rem;
+    font-family: inherit;
+    margin-top: 4px;
+  }
+  input[type="text"].short-input { width: 220px; display: inline-block; }
+  .feedback {
+    display: none;
+    margin-top: 8px;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 0.92rem;
+  }
+  .feedback.correct { background: var(--success-bg); color: var(--success); border-left: 4px solid var(--success); }
+  .feedback.wrong { background: var(--error-bg); color: var(--error); border-left: 4px solid var(--error); }
+  .score-banner {
+    display: none;
+    background: linear-gradient(135deg, #1e3a8a, #15803d);
+    color: #fff;
+    padding: 18px 24px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    text-align: center;
+  }
+  .score-banner h2 { margin: 0 0 6px; font-size: 1.5rem; }
+  .action-bar {
+    display: flex;
+    gap: 14px;
+    justify-content: center;
+    margin-top: 24px;
+    flex-wrap: wrap;
+  }
+  table.matrix { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+  table.matrix th, table.matrix td { border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left; }
+  table.matrix th { background: #e2e8f0; color: #0f172a; }
+  @media print {
+    .tabs, .audio-controls, .action-bar, .btn { display: none !important; }
+    body { background: #fff; }
+    .card { box-shadow: none; border: 1px solid #999; page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>ÔN TẬP CUỐI HỌC KÌ I – TIẾNG ANH 8 (GLOBAL SUCCESS)</h1>
+  <p>Bám sát Đề cương ôn tập • Chuẩn ma trận 4 kĩ năng (Nói thi riêng) • Audio luyện nghe Skills 2 (Unit 4 &amp; 5) • Chấm điểm tự động 10/10</p>
+</header>
+
+<div class="container">
+  <div class="tabs">
+    <div class="tab-group">
+      <button class="tab-btn active" onclick="switchTest(0)" id="btn-test-0">Đề số 01 (Nghe Unit 4)</button>
+      <button class="tab-btn" onclick="switchTest(1)" id="btn-test-1">Đề số 02 (Nghe Unit 5)</button>
+      <button class="tab-btn" onclick="toggleMatrix()">Xem Ma trận đề</button>
+      <button class="tab-btn" onclick="window.print()">🖨 In đề</button>
+    </div>
+    <div class="timer-box">
+      <span>⏱ Thời gian: <span id="timer">60:00</span></span>
+      <button class="btn btn-script" onclick="resetTimer()">Đặt lại</button>
+    </div>
+  </div>
+
+  <div class="card" id="matrix-card" style="display:none;">
+    <div class="sec-title">MA TRẬN ĐỀ KIỂM TRA CUỐI HỌC KÌ I – TIẾNG ANH 8 (40 CÂU × 0.25 Đ = 10.0 ĐIỂM)</div>
+    <table class="matrix">
+      <tr><th>Kĩ năng / Phần</th><th>Phạm vi kiến thức (Theo Đề cương)</th><th>Số câu</th><th>Điểm</th></tr>
+      <tr><td><strong>A. Listening</strong></td><td>Skills 2 – Unit 4 (Đề 1) &amp; Unit 5 (Đề 2): True/False, Điền từ, Trắc nghiệm</td><td>8 câu</td><td>2.0 đ</td></tr>
+      <tr><td><strong>B. Language Focus</strong></td><td>Phát âm (3 câu), Từ vựng &amp; Ngữ pháp (9 câu), Tìm lỗi sai (2 câu)</td><td>14 câu</td><td>3.5 đ</td></tr>
+      <tr><td><strong>C. Reading</strong></td><td>Đọc điền từ Cloze test (5 câu) + Đọc hiểu trả lời câu hỏi (5 câu)</td><td>10 câu</td><td>2.5 đ</td></tr>
+      <tr><td><strong>D. Writing</strong></td><td>Viết lại câu / Đặt câu hỏi / Từ loại (4 câu) + Chọn câu đúng A, B, C, D (4 câu)</td><td>8 câu</td><td>2.0 đ</td></tr>
+      <tr><td colspan="2"><strong>TỔNG CỘNG (Kĩ năng Nói – Speaking tổ chức thi riêng)</strong></td><td><strong>40 câu</strong></td><td><strong>10.0 đ</strong></td></tr>
+    </table>
+  </div>
+
+  <div class="score-banner" id="score-banner">
+    <h2 id="score-text">Kết quả: 0.00 / 10.00 điểm</h2>
+    <p id="score-sub">Xem chi tiết đáp án đúng/sai, dẫn chứng và công thức ngữ pháp bên dưới từng câu.</p>
+  </div>
+
+  <div id="test-container"></div>
+
+  <div class="action-bar">
+    <button class="btn btn-submit" onclick="gradeTest()">✔ Nộp bài &amp; Chấm điểm (Thang 10)</button>
+    <button class="btn btn-reset" onclick="resetTest()">↻ Làm lại đề này</button>
+  </div>
+</div>
+
+<script>
+const TESTS = [{"title": "ĐỀ ÔN TẬP CUỐI HỌC KÌ I – MÔN TIẾNG ANH 8 (ĐỀ SỐ 01)", "subtitle": "Bám sát Đề cương ôn tập & SGK Global Success 8 – Thời gian làm bài: 60 phút (Kĩ năng Nói thi riêng)", "listening": {"part1_title": "Part 1. Listen to the passage about ethnic minority children (Unit 4 – Skills 2) and decide whether the statements are True (T) or False (F). You will listen TWICE. (1.0 pt)", "part1_qs": [{"q": "1. Ethnic minority children live a life completely the same as most Kinh children.", "ans": "F", "exp": "Dẫn chứng: 'Ethnic minority children might live a life different from that of most Kinh children.' (Trẻ em dân tộc thiểu số có thể sống một cuộc sống khác với đa số trẻ em người Kinh)."}, {"q": "2. Minority children usually start learning to work at the age of six.", "ans": "T", "exp": "Dẫn chứng: 'They learn to work from an early age, usually at six.' (Các em học cách làm việc từ khi còn nhỏ, thường là lúc sáu tuổi)."}, {"q": "3. Girls help look after the house, care for smaller children, weave clothing, and prepare food.", "ans": "T", "exp": "Dẫn chứng: 'Girls help look after the house, care for smaller children, weave clothing, and prepare food.'"}, {"q": "4. In the evening, grandparents pass on traditions and knowledge by telling stories or legends of heroes.", "ans": "T", "exp": "Dẫn chứng: 'Children listen to stories or legends of heroes from their grandparents... This is how the elders pass on traditions and knowledge to their children.'"}], "part2_title": "Part 2. Listen to the passage about ethnic minority children again and choose the best answer A, B, or C for each question. (1.0 pt)", "part2_qs": [{"q": "5. Where do minority children spend time helping their parents?", "opts": ["A. Only inside the house", "B. Only in the fields", "C. Both inside and outside the house"], "ans": "C", "exp": "Dẫn chứng: 'They spend some of their time helping their parents inside and outside the house.'"}, {"q": "6. Which activity is NOT mentioned as boys' work?", "opts": ["A. Growing crops", "B. Weaving clothing", "C. Catching fish"], "ans": "B", "exp": "Dẫn chứng: 'Boys learn to do what their fathers do. They grow crops, raise the family's livestock, and catch fish.' (Dệt vải - weaving clothing là việc của con gái)."}, {"q": "7. Where does the family often gather in the evening?", "opts": ["A. Round the open fire", "B. At the communal house", "C. In the village yard"], "ans": "A", "exp": "Dẫn chứng: 'In the evening, the family often gathers round the open fire.'"}, {"q": "8. What is a positive change for minority children nowadays?", "opts": ["A. They don't help their parents anymore.", "B. More and more of them are going to school.", "C. They move to big cities to live."], "ans": "B", "exp": "Dẫn chứng: 'Nowadays, more and more minority children are going to school.'"}], "transcript": "Ethnic minority children might live a life different from that of most Kinh children. They spend some of their time helping their parents inside and outside the house. They learn to work from an early age, usually at six. Girls help look after the house, care for smaller children, weave clothing, and prepare food. Boys learn to do what their fathers do. They grow crops, raise the family's livestock, and catch fish. In the evening, the family often gathers round the open fire. Children listen to stories or legends of heroes from their grandparents. They also listen to adults talk about their work. This is how the elders pass on traditions and knowledge to their children. Nowadays, more and more minority children are going to school."}, "language": {"pron_title": "Part 1. Choose the word whose underlined part is pronounced differently from the other three in each question. (0.75 pt)", "pron_qs": [{"q": "9. A. thi<u>n</u> &nbsp;&nbsp;&nbsp;&nbsp; B. tha<u>n</u>k &nbsp;&nbsp;&nbsp;&nbsp; C. la<u>n</u>d &nbsp;&nbsp;&nbsp;&nbsp; D. traditio<u>n</u>", "plain": "9. A. thin          B. thank          C. land          D. tradition", "ans": "B. thank", "exp": "thin /θɪn/ – thank /θæŋk/ – land /lænd/ – tradition /trəˈdɪʃn/. Chữ 'n' trong thank đọc /ŋ/ (n đứng trước k/g → /ŋ/), còn lại đọc /n/."}, {"q": "10. A. <u>k</u>now &nbsp;&nbsp;&nbsp;&nbsp; B. <u>k</u>nife &nbsp;&nbsp;&nbsp;&nbsp; C. <u>k</u>ind &nbsp;&nbsp;&nbsp;&nbsp; D. <u>k</u>nowledge", "plain": "10. A. know          B. knife          C. kind          D. knowledge", "ans": "C. kind", "exp": "kind /kaɪnd/ có 'k' đọc là /k/. Các từ còn lại (know, knife, knowledge) có 'kn-' ở đầu từ nên 'k' là âm câm."}, {"q": "11. A. <u>c</u>ulture &nbsp;&nbsp;&nbsp;&nbsp; B. musi<u>c</u>al &nbsp;&nbsp;&nbsp;&nbsp; C. <u>c</u>ommunal &nbsp;&nbsp;&nbsp;&nbsp; D. <u>c</u>ement", "plain": "11. A. culture          B. musical          C. communal          D. cement", "ans": "D. cement", "exp": "cement /sɪˈment/ có 'c' đứng trước 'e' đọc là /s/. Các từ còn lại (culture, musical, communal) có 'c' đọc là /k/."}], "lex_title": "Part 2. Choose the best answer A, B, C, or D to complete each sentence. (2.25 pts)", "lex_qs": [{"q": "12. Vietnamese people often show their respect to their ________.", "opts": ["A. family", "B. relatives", "C. friends", "D. ancestors"], "ans": "D. ancestors", "exp": "Công thức: show respect to + N = thể hiện sự kính trọng với... (ancestors = tổ tiên)."}, {"q": "13. Children often receive lucky ________ during the first days of Tet.", "opts": ["A. cakes", "B. gifts", "C. candies", "D. money"], "ans": "D. money", "exp": "lucky money = tiền mừng tuổi / tiền lì xì."}, {"q": "14. It is typical of the cultural life of ________ Thai people.", "opts": ["A. some", "B. a", "C. the", "D. Ø"], "ans": "C. the", "exp": "Công thức: the + tên dân tộc (the Thai people) = cả dân tộc đó; be typical of + N = tiêu biểu cho..."}, {"q": "15. \"I'm looking for a place for my summer holiday.\" – \"_________\"", "opts": ["A. Perhaps you should go to Da Lat.", "B. I usually go there on my holiday.", "C. I don't know.", "D. What can you do?"], "ans": "A. Perhaps you should go to Da Lat.", "exp": "Công thức: Perhaps you should + V(nguyên mẫu): đưa ra lời gợi ý."}, {"q": "16. I have an aunt in Sydney and a few other relatives in _________ New Zealand.", "opts": ["A. a", "B. an", "C. the", "D. Ø"], "ans": "D. Ø", "exp": "Tên nước/thành phố thường KHÔNG dùng 'the' (trừ the USA, the UK, the Philippines...)."}, {"q": "17. Judo and karate are examples of _________.", "opts": ["A. team sports", "B. martial arts", "C. fine arts", "D. martial sports"], "ans": "B. martial arts", "exp": "martial arts = võ thuật."}, {"q": "18. My table _________ aren't as good at home as when I'm at a restaurant.", "opts": ["A. gestures", "B. behaviours", "C. manners", "D. postures"], "ans": "C. manners", "exp": "table manners = phép tắc / cách cư xử trên bàn ăn."}, {"q": "19. _________ there any restaurants still open near here?", "opts": ["A. Do", "B. Does", "C. Is", "D. Are"], "ans": "D. Are", "exp": "Công thức: Are there + N số nhiều? (any restaurants → số nhiều → Are)."}, {"q": "20. How _________ ethnic groups live on the northern areas of Viet Nam?", "opts": ["A. much", "B. long", "C. far", "D. many"], "ans": "D. many", "exp": "Công thức: How many + N số nhiều + do/are...? = hỏi số lượng đếm được."}], "err_title": "Part 3. Choose A, B, C, or D to indicate a mistake in each sentence. (0.5 pt)", "err_qs": [{"q": "21. You won't like (A) <u>that</u> restaurant. (B) <u>Food</u> isn't (C) <u>very</u> good (D) <u>there</u>.", "plain": "21. You won't like (A) that restaurant. (B) Food isn't (C) very good (D) there.", "ans": "B. Food → The food", "exp": "Nhắc đến đồ ăn CỤ THỂ của nhà hàng đã xác định → dùng 'The food'."}, {"q": "22. (A) <u>Does</u> your parents (B) <u>enjoy</u> (C) <u>watching</u> (D) <u>folk games</u>?", "plain": "22. (A) Does your parents (B) enjoy (C) watching (D) folk games?", "ans": "A. Does → Do", "exp": "your parents là số nhiều → Do + S(số nhiều) + V(nguyên mẫu)?"}]}, "reading": {"cloze_title": "Part 1. Choose the correct word A, B, C, or D for each gap to complete the following passage. (1.25 pts)", "cloze_text": "At present, there are 54 ethnic groups living together in Viet Nam. The Kinh people are the majority group, accounting (23) _________ 87% of the whole population. They live in almost all provinces and cities throughout the country, especially in plains and urban areas. Their traditional agricultural production is wet-rice (24) _________, based mainly in Red River and Mekong Delta. 53 other groups make up about 13% of Viet Nam population, and are often called ethnic (25) _________. Among them, some big groups are: Tay, Muong, Hmong, Thai, Dao, Nung. Besides those with significant population, ethnic groups such as Si La, Pu Peo, Brau, O Du or Ro Mam are very small in (26) _________, with only about 300 people in each group. Each ethnic group has its own (27) _________ identity, creating a diverse and colourful Vietnamese culture.", "cloze_qs": [{"q": "23. A. at &nbsp;&nbsp;&nbsp;&nbsp; B. for &nbsp;&nbsp;&nbsp;&nbsp; C. of &nbsp;&nbsp;&nbsp;&nbsp; D. with", "plain": "23. A. at          B. for          C. of          D. with", "ans": "B. for", "exp": "Công thức: account for + % = chiếm bao nhiêu phần trăm."}, {"q": "24. A. growing &nbsp;&nbsp;&nbsp;&nbsp; B. cultivation &nbsp;&nbsp;&nbsp;&nbsp; C. plantation &nbsp;&nbsp;&nbsp;&nbsp; D. farming", "plain": "24. A. growing          B. cultivation          C. plantation          D. farming", "ans": "B. cultivation", "exp": "Công thức: wet-rice cultivation = canh tác lúa nước."}, {"q": "25. A. majorities &nbsp;&nbsp;&nbsp;&nbsp; B. nationalities &nbsp;&nbsp;&nbsp;&nbsp; C. music &nbsp;&nbsp;&nbsp;&nbsp; D. minorities", "plain": "25. A. majorities          B. nationalities          C. music          D. minorities", "ans": "D. minorities", "exp": "ethnic minorities = các dân tộc thiểu số."}, {"q": "26. A. area &nbsp;&nbsp;&nbsp;&nbsp; B. age &nbsp;&nbsp;&nbsp;&nbsp; C. size &nbsp;&nbsp;&nbsp;&nbsp; D. population", "plain": "26. A. area          B. age          C. size          D. population", "ans": "D. population", "exp": "small in population = có dân số ít (với chỉ khoảng 300 người mỗi nhóm)."}, {"q": "27. A. cultural &nbsp;&nbsp;&nbsp;&nbsp; B. culture &nbsp;&nbsp;&nbsp;&nbsp; C. culturally &nbsp;&nbsp;&nbsp;&nbsp; D. cultures", "plain": "27. A. cultural          B. culture          C. culturally          D. cultures", "ans": "A. cultural", "exp": "Tính từ 'cultural' đứng trước danh từ 'identity' (cultural identity: bản sắc văn hóa)."}], "comp_title": "Part 2. Read the passage below and choose the best answer (A, B, C, or D) for each question. (1.25 pts)", "comp_text": "GONG CULTURE\nGong culture in the Central Highlands of Viet Nam has been recognised by UNESCO as a masterpiece of the Intangible Heritage of Humanity.\nGong culture covers five provinces of the Central Highlands: Kon Tum, Gia Lai, Dak Lak, Dak Nong, and Lam Dong. The masters of gong culture are the ethnic groups of Bahnar, Sedang, M'nong, Coho, Ede, Giarai... The Gong Festival is held annually in the Central Highlands. In the festival, artists from these provinces give gong performances, highlighting the gong culture of their own province.\nFor the ethnic groups of the Central Highlands, gongs are musical instruments of special power. It is believed that every gong is the symbol of a god who grows more powerful as the gong gets older. Therefore, gongs are associated with special occasions in people's lives, such as the building of new houses, funerals, crop praying ceremonies, a new harvest, victory celebrations, etc. The gong sound is a way to communicate with the gods.", "comp_qs": [{"q": "28. How often is the Gong Festival celebrated?", "opts": ["A. every month", "B. every year", "C. all the year round", "D. on special occasions"], "ans": "B", "exp": "Dẫn chứng: 'The Gong Festival is held annually in the Central Highlands.' (annually = every year)."}, {"q": "29. The gongs are ________.", "opts": ["A. a kind of art work", "B. musical instruments", "C. pieces of folk music", "D. cultural heritages"], "ans": "B", "exp": "Dẫn chứng: 'For the ethnic groups of the Central Highlands, gongs are musical instruments of special power.'"}, {"q": "30. The ethnic peoples in the Central Highlands believe that ________.", "opts": ["A. special powers like their gongs", "B. gongs are associated with new houses", "C. their gongs are the symbols of gods", "D. the gong is older than themselves"], "ans": "C", "exp": "Dẫn chứng: 'It is believed that every gong is the symbol of a god...'"}, {"q": "31. For people in the Central Highlands, the gong sound is ________.", "opts": ["A. a means of communication", "B. a way to entertain themselves", "C. a sound of victory", "D. a form of festival"], "ans": "A", "exp": "Dẫn chứng: 'The gong sound is a way to communicate with the gods.' (a way to communicate = a means of communication)."}, {"q": "32. How many provinces in the Central Highlands does Gong culture cover?", "opts": ["A. Three", "B. Four", "C. Five", "D. Six"], "ans": "C", "exp": "Dẫn chứng: 'Gong culture covers five provinces of the Central Highlands: Kon Tum, Gia Lai, Dak Lak, Dak Nong, and Lam Dong.'"}]}, "writing": {"rew_title": "Part 1. Rewrite the following sentences based on the given words or do as directed in brackets. (1.0 pt)", "rew_qs": [{"q": "33. My father cooked noodles for me last night. (Change into Yes/No question)", "ans": "Did your father cook noodles for you last night?", "exp": "Công thức: Did + S + V(nguyên mẫu) + ...? (thì quá khứ đơn, câu hỏi Yes/No). Đổi my → your, me → you."}, {"q": "34. They live mainly in Thua Thien – Hue province. (Write question for the underlined part: 'in Thua Thien – Hue province')", "ans": "Where do they live?", "exp": "Công thức: Where + do/does + S + V? (hỏi nơi chốn). Có thể viết: Where do they mainly live?"}, {"q": "35. Speaking loudly inside a temple or pagoda is impolite.", "ans": "You shouldn't speak loudly inside a temple or pagoda.", "exp": "Công thức: S + shouldn't + V(nguyên mẫu) = không nên làm gì (V-ing làm chủ ngữ: Speaking ... is impolite)."}, {"q": "36. How long is it since you built this stilt house?", "ans": "When did you build this stilt house?", "exp": "Công thức: How long is it since + S + V(quá khứ)? = When did + S + V(nguyên mẫu)?"}], "cue_title": "Part 2. Mark the letter A, B, C, or D to indicate the meaningful sentence built from the cues given. (1.0 pt)", "cue_qs": [{"q": "37. country / with / Viet Nam / 54 / multiethnic / a / groups / ethnic.", "opts": ["A. Viet Nam is a multiethnic country with 54 ethnic groups.", "B. Viet Nam is the multiethnic country with 54 ethnic groups.", "C. Viet Nam is the multiethnic country with 54 ethnic group.", "D. Viet Nam is multiethnic country with 54 ethnic groups."], "ans": "A", "exp": "Công thức: a + multiethnic country (danh từ đếm được số ít, chưa xác định cần 'a'); 54 + N số nhiều (groups)."}, {"q": "38. Ethnic minorities / make up / about / 15 percent / population / Viet Nam.", "opts": ["A. Ethnic minorities makes up about 15 percent of the population of Viet Nam.", "B. Ethnic minorities making up about 15 percent of the population of Viet Nam.", "C. Ethnic minorities make up about 15 percent of the population of Viet Nam.", "D. Ethnic minorities make up about 15 percent for the population in Viet Nam."], "ans": "C", "exp": "Chủ ngữ số nhiều (minorities) → make up (không -s); percent + of + the population."}, {"q": "39. Speak English / more difficult / speak French.", "opts": ["A. Speak English is more difficult than speak French.", "B. Speaking English is more difficult than speaking French.", "C. Speaking English is difficult than speaking French.", "D. Speaking English is more difficult as speaking French."], "ans": "B", "exp": "V-ing làm chủ ngữ; so sánh hơn tính từ dài: S + be + more + adj + than + ..."}, {"q": "40. The Nung / known / their richness / traditions / including poetry / folk-art.", "opts": ["A. The Nung are known as their richness of traditions including poetry and folk-art.", "B. The Nung is known as their richness of traditions including poetry and folk-art.", "C. The Nung known as their richness of traditions including poetry and folk-art.", "D. The Nung are known for their richness of traditions including poetry and folk-art."], "ans": "D", "exp": "Công thức: be known for + N = nổi tiếng / được biết đến vì...; The Nung (số nhiều) → are."}]}}, {"title": "ĐỀ ÔN TẬP CUỐI HỌC KÌ I – MÔN TIẾNG ANH 8 (ĐỀ SỐ 02)", "subtitle": "Bám sát Đề cương ôn tập & SGK Global Success 8 – Thời gian làm bài: 60 phút (Kĩ năng Nói thi riêng)", "listening": {"part1_title": "Part 1. Listen to part of the programme 'Charming Viet Nam' about the Ok Om Bok Festival (Unit 5 – Skills 2) and fill in each blank with NO MORE THAN TWO WORDS. You will listen TWICE. (1.0 pt)", "part1_qs": [{"q": "1. The Ok Om Bok Festival is celebrated by the ____________ people in the Mekong Delta.", "ans": "Khmer", "exp": "Dẫn chứng: 'Let's go to the Mekong Delta and join the Ok Om Bok Festival of the Khmer people.'"}, {"q": "2. It occurs in mid-October according to the ____________.", "ans": "lunar calendar", "exp": "Dẫn chứng: 'Ok Om Bok occurs in mid-October according to the lunar calendar.'"}, {"q": "3. The monks and elders offer ____________ and fruits to the Moon God.", "ans": "young rice", "exp": "Dẫn chứng: 'When the moon is at its highest position, the monks and the elders offer young rice and fruits to the Moon God.'"}, {"q": "4. On the next day, villagers organise the ____________, which attracts many tourists.", "ans": "Ngo Boat Race", "exp": "Dẫn chứng: 'The next day, villagers organise the Ngo Boat Race. This is a boat race that attracts many tourists.'"}], "part2_title": "Part 2. Listen again and decide whether the statements are True (T) or False (F). (1.0 pt)", "part2_qs": [{"q": "5. Ok Om Bok is also known as the Moon Worshipping Festival.", "ans": "T", "exp": "Dẫn chứng: 'It is also called the Moon Worshipping Festival.'"}, {"q": "6. On the night of the festival, the elders talk about their own wishes.", "ans": "F", "exp": "Dẫn chứng: 'Then, they take some young rice to feed children and ask them about their wishes.' (Họ hỏi trẻ em về điều ước của các em)."}, {"q": "7. Visitors can see flying lantern contests during the festival.", "ans": "T", "exp": "Dẫn chứng: 'Visitors can participate in games, watch traditional fashion shows and see flying lantern contests.'"}, {"q": "8. The festival marks the beginning of the new year of the Khmer calendar.", "ans": "F", "exp": "Dẫn chứng: 'It also marks the end of the year of the Khmer calendar.' (Đánh dấu sự kết thúc năm của lịch Khmer)."}], "transcript": "Let's go to the Mekong Delta and join the Ok Om Bok Festival of the Khmer people. It is also called the Moon Worshipping Festival. It also marks the end of the year of the Khmer calendar. Ok Om Bok occurs in mid-October according to the lunar calendar. When the moon is at its highest position, the monks and the elders offer young rice and fruits to the Moon God. Then, they take some young rice to feed children and ask them about their wishes. People sing and dance in the moonlight. Visitors can participate in games, watch traditional fashion shows and see flying lantern contests. The next day, villagers organise the Ngo Boat Race. This is a boat race that attracts many tourists."}, "language": {"pron_title": "Part 1. Choose the word whose underlined part is pronounced differently from the other three in each question. (0.75 pt)", "pron_qs": [{"q": "9. A. pi<u>n</u>k &nbsp;&nbsp;&nbsp;&nbsp; B. a<u>n</u>ger &nbsp;&nbsp;&nbsp;&nbsp; C. co<u>n</u>tent &nbsp;&nbsp;&nbsp;&nbsp; D. thi<u>n</u>k", "plain": "9. A. pink          B. anger          C. content          D. think", "ans": "C. content", "exp": "Chữ 'n' trong content đọc /n/ (n đứng trước phụ âm khác → /n/); các từ còn lại (pink, anger, think) đọc /ŋ/ (n + k/g → /ŋ/)."}, {"q": "10. A. ri<u>ng</u> &nbsp;&nbsp;&nbsp;&nbsp; B. standi<u>ng</u> &nbsp;&nbsp;&nbsp;&nbsp; C. le<u>ng</u>th &nbsp;&nbsp;&nbsp;&nbsp; D. gi<u>ng</u>er", "plain": "10. A. ring          B. standing          C. length          D. ginger", "ans": "D. ginger", "exp": "ginger /ˈdʒɪndʒə/ có 'ng' đọc /ndʒ/ ('ge' sau n → /dʒ/); còn lại đọc /ŋ/."}, {"q": "11. A. <u>c</u>ucumber &nbsp;&nbsp;&nbsp;&nbsp; B. <u>c</u>orn &nbsp;&nbsp;&nbsp;&nbsp; C. <u>c</u>rop &nbsp;&nbsp;&nbsp;&nbsp; D. <u>c</u>ello", "plain": "11. A. cucumber          B. corn          C. crop          D. cello", "ans": "D. cello", "exp": "cello /ˈtʃeləʊ/ là trường hợp ngoại lệ: 'c' → /tʃ/; các từ còn lại (cucumber, corn, crop) đọc /k/."}], "lex_title": "Part 2. Choose the best answer A, B, C, or D to complete each sentence. (2.25 pts)", "lex_qs": [{"q": "12. __________ does Hoa Ban Festival take place? – In March.", "opts": ["A. What", "B. Where", "C. When", "D. How"], "ans": "C. When", "exp": "Công thức: When + do/does + S + V? = hỏi thời gian (In + tháng/năm)."}, {"q": "13. We have a tradition of holding a family _________ on the first day of Tet.", "opts": ["A. home", "B. work", "C. meal", "D. reunion"], "ans": "D. reunion", "exp": "family reunion = đoàn tụ / họp mặt gia đình; a tradition of + V-ing = truyền thống làm gì."}, {"q": "14. My father usually has _________ breakfast at 6:30 a.m.", "opts": ["A. a", "B. an", "C. the", "D. Ø"], "ans": "D. Ø", "exp": "Công thức: have breakfast / lunch / dinner → không dùng mạo từ (Ø)."}, {"q": "15. Many minority groups _________ cows and buffaloes for a living.", "opts": ["A. feed", "B. herd", "C. raise", "D. milk"], "ans": "C. raise", "exp": "raise cows/buffaloes = nuôi bò/trâu; for a living = để kiếm sống."}, {"q": "16. During the festival, they fly many _________ kites in different shapes and sizes.", "opts": ["A. colour", "B. colourless", "C. colourful", "D. colouring"], "ans": "C. colourful", "exp": "Tính từ đứng trước danh từ: colourful kites (những con diều nhiều màu sắc)."}, {"q": "17. Da Lat Flower Festival attracts thousands of _________ every year.", "opts": ["A. festival goers", "B. family members", "C. prayers", "D. festival people"], "ans": "A. festival goers", "exp": "festival-goer = người đi dự lễ hội; attract + N = thu hút."}, {"q": "18. The hotel has a lovely dining room which _________ the lake.", "opts": ["A. oversees", "B. overlooks", "C. overlays", "D. overlies"], "ans": "B. overlooks", "exp": "overlook + N = nhìn ra / trông ra (cảnh gì). Chủ ngữ số ít (dining room) → thêm -s."}, {"q": "19. Ann is looking for _________ romantic holiday somewhere in the south.", "opts": ["A. a", "B. an", "C. the", "D. Ø"], "ans": "A. a", "exp": "a + danh từ/tính từ bắt đầu bằng PHỤ ÂM (romantic /rəʊˈmæntɪk/ → a)."}, {"q": "20. \"Would you like to go to Sa Pa with us this Saturday?\" – \"_________\"", "opts": ["A. I won't go for sure.", "B. Thanks. I wish you could join us.", "C. I'd love to, thanks.", "D. That sounds great. I already have plans."], "ans": "C. I'd love to, thanks.", "exp": "Công thức: Would you like to + V? → I'd love to. / Yes, I'd love to. (nhận lời mời)."}], "err_title": "Part 3. Choose A, B, C, or D to indicate a mistake in each sentence. (0.5 pt)", "err_qs": [{"q": "21. The communal (A) <u>house</u> (B) <u>are</u> 20 metres (C) <u>in</u> (D) <u>height</u>.", "plain": "21. The communal (A) house (B) are 20 metres (C) in (D) height.", "ans": "B. are → is", "exp": "The communal house là danh từ số ít → động từ to be phải là 'is'."}, {"q": "22. You (A) <u>should</u> add (B) <u>some</u> more (C) <u>waters</u> to that (D) <u>kettle</u>.", "plain": "22. You (A) should add (B) some more (C) waters to that (D) kettle.", "ans": "C. waters → water", "exp": "water là danh từ KHÔNG đếm được → không thêm -s; some more + N không đếm được."}]}, "reading": {"cloze_title": "Part 1. Choose the correct word A, B, C, or D for each gap to complete the following passage. (1.25 pts)", "cloze_text": "'Xong dat' or \"First-footing\"\nAmong the many taboos and rituals connected with the Lunar New Year in Vietnam is xong dat, or \"first-footing\" as the Scots call it. It is a deep-rooted belief that the first person to enter a house at the beginning of a lunar year will have a bearing on the family's fortune throughout that year. Thus, the rich and popular are usually invited to get into a home at that time.\nTraditionally, the first visitor (23) ________ 'li xi', or lucky money, and New Year gifts to the hosts and their children and seldom stays longer than a few minutes. This is to ensure that things do not (24) ________ \"stuck\" in the new year.\nIn Scottish folklore, first-footing is the (25) ________ of visiting the house of a friend or neighbor soon after midnight on New Year's Eve with gifts. The first-foot is traditionally a tall, dark-haired male. He or she usually brings a coin, bread, salt, coal, or a drink (usually whisky), which respectively stand (26) ________ prosperity, food, flavor, warmth, and good cheer. Many families follow this tradition to this day and carefully select the (27) ________.", "cloze_qs": [{"q": "23. A. gets out &nbsp;&nbsp;&nbsp;&nbsp; B. hands out &nbsp;&nbsp;&nbsp;&nbsp; C. gives in &nbsp;&nbsp;&nbsp;&nbsp; D. hands in", "plain": "23. A. gets out          B. hands out          C. gives in          D. hands in", "ans": "B. hands out", "exp": "hand out = trao / phát (trao bao lì xì và quà năm mới cho chủ nhà và các con)."}, {"q": "24. A. stick &nbsp;&nbsp;&nbsp;&nbsp; B. put &nbsp;&nbsp;&nbsp;&nbsp; C. get &nbsp;&nbsp;&nbsp;&nbsp; D. do", "plain": "24. A. stick          B. put          C. get          D. do", "ans": "C. get", "exp": "Công thức: get stuck = bị mắc kẹt; do not + V(nguyên mẫu)."}, {"q": "25. A. practice &nbsp;&nbsp;&nbsp;&nbsp; B. custom &nbsp;&nbsp;&nbsp;&nbsp; C. tradition &nbsp;&nbsp;&nbsp;&nbsp; D. belief", "plain": "25. A. practice          B. custom          C. tradition          D. belief", "ans": "B. custom", "exp": "the custom of + V-ing = phong tục làm gì."}, {"q": "26. A. in &nbsp;&nbsp;&nbsp;&nbsp; B. by &nbsp;&nbsp;&nbsp;&nbsp; C. on &nbsp;&nbsp;&nbsp;&nbsp; D. for", "plain": "26. A. in          B. by          C. on          D. for", "ans": "D. for", "exp": "stand for = tượng trưng cho, viết tắt của."}, {"q": "27. A. first-foot &nbsp;&nbsp;&nbsp;&nbsp; B. host &nbsp;&nbsp;&nbsp;&nbsp; C. neighbor &nbsp;&nbsp;&nbsp;&nbsp; D. relative", "plain": "27. A. first-foot          B. host          C. neighbor          D. relative", "ans": "A. first-foot", "exp": "select the first-foot: chọn người xông đất đầu năm."}], "comp_title": "Part 2. Read the passage and choose the correct option A, B, C, or D for each question. (1.25 pts)", "comp_text": "A Longevity Celebration\nOn the fifth day of Tet, Binh An Village holds a longevity celebration for elderly people over 70. This tradition has continued for centuries in the village.\nIn the morning, everyone dresses nicely and walks to the village temple. According to tradition, the elderly wear traditional ao dai. They sit at the most honourable place. The village leaders congratulate them. They offer each elder a \"longevity flag\" and a bunch of flowers. Then, each family takes photographs with their elders. At noon, families hold a home party for their elders. It is customary for the family members to cook for their elders. The traditional dishes served are five-colour sticky rice, steamed chicken, spring rolls, and deep-fried fish.\nThe longevity celebration is important to all villagers. It is an opportunity for them to show their respect to the elders. It is also a great time for family gatherings.", "comp_qs": [{"q": "28. What is the passage mainly about?", "opts": ["A. A celebration for the elderly.", "B. A spring festival.", "C. A cooking contest.", "D. A traditional village temple."], "ans": "A", "exp": "Câu hỏi 'mainly about' → chọn ý chính: cả bài nói về lễ mừng thọ dành cho người cao tuổi (A celebration for the elderly)."}, {"q": "29. How do people go to the village temple?", "opts": ["A. By car.", "B. By motorbike.", "C. On foot.", "D. By bicycle."], "ans": "C", "exp": "Dẫn chứng: 'walks to the village temple' (walk = go on foot = đi bộ)."}, {"q": "30. According to the passage, what do the elders NOT do during the official ceremony?", "opts": ["A. Sit at an honourable place.", "B. Take photographs of the event.", "C. Receive congratulations from other people.", "D. Wear traditional ao dai."], "ans": "B", "exp": "Dẫn chứng: Người cao tuổi mặc áo dài, ngồi ở chỗ trang trọng, nhận lời chúc mừng; còn việc chụp ảnh là do các gia đình thực hiện ('each family takes photographs')."}, {"q": "31. Who cooks at the home party?", "opts": ["A. The elderly.", "B. The nearby restaurant.", "C. The family members.", "D. The village leaders."], "ans": "C", "exp": "Dẫn chứng: 'It is customary for the family members to cook for their elders.'"}, {"q": "32. When does Binh An Village hold the longevity celebration?", "opts": ["A. On the first day of Tet.", "B. On the third day of Tet.", "C. On the fifth day of Tet.", "D. On the seventh day of Tet."], "ans": "C", "exp": "Dẫn chứng: 'On the fifth day of Tet, Binh An Village holds a longevity celebration for elderly people over 70.'"}]}, "writing": {"rew_title": "Part 1. Rewrite the following sentences based on the given words or do as directed in brackets. (1.0 pt)", "rew_qs": [{"q": "33. The Thai people have a special festival in January. (Make a question for the underlined part: 'in January')", "ans": "When do the Thai people have a special festival?", "exp": "Công thức: When + do/does + S + V? (phần gạch chân 'in January' là thời gian)."}, {"q": "34. We didn't have boarding schools for minority students in 1950. (Change this sentence into Yes/No question)", "ans": "Did we have boarding schools for minority students in 1950?", "exp": "Công thức: Câu phủ định didn't + V → câu hỏi Yes/No: Did + S + V(nguyên mẫu)...?"}, {"q": "35. My sister enjoys lying on the beach and relaxing. (Change into Yes/No question)", "ans": "Does your sister enjoy lying on the beach and relaxing?", "exp": "Công thức: Does + S(ngôi 3 số ít) + V(nguyên mẫu)...? (enjoys → enjoy); enjoy + V-ing."}, {"q": "36. We like the _______________ songs of the Muong in Hoa Binh. (Give the correct form of TRADITION)", "ans": "traditional", "exp": "Công thức: tradition (n) → traditional (adj): tính từ đứng trước danh từ 'songs'."}], "cue_title": "Part 2. Mark the letter A, B, C, or D to indicate the meaningful sentence built from the cues given. (1.0 pt)", "cue_qs": [{"q": "37. The Ede / live / wooden longhouses / stilts / villages.", "opts": ["A. The Ede lives in the wooden longhouses on stilts in the villages.", "B. The Ede live on the wooden longhouses on stilts in the villages.", "C. The Ede live in the wooden longhouses on stilts in the villages.", "D. The Ede live in the wooden longhouses with stilts on the villages."], "ans": "C", "exp": "Công thức: S(số nhiều) + live in + N; the Ede = cả dân tộc → live (không -s); on stilts = trên nhà sàn."}, {"q": "38. The Xoe dance / express / people's working life / wishes / happy / wealthy life.", "opts": ["A. The Xoe dance express people's working life and wishes for a happy and wealthy life.", "B. The Xoe dance expresses people's working life and wishes for a happy and wealthy life.", "C. The Xoe dance expresses people's working life but wishes with a happy and wealthy life.", "D. Xoe dance expresses people's working life and wishes for happy and wealthy life."], "ans": "B", "exp": "Chủ ngữ số ít (The Xoe dance) → expresses; wishes for + N = ước nguyện về..."}, {"q": "39. Sapa's terraced fields / be / among / beautiful / the world.", "opts": ["A. Sapa's terraced fields is among the most beautiful in the world.", "B. Sapa's terraced fields are among most beautiful in the world.", "C. Sapa's terraced fields are among the most beautiful in the world.", "D. Sapa's terraced fields are among the most beautiful on the world."], "ans": "C", "exp": "Công thức: S + be + among the + so sánh nhất (the most + adj dài) + in the world."}, {"q": "40. What / often / do / Saturday / afternoon / ?", "opts": ["A. What often you do on Saturday afternoon?", "B. What do you often do on Saturday afternoon?", "C. What do you often do in Saturday afternoon?", "D. What did you often do on Saturday afternoon?"], "ans": "B", "exp": "Công thức: Wh-word + do + S + (trạng từ tần suất) + V?; on + thứ (on Saturday afternoon)."}]}}];
+let currentTestIdx = 0;
+let timerSeconds = 3600;
+let timerInterval = null;
+
+function startTimer() {
+  if (timerInterval) clearInterval(timerInterval);
+  timerInterval = setInterval(() => {
+    if (timerSeconds > 0) {
+      timerSeconds--;
+      const m = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
+      const s = String(timerSeconds % 60).padStart(2, '0');
+      document.getElementById('timer').textContent = `${m}:${s}`;
+    }
+  }, 1000);
+}
+
+function resetTimer() {
+  timerSeconds = 3600;
+  document.getElementById('timer').textContent = "60:00";
+}
+
+function toggleMatrix() {
+  const el = document.getElementById('matrix-card');
+  el.style.display = el.style.display === 'none' ? 'block' : 'none';
+}
+
+function playAudio(rate) {
+  window.speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(TESTS[currentTestIdx].listening.transcript);
+  utter.lang = 'en-GB';
+  utter.rate = rate || 0.9;
+  window.speechSynthesis.speak(utter);
+}
+
+function stopAudio() {
+  window.speechSynthesis.cancel();
+}
+
+function toggleTranscript() {
+  const el = document.getElementById('transcript-box');
+  el.style.display = el.style.display === 'none' ? 'block' : 'none';
+}
+
+function switchTest(idx) {
+  stopAudio();
+  currentTestIdx = idx;
+  document.getElementById('btn-test-0').classList.toggle('active', idx === 0);
+  document.getElementById('btn-test-1').classList.toggle('active', idx === 1);
+  document.getElementById('score-banner').style.display = 'none';
+  renderTest();
+  resetTimer();
+}
+
+function renderTest() {
+  const t = TESTS[currentTestIdx];
+  const container = document.getElementById('test-container');
+  let html = `
+    <div class="card">
+      <h2 style="margin:0 0 4px; color:#1e3a8a;">${t.title}</h2>
+      <p style="margin:0; color:#64748b; font-size:0.95rem;">${t.subtitle}</p>
+    </div>
+
+    <!-- A. LISTENING -->
+    <div class="card">
+      <div class="sec-title">A. LISTENING (2.0 POINTS)</div>
+      <div class="audio-bar">
+        <div class="audio-controls">
+          <button class="btn btn-play" onclick="playAudio(0.92)">🔊 Nghe tốc độ chuẩn</button>
+          <button class="btn btn-play" style="background:#0284c7;" onclick="playAudio(0.75)">🐢 Nghe chậm</button>
+          <button class="btn btn-stop" onclick="stopAudio()">⏹ Dừng</button>
+          <button class="btn btn-script" onclick="toggleTranscript()">📄 Hiện/Ẩn Transcript (Lời thoại)</button>
+        </div>
+        <div class="transcript-box" id="transcript-box">
+          <strong>Transcript:</strong> "${t.listening.transcript}"
+        </div>
+      </div>
+      <div class="part-title">${t.listening.part1_title}</div>
+  `;
+
+  t.listening.part1_qs.forEach((item, i) => {
+    const qid = `l1_${i}`;
+    if (currentTestIdx === 0) {
+      html += `
+        <div class="q-item" id="box_${qid}">
+          <div class="q-text">${item.q}</div>
+          <div class="options">
+            <label class="opt-label"><input type="radio" name="${qid}" value="T"> True (T)</label>
+            <label class="opt-label"><input type="radio" name="${qid}" value="F"> False (F)</label>
+          </div>
+          <div class="feedback" id="fb_${qid}"></div>
+        </div>`;
+    } else {
+      html += `
+        <div class="q-item" id="box_${qid}">
+          <div class="q-text">${item.q}</div>
+          <input type="text" class="short-input" id="inp_${qid}" placeholder="Nhập tối đa 2 từ...">
+          <div class="feedback" id="fb_${qid}"></div>
+        </div>`;
+    }
+  });
+
+  html += `<div class="part-title">${t.listening.part2_title}</div>`;
+  t.listening.part2_qs.forEach((item, i) => {
+    const qid = `l2_${i}`;
+    if (item.opts) {
+      html += `<div class="q-item" id="box_${qid}"><div class="q-text">${item.q}</div><div class="options">`;
+      item.opts.forEach(opt => {
+        const val = opt.charAt(0);
+        html += `<label class="opt-label"><input type="radio" name="${qid}" value="${val}"> ${opt}</label>`;
+      });
+      html += `</div><div class="feedback" id="fb_${qid}"></div></div>`;
+    } else {
+      html += `
+        <div class="q-item" id="box_${qid}">
+          <div class="q-text">${item.q}</div>
+          <div class="options">
+            <label class="opt-label"><input type="radio" name="${qid}" value="T"> True (T)</label>
+            <label class="opt-label"><input type="radio" name="${qid}" value="F"> False (F)</label>
+          </div>
+          <div class="feedback" id="fb_${qid}"></div>
+        </div>`;
+    }
+  });
+  html += `</div>`;
+
+  // B. LANGUAGE FOCUS
+  html += `<div class="card"><div class="sec-title">B. LANGUAGE FOCUS (3.5 POINTS)</div>`;
+  html += `<div class="part-title">${t.language.pron_title}</div>`;
+  t.language.pron_qs.forEach((item, i) => {
+    const qid = `pr_${i}`;
+    html += `
+      <div class="q-item" id="box_${qid}">
+        <div class="q-text">${item.q}</div>
+        <div class="options">
+          <label class="opt-label"><input type="radio" name="${qid}" value="A"> A</label>
+          <label class="opt-label"><input type="radio" name="${qid}" value="B"> B</label>
+          <label class="opt-label"><input type="radio" name="${qid}" value="C"> C</label>
+          <label class="opt-label"><input type="radio" name="${qid}" value="D"> D</label>
+        </div>
+        <div class="feedback" id="fb_${qid}"></div>
+      </div>`;
+  });
+
+  html += `<div class="part-title">${t.language.lex_title}</div>`;
+  t.language.lex_qs.forEach((item, i) => {
+    const qid = `lx_${i}`;
+    html += `<div class="q-item" id="box_${qid}"><div class="q-text">${item.q}</div><div class="options">`;
+    item.opts.forEach(opt => {
+      const val = opt.charAt(0);
+      html += `<label class="opt-label"><input type="radio" name="${qid}" value="${val}"> ${opt}</label>`;
+    });
+    html += `</div><div class="feedback" id="fb_${qid}"></div></div>`;
+  });
+
+  html += `<div class="part-title">${t.language.err_title}</div>`;
+  t.language.err_qs.forEach((item, i) => {
+    const qid = `er_${i}`;
+    html += `
+      <div class="q-item" id="box_${qid}">
+        <div class="q-text">${item.q}</div>
+        <div class="options">
+          <label class="opt-label"><input type="radio" name="${qid}" value="A"> A</label>
+          <label class="opt-label"><input type="radio" name="${qid}" value="B"> B</label>
+          <label class="opt-label"><input type="radio" name="${qid}" value="C"> C</label>
+          <label class="opt-label"><input type="radio" name="${qid}" value="D"> D</label>
+        </div>
+        <div class="feedback" id="fb_${qid}"></div>
+      </div>`;
+  });
+  html += `</div>`;
+
+  // C. READING
+  html += `<div class="card"><div class="sec-title">C. READING (2.5 POINTS)</div>`;
+  html += `<div class="part-title">${t.reading.cloze_title}</div>`;
+  html += `<div class="passage-box">${t.reading.cloze_text}</div>`;
+  t.reading.cloze_qs.forEach((item, i) => {
+    const qid = `cl_${i}`;
+    html += `
+      <div class="q-item" id="box_${qid}">
+        <div class="q-text">${item.q}</div>
+        <div class="options">
+          <label class="opt-label"><input type="radio" name="${qid}" value="A"> A</label>
+          <label class="opt-label"><input type="radio" name="${qid}" value="B"> B</label>
+          <label class="opt-label"><input type="radio" name="${qid}" value="C"> C</label>
+          <label class="opt-label"><input type="radio" name="${qid}" value="D"> D</label>
+        </div>
+        <div class="feedback" id="fb_${qid}"></div>
+      </div>`;
+  });
+
+  html += `<div class="part-title">${t.reading.comp_title}</div>`;
+  html += `<div class="passage-box">${t.reading.comp_text}</div>`;
+  t.reading.comp_qs.forEach((item, i) => {
+    const qid = `cp_${i}`;
+    html += `<div class="q-item" id="box_${qid}"><div class="q-text">${item.q}</div><div class="options">`;
+    item.opts.forEach(opt => {
+      const val = opt.charAt(0);
+      html += `<label class="opt-label"><input type="radio" name="${qid}" value="${val}"> ${opt}</label>`;
+    });
+    html += `</div><div class="feedback" id="fb_${qid}"></div></div>`;
+  });
+  html += `</div>`;
+
+  // D. WRITING
+  html += `<div class="card"><div class="sec-title">D. WRITING (2.0 POINTS)</div>`;
+  html += `<div class="part-title">${t.writing.rew_title}</div>`;
+  t.writing.rew_qs.forEach((item, i) => {
+    const qid = `rw_${i}`;
+    html += `
+      <div class="q-item" id="box_${qid}">
+        <div class="q-text">${item.q}</div>
+        <input type="text" id="inp_${qid}" placeholder="Nhập câu trả lời của em vào đây...">
+        <div class="feedback" id="fb_${qid}"></div>
+      </div>`;
+  });
+
+  html += `<div class="part-title">${t.writing.cue_title}</div>`;
+  t.writing.cue_qs.forEach((item, i) => {
+    const qid = `cu_${i}`;
+    html += `<div class="q-item" id="box_${qid}"><div class="q-text">${item.q}</div><div class="options vertical">`;
+    item.opts.forEach(opt => {
+      const val = opt.charAt(0);
+      html += `<label class="opt-label"><input type="radio" name="${qid}" value="${val}"> ${opt}</label>`;
+    });
+    html += `</div><div class="feedback" id="fb_${qid}"></div></div>`;
+  });
+  html += `</div>`;
+
+  container.innerHTML = html;
+}
+
+function normalizeStr(s) {
+  return s.toLowerCase()
+    .replace(/’/g, "'")
+    .replace(/shouldn't/g, "should not")
+    .replace(/didn't/g, "did not")
+    .replace(/[.,!?;:"–-]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function showFeedback(qid, isCorrect, ansText, expText) {
+  const fb = document.getElementById(`fb_${qid}`);
+  fb.style.display = 'block';
+  fb.className = 'feedback ' + (isCorrect ? 'correct' : 'wrong');
+  fb.innerHTML = `<strong>${isCorrect ? '✔ Chính xác!' : '✘ Chưa đúng.'} Đáp án: ${ansText}</strong><br>${expText}`;
+}
+
+function gradeTest() {
+  const t = TESTS[currentTestIdx];
+  let correctCount = 0;
+
+  // Check L1
+  t.listening.part1_qs.forEach((item, i) => {
+    const qid = `l1_${i}`;
+    let ok = false;
+    if (currentTestIdx === 0) {
+      const sel = document.querySelector(`input[name="${qid}"]:checked`);
+      ok = sel && sel.value === item.ans;
+    } else {
+      const val = document.getElementById(`inp_${qid}`).value;
+      ok = normalizeStr(val) === normalizeStr(item.ans);
+    }
+    if (ok) correctCount++;
+    showFeedback(qid, ok, item.ans, item.exp);
+  });
+
+  // Check L2
+  t.listening.part2_qs.forEach((item, i) => {
+    const qid = `l2_${i}`;
+    const sel = document.querySelector(`input[name="${qid}"]:checked`);
+    const ok = sel && sel.value === item.ans;
+    if (ok) correctCount++;
+    showFeedback(qid, ok, item.ans, item.exp);
+  });
+
+  // Check MCQ groups (including Writing Part 2 A/B/C/D)
+  const mcqGroups = [
+    ['pr', t.language.pron_qs],
+    ['lx', t.language.lex_qs],
+    ['er', t.language.err_qs],
+    ['cl', t.reading.cloze_qs],
+    ['cp', t.reading.comp_qs],
+    ['cu', t.writing.cue_qs]
+  ];
+  mcqGroups.forEach(([prefix, list]) => {
+    list.forEach((item, i) => {
+      const qid = `${prefix}_${i}`;
+      const sel = document.querySelector(`input[name="${qid}"]:checked`);
+      const targetLetter = item.ans.charAt(0);
+      const ok = sel && sel.value === targetLetter;
+      if (ok) correctCount++;
+      showFeedback(qid, ok, item.ans, item.exp);
+    });
+  });
+
+  // Check Writing Part 1 (Rewrite / Word form)
+  t.writing.rew_qs.forEach((item, i) => {
+    const qid = `rw_${i}`;
+    const userVal = normalizeStr(document.getElementById(`inp_${qid}`).value);
+    const targetVal = normalizeStr(item.ans);
+    const ok = userVal.length > 0 && (userVal === targetVal || (currentTestIdx === 0 && i === 1 && userVal === "where do they mainly live"));
+    if (ok) correctCount++;
+    showFeedback(qid, ok, item.ans, item.exp);
+  });
+
+  const totalScore = (correctCount * 0.25).toFixed(2);
+  const banner = document.getElementById('score-banner');
+  banner.style.display = 'block';
+  document.getElementById('score-text').textContent = `Tổng điểm: ${totalScore} / 10.00 điểm (${correctCount}/40 câu đúng)`;
+  banner.scrollIntoView({ behavior: 'smooth' });
+}
+
+function resetTest() {
+  stopAudio();
+  document.getElementById('score-banner').style.display = 'none';
+  renderTest();
+  resetTimer();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+renderTest();
+startTimer();
+</script>
+</body>
+</html>

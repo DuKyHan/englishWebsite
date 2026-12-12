@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DuoEnglish 8 – Game Ôn Tập Từ Vựng & Cấu Trúc Cuối Kì I</title>
+<style>
+  :root {
+    --green: #58cc02;
+    --green-dark: #46a302;
+    --green-bg: #d7ffb8;
+    --blue: #1cb0f6;
+    --blue-dark: #1899d6;
+    --orange: #ff9600;
+    --red: #ff4b4b;
+    --red-dark: #ea2b2b;
+    --red-bg: #ffdfe0;
+    --purple: #ce82ff;
+    --text: #3c3c3c;
+    --muted: #777777;
+    --border: #e5e5e5;
+    --bg: #ffffff;
+    --card-bg: #f7f7f7;
+  }
+  * { box-sizing: border-box; user-select: none; }
+  body {
+    font-family: 'Nunito', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    background: #f4f7f9;
+    color: var(--text);
+  }
+  /* Top Navbar */
+  .topbar {
+    background: #fff;
+    border-bottom: 2px solid var(--border);
+    padding: 12px 20px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 900;
+    font-size: 1.3rem;
+    color: var(--green);
+  }
+  .stats {
+    display: flex;
+    gap: 16px;
+    font-weight: 800;
+    font-size: 1rem;
+  }
+  .stat-pill {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 99px;
+    background: #f7f7f7;
+    border: 2px solid var(--border);
+  }
+  .stat-xp { color: #ff9600; }
+  .stat-streak { color: #ff4b4b; }
+  .stat-hearts { color: #ff4b4b; }
+
+  .app-wrap {
+    max-width: 900px;
+    margin: 0 auto;
+    background: #fff;
+    min-height: calc(100vh - 64px);
+    padding: 20px 20px 80px;
+    box-shadow: 0 0 20px rgba(0,0,0,0.04);
+  }
+
+  /* Mode Switcher */
+  .nav-tabs {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 24px;
+    border-bottom: 2px solid var(--border);
+    padding-bottom: 12px;
+    flex-wrap: wrap;
+  }
+  .nav-tab {
+    padding: 10px 18px;
+    border-radius: 12px;
+    border: 2px solid var(--border);
+    border-bottom-width: 4px;
+    background: #fff;
+    font-weight: 800;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 0.95rem;
+    transition: all 0.15s;
+  }
+  .nav-tab.active {
+    border-color: var(--blue);
+    color: var(--blue);
+    background: #ddf4ff;
+  }
+
+  /* Learning Path (Home View) */
+  .path-header {
+    text-align: center;
+    margin-bottom: 24px;
+  }
+  .path-header h1 { margin: 0 0 6px; font-size: 1.5rem; color: #2b2b2b; }
+  .path-header p { margin: 0; color: var(--muted); }
+
+  .lesson-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    max-width: 620px;
+    margin: 0 auto;
+  }
+  .lesson-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 20px;
+    border-radius: 18px;
+    border: 2px solid var(--border);
+    border-bottom-width: 5px;
+    background: #fff;
+    cursor: pointer;
+    transition: transform 0.12s, background 0.15s;
+  }
+  .lesson-card:hover { transform: translateY(-2px); background: #fafafa; }
+  .lesson-card.completed { border-color: var(--green); background: #f3ffe8; }
+  .lesson-left { display: flex; align-items: center; gap: 16px; }
+  .lesson-icon {
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+    color: #fff;
+    flex-shrink: 0;
+    box-shadow: 0 4px 0 rgba(0,0,0,0.15);
+  }
+  .lesson-info h3 { margin: 0 0 4px; font-size: 1.1rem; }
+  .lesson-info p { margin: 0; font-size: 0.9rem; color: var(--muted); }
+  .lesson-badge {
+    font-weight: 800;
+    padding: 6px 12px;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    background: #eee;
+    color: #555;
+    white-space: nowrap;
+  }
+  .lesson-card.completed .lesson-badge { background: var(--green); color: #fff; }
+
+  /* Active Quiz View */
+  .quiz-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+  .close-btn {
+    background: none;
+    border: none;
+    font-size: 1.6rem;
+    color: var(--muted);
+    cursor: pointer;
+    font-weight: bold;
+  }
+  .progress-track {
+    flex: 1;
+    height: 16px;
+    background: #e5e5e5;
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--green);
+    width: 0%;
+    transition: width 0.35s ease;
+    border-radius: 99px;
+  }
+
+  .q-stage {
+    max-width: 640px;
+    margin: 0 auto;
+  }
+  .q-prompt {
+    font-size: 1.25rem;
+    font-weight: 800;
+    margin-bottom: 16px;
+    white-space: pre-line;
+  }
+  .speech-bubble {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 18px;
+    border: 2px solid var(--border);
+    border-radius: 16px;
+    margin-bottom: 20px;
+    background: #fff;
+  }
+  .speaker-btn {
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    border: 2px solid var(--blue-dark);
+    border-bottom-width: 4px;
+    background: var(--blue);
+    color: #fff;
+    font-size: 1.3rem;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .speaker-btn:active { transform: translateY(2px); border-bottom-width: 2px; }
+  .highlight-phrase { font-size: 1.15rem; font-weight: 800; color: #1e3a8a; }
+
+  /* MCQ Options */
+  .mcq-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .duo-choice {
+    padding: 14px 18px;
+    border: 2px solid var(--border);
+    border-bottom-width: 4px;
+    border-radius: 14px;
+    background: #fff;
+    font-size: 1.05rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: all 0.1s;
+  }
+  .duo-choice:hover { background: #f7f7f7; }
+  .duo-choice.selected {
+    border-color: var(--blue);
+    background: #ddf4ff;
+    color: #1899d6;
+  }
+  .choice-num {
+    width: 28px;
+    height: 28px;
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .duo-choice.selected .choice-num { border-color: var(--blue); color: var(--blue); }
+
+  /* Word Tiles (Sentence / Phrase Builder) */
+  .answer-lines {
+    min-height: 62px;
+    border-top: 2px solid var(--border);
+    border-bottom: 2px solid var(--border);
+    padding: 10px 4px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 22px;
+    align-items: center;
+  }
+  .tile-bank {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    min-height: 60px;
+  }
+  .word-tile {
+    padding: 10px 16px;
+    border: 2px solid var(--border);
+    border-bottom-width: 4px;
+    border-radius: 12px;
+    background: #fff;
+    font-weight: 700;
+    font-size: 1.02rem;
+    cursor: pointer;
+    transition: transform 0.1s;
+  }
+  .word-tile:active { transform: translateY(2px); border-bottom-width: 2px; }
+  .word-tile.used {
+    background: #e5e5e5;
+    color: transparent;
+    border-color: #e5e5e5;
+    pointer-events: none;
+  }
+
+  /* Text Typing */
+  .type-box {
+    width: 100%;
+    padding: 14px 16px;
+    font-size: 1.1rem;
+    font-weight: 700;
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    background: #f7f7f7;
+    font-family: inherit;
+    user-select: text;
+  }
+  .type-box:focus { outline: none; border-color: var(--blue); background: #fff; }
+  .hint-text { color: var(--muted); font-size: 0.92rem; margin-top: 8px; font-weight: 600; }
+
+  /* Bottom Check / Feedback Banner */
+  .footer-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #fff;
+    border-top: 2px solid var(--border);
+    padding: 16px 20px;
+    z-index: 200;
+  }
+  .footer-inner {
+    max-width: 680px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .footer-bar.correct { background: var(--green-bg); border-top-color: #b8f28b; }
+  .footer-bar.wrong { background: var(--red-bg); border-top-color: #ffc1c1; }
+  .fb-msg { flex: 1; }
+  .fb-title { font-weight: 900; font-size: 1.15rem; margin-bottom: 2px; }
+  .footer-bar.correct .fb-title { color: var(--green-dark); }
+  .footer-bar.wrong .fb-title { color: var(--red-dark); }
+  .fb-tip { font-size: 0.92rem; color: #333; font-weight: 600; }
+
+  .duo-btn {
+    padding: 13px 28px;
+    border-radius: 14px;
+    border: none;
+    border-bottom: 4px solid var(--green-dark);
+    background: var(--green);
+    color: #fff;
+    font-weight: 900;
+    font-size: 1rem;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    text-transform: uppercase;
+  }
+  .duo-btn:disabled {
+    background: #e5e5e5;
+    border-bottom-color: #cecece;
+    color: #afafaf;
+    cursor: not-allowed;
+  }
+  .duo-btn.wrong-btn { background: var(--red); border-bottom-color: var(--red-dark); }
+
+  /* Match Madness Mini-Game */
+  .match-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    max-width: 680px;
+    margin: 0 auto;
+  }
+  .match-card {
+    padding: 14px 12px;
+    border: 2px solid var(--border);
+    border-bottom-width: 4px;
+    border-radius: 14px;
+    background: #fff;
+    text-align: center;
+    font-weight: 700;
+    cursor: pointer;
+    min-height: 62px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+  }
+  .match-card.selected { border-color: var(--blue); background: #ddf4ff; color: var(--blue-dark); }
+  .match-card.matched { border-color: var(--green); background: var(--green-bg); color: var(--green-dark); opacity: 0.45; pointer-events: none; }
+  .match-card.error { border-color: var(--red); background: var(--red-bg); color: var(--red-dark); }
+
+  /* Notebook / Cheat Sheet View */
+  .vocab-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 12px;
+  }
+  .vocab-table th, .vocab-table td {
+    border: 1px solid var(--border);
+    padding: 10px 12px;
+    text-align: left;
+  }
+  .vocab-table th { background: #eff6ff; color: #1e3a8a; }
+  .mini-audio {
+    background: var(--blue);
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 4px 8px;
+    cursor: pointer;
+    font-weight: bold;
+  }
+
+  /* Complete Screen */
+  .complete-box {
+    text-align: center;
+    padding: 40px 20px;
+    max-width: 500px;
+    margin: 0 auto;
+  }
+  .trophy { font-size: 4.5rem; margin-bottom: 10px; }
+  .xp-gain {
+    display: inline-block;
+    background: #fff4d4;
+    border: 2px solid #ff9600;
+    color: #e07b00;
+    font-weight: 900;
+    padding: 10px 24px;
+    border-radius: 16px;
+    font-size: 1.3rem;
+    margin: 16px 0 24px;
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">🦉 DuoEnglish 8</div>
+  <div class="stats">
+    <div class="stat-pill stat-streak">🔥 <span id="streak-val">0</span></div>
+    <div class="stat-pill stat-xp">⚡ <span id="xp-val">0</span> XP</div>
+    <div class="stat-pill stat-hearts">❤️ <span id="hearts-val">5</span></div>
+  </div>
+</div>
+
+<div class="app-wrap">
+  <div class="nav-tabs" id="main-tabs">
+    <button class="nav-tab active" onclick="showTab('path')" id="tab-path">🗺️ Lộ trình 5 Chặng</button>
+    <button class="nav-tab" onclick="showTab('match')" id="tab-match">⚡ Ghép thẻ siêu tốc</button>
+    <button class="nav-tab" onclick="showTab('notebook')" id="tab-notebook">📒 Sổ tay Cụm từ &amp; Công thức</button>
+  </div>
+
+  <!-- TAB 1: LEARNING PATH -->
+  <div id="view-path">
+    <div class="path-header">
+      <h1>Ôn Tập Cuối Kì I – Tiếng Anh 8</h1>
+      <p>Hoàn thành đủ 5 chặng để thuộc lòng toàn bộ cụm từ đáp án và cấu trúc ngữ pháp trong đề cương!</p>
+    </div>
+    <div class="lesson-list" id="lesson-list"></div>
+  </div>
+
+  <!-- TAB 2: ACTIVE LESSON QUIZ -->
+  <div id="view-quiz" style="display:none;">
+    <div class="quiz-header">
+      <button class="close-btn" onclick="exitQuiz()">✕</button>
+      <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+    </div>
+    <div class="q-stage" id="q-stage"></div>
+  </div>
+
+  <!-- TAB 3: MATCH MADNESS -->
+  <div id="view-match" style="display:none;">
+    <div class="path-header">
+      <h1>⚡ Ghép Thẻ Siêu Tốc (Match Madness)</h1>
+      <p>Chọn 1 thẻ Tiếng Anh và 1 thẻ Tiếng Việt tương ứng để ghi điểm XP!</p>
+      <button class="duo-btn" style="margin-top:12px;" onclick="initMatchGame()">🔄 Đổi bộ 6 cặp từ mới</button>
+    </div>
+    <div class="match-grid" id="match-grid"></div>
+  </div>
+
+  <!-- TAB 4: NOTEBOOK -->
+  <div id="view-notebook" style="display:none;">
+    <div class="path-header">
+      <h1>📒 Sổ Tay Cụm Từ Đáp Án &amp; Cấu Trúc Trọng Tâm</h1>
+      <p>Bấm vào nút loa 🔊 để luyện nghe phát âm chuẩn từng cụm từ trước khi làm bài thi.</p>
+    </div>
+    <h3 style="color:#1e3a8a;">1. Danh sách 28 cụm từ vựng &amp; collocations trong đề</h3>
+    <table class="vocab-table" id="vocab-table">
+      <tr><th>Nghe</th><th>Cụm từ Tiếng Anh</th><th>Nghĩa Tiếng Việt</th></tr>
+    </table>
+
+    <h3 style="color:#1e3a8a; margin-top:26px;">2. Công thức ngữ pháp hay ra trong phần Viết &amp; Trắc nghiệm</h3>
+    <table class="vocab-table">
+      <tr><th>Chủ điểm</th><th>Công thức &amp; Ví dụ trích từ đề cương</th></tr>
+      <tr><td><strong>Mạo từ (a/an/the/Ø)</strong></td><td>• <strong>the + tên dân tộc</strong> (cả dân tộc): <em>the Thai people, the Kinh, the Ede</em>.<br>• <strong>Ø + tên quốc gia / bữa ăn</strong>: <em>in New Zealand, have breakfast</em>.<br>• <strong>the + N đã xác định</strong>: <em>That restaurant... The food isn't good.</em></td></tr>
+      <tr><td><strong>Câu hỏi Yes/No</strong></td><td>• Quá khứ đơn: <strong>Did + S + V(nguyên mẫu)?</strong> → <em>Did your father cook...?</em><br>• Hiện tại đơn: <strong>Do/Does + S + V(nguyên mẫu)?</strong> → <em>Does your sister enjoy...?</em></td></tr>
+      <tr><td><strong>Câu hỏi Wh-</strong></td><td>• Hỏi thời gian: <strong>When + do/does + S + V?</strong> (<em>in January / in March</em>)<br>• Hỏi nơi chốn: <strong>Where + do/does + S + V?</strong> (<em>in Thua Thien – Hue</em>)<br>• Hỏi số lượng: <strong>How many + N(số nhiều) + do/are...?</strong></td></tr>
+      <tr><td><strong>Viết lại câu</strong></td><td>• <em>How long is it since + S + V(quá khứ)?</em> = <strong>When did + S + V(nguyên mẫu)?</strong><br>• <em>V-ing + is impolite</em> = <strong>You shouldn't + V(nguyên mẫu)...</strong></td></tr>
+      <tr><td><strong>V-ing &amp; So sánh</strong></td><td>• V-ing làm chủ ngữ: <strong>Speaking English is more difficult than speaking French.</strong><br>• So sánh nhất: <strong>among the most + adj(dài) + in the world</strong>.</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- DUOLINGO FOOTER BAR -->
+<div class="footer-bar" id="footer-bar" style="display:none;">
+  <div class="footer-inner">
+    <div class="fb-msg" id="fb-msg"></div>
+    <button class="duo-btn" id="action-btn" onclick="handleFooterAction()">Kiểm tra</button>
+  </div>
+</div>
+
+<script>
+const LESSONS = [{"id": 1, "title": "Chặng 1: Cụm từ vựng Unit 4 – Ethnic Groups", "subtitle": "Ghi nhớ cụm danh từ & tính từ trọng tâm trong bài", "icon": "🏔️", "color": "#58cc02", "questions": [{"type": "mcq", "prompt": "Chọn nghĩa tiếng Việt đúng của cụm từ:", "highlight": "wet-rice cultivation", "audio": "wet-rice cultivation", "options": ["canh tác lúa nước", "lễ hội cầu mùa", "nhà dài trên sàn", "bản sắc văn hóa"], "answer": "canh tác lúa nước", "tip": "cultivation (n): sự canh tác, trồng trọt → wet-rice cultivation: canh tác lúa nước."}, {"type": "tiles", "prompt": "Sắp xếp các thẻ từ thành cụm tiếng Anh: 'các dân tộc thiểu số'", "audio": "ethnic minorities", "tiles": ["minorities", "ethnic", "majority", "groups"], "answer": ["ethnic", "minorities"], "tip": "ethnic (thuộc dân tộc) + minorities (thiểu số) ↔ majority group (nhóm đa số)."}, {"type": "mcq", "prompt": "Chọn từ thích hợp điền vào chỗ trống:\n\"Each ethnic group has its own _________ identity.\"", "highlight": "bản sắc văn hóa", "audio": "Each ethnic group has its own cultural identity", "options": ["cultural", "culture", "culturally", "cultures"], "answer": "cultural", "tip": "Trước danh từ 'identity' (bản sắc) cần tính từ 'cultural' → cultural identity."}, {"type": "tiles", "prompt": "Ghép cụm từ: 'nhà dài bằng gỗ trên sàn'", "audio": "wooden longhouses on stilts", "tiles": ["on stilts", "wooden", "longhouses", "in villages"], "answer": ["wooden", "longhouses", "on stilts"], "tip": "Cụm trong bài đọc người Ê-đê: live in wooden longhouses on stilts."}, {"type": "type", "prompt": "Gõ lại cụm từ tiếng Anh có nghĩa là: 'chiếm (bao nhiêu %)'", "hint": "Gợi ý: a _ _ _ _ _ _   f _ _ (2 từ)", "audio": "account for", "answer": ["account for"], "tip": "account for + % = chiếm bao nhiêu phần trăm (VD: accounting for 87%)."}, {"type": "mcq", "prompt": "Cụm từ 'small in population' trong bài đọc về dân tộc Si La, Pu Péo nghĩa là gì?", "highlight": "small in population", "audio": "small in population", "options": ["có dân số ít", "có diện tích nhỏ", "còn rất trẻ tuổi", "sống ở vùng núi cao"], "answer": "có dân số ít", "tip": "population (n): dân số → small in population: có dân số ít."}]}, {"id": 2, "title": "Chặng 2: Phong tục & Lễ hội (Unit 5)", "subtitle": "Cụm động từ & từ vựng chủ đề Tết, Lễ mừng thọ, Ok Om Bok", "icon": "🏮", "color": "#1cb0f6", "questions": [{"type": "mcq", "prompt": "Chọn nghĩa đúng của cụm từ:", "highlight": "show respect to ancestors", "audio": "show respect to ancestors", "options": ["thể hiện sự kính trọng với tổ tiên", "tổ chức họp mặt gia đình", "nhận tiền lì xì đầu năm", "cầu mong mùa màng bội thu"], "answer": "thể hiện sự kính trọng với tổ tiên", "tip": "show respect to + N: bày tỏ lòng kính trọng với ai; ancestors: tổ tiên."}, {"type": "tiles", "prompt": "Ghép cụm từ: 'phép tắc / cách cư xử trên bàn ăn'", "audio": "table manners", "tiles": ["manners", "table", "gestures", "postures"], "answer": ["table", "manners"], "tip": "table manners: phép tắc trên bàn ăn (đáp án câu 18 Đề 01)."}, {"type": "mcq", "prompt": "Điền cụm động từ đúng vào câu:\n\"The first visitor _________ 'li xi' and New Year gifts to the children.\"", "highlight": "trao / phát", "audio": "hands out", "options": ["hands out", "gets out", "gives in", "hands in"], "answer": "hands out", "tip": "hand out = trao / phát (đáp án câu 23 bài đọc Xông đất Đề 02)."}, {"type": "tiles", "prompt": "Sắp xếp cụm từ: 'sự đoàn tụ / họp mặt gia đình'", "audio": "family reunion", "tiles": ["reunion", "family", "gathering", "party"], "answer": ["family", "reunion"], "tip": "hold a family reunion: tổ chức họp mặt gia đình (câu 13 Đề 02)."}, {"type": "type", "prompt": "Gõ cụm từ tiếng Anh có nghĩa là: 'tượng trưng cho' (2 từ)", "hint": "Gợi ý: s _ _ _ _   f _ _", "audio": "stand for", "answer": ["stand for"], "tip": "stand for = tượng trưng cho (câu 26 Đề 02: stand for prosperity, food...)."}, {"type": "mcq", "prompt": "Cụm từ 'get stuck' trong câu \"ensure that things do not get stuck in the new year\" nghĩa là gì?", "highlight": "get stuck", "audio": "get stuck", "options": ["bị mắc kẹt / bế tắc", "được may mắn", "trở nên giàu có", "bị lãng quên"], "answer": "bị mắc kẹt / bế tắc", "tip": "get stuck: bị mắc kẹt (người xông đất chỉ ở vài phút để công việc năm mới trôi chảy)."}]}, {"id": 3, "title": "Chặng 3: Mạo từ (a / an / the / Ø) & Danh từ", "subtitle": "Nắm chắc các bẫy mạo từ & danh từ đếm được/không đếm được trong đề", "icon": "🎯", "color": "#ff9600", "questions": [{"type": "mcq", "prompt": "Chọn mạo từ đúng:\n\"It is typical of the cultural life of ________ Thai people.\"", "highlight": "the + tên dân tộc", "audio": "It is typical of the cultural life of the Thai people", "options": ["the", "a", "an", "Ø (không dùng)"], "answer": "the", "tip": "Công thức: the + tên dân tộc (the Thai people, the Kinh, the Ede) = chỉ cả dân tộc đó."}, {"type": "mcq", "prompt": "Chọn mạo từ đúng:\n\"I have a few other relatives in _________ New Zealand.\"", "highlight": "Trước tên quốc gia", "audio": "New Zealand", "options": ["Ø (không dùng)", "the", "a", "an"], "answer": "Ø (không dùng)", "tip": "Trước tên quốc gia / thành phố (Viet Nam, New Zealand, Sydney) KHÔNG dùng 'the' (trừ the USA, the UK, the Philippines)."}, {"type": "mcq", "prompt": "Chọn đáp án đúng:\n\"My father usually has _________ breakfast at 6:30 a.m.\"", "highlight": "have + bữa ăn", "audio": "have breakfast", "options": ["Ø (không dùng)", "a", "an", "the"], "answer": "Ø (không dùng)", "tip": "Công thức: have breakfast / lunch / dinner → KHÔNG dùng mạo từ!"}, {"type": "tiles", "prompt": "Sắp xếp câu đúng ngữ pháp:", "audio": "Viet Nam is a multiethnic country with 54 ethnic groups", "tiles": ["Viet Nam is", "a multiethnic country", "with 54", "ethnic groups."], "answer": ["Viet Nam is", "a multiethnic country", "with 54", "ethnic groups."], "tip": "country đếm được số ít chưa xác định → dùng 'a' (a multiethnic country); 54 + danh từ số nhiều (groups)."}, {"type": "mcq", "prompt": "Tìm lỗi sai trong câu:\n\"You should add some more waters to that kettle.\"", "highlight": "Danh từ không đếm được", "audio": "some more water", "options": ["waters → water", "should → shouldn't", "some → any", "to → in"], "answer": "waters → water", "tip": "water (nước) là danh từ KHÔNG đếm được nên không bao giờ thêm 's'."}, {"type": "mcq", "prompt": "Sửa lỗi sai trong câu:\n\"You won't like that restaurant. Food isn't very good there.\"", "highlight": "Danh từ đã xác định", "audio": "The food isn't very good there", "options": ["Food → The food", "that → those", "isn't → aren't", "very → much"], "answer": "Food → The food", "tip": "Đồ ăn của 'nhà hàng đó' đã được xác định cụ thể → phải dùng 'The food'."}]}, {"id": 4, "title": "Chặng 4: Câu hỏi (Wh-questions & Yes/No)", "subtitle": "Cấu trúc đặt câu hỏi & đổi sang câu hỏi Yes/No từ đề cương", "icon": "❓", "color": "#ce82ff", "questions": [{"type": "mcq", "prompt": "Chọn từ để hỏi đúng:\n\"__________ does Hoa Ban Festival take place? – In March.\"", "highlight": "Hỏi thời gian", "audio": "When does Hoa Ban Festival take place", "options": ["When", "Where", "What", "How"], "answer": "When", "tip": "Câu trả lời 'In March' (vào tháng 3) chỉ thời gian → dùng 'When'."}, {"type": "mcq", "prompt": "Chọn từ để hỏi đúng:\n\"How _________ ethnic groups live on the northern areas of Viet Nam?\"", "highlight": "Hỏi số lượng đếm được", "audio": "How many ethnic groups", "options": ["many", "much", "long", "far"], "answer": "many", "tip": "Công thức: How many + Danh từ số nhiều đếm được (ethnic groups) = có bao nhiêu..."}, {"type": "tiles", "prompt": "Đổi câu sau sang câu hỏi Yes/No:\n\"My father cooked noodles for me last night.\"", "audio": "Did your father cook noodles for you last night", "tiles": ["Did", "your father", "cook noodles", "for you last night?"], "answer": ["Did", "your father", "cook noodles", "for you last night?"], "tip": "Quá khứ đơn (cooked) → mượn trợ động từ 'Did' + S + V nguyên mẫu (cook)! Nhớ đổi my → your, me → you."}, {"type": "tiles", "prompt": "Đặt câu hỏi cho phần gạch chân:\n\"The Thai people have a special festival [in January].\"", "audio": "When do the Thai people have a special festival", "tiles": ["When do", "the Thai people", "have a", "special festival?"], "answer": ["When do", "the Thai people", "have a", "special festival?"], "tip": "The Thai people là chủ ngữ số nhiều → mượn trợ động từ 'do': When + do + S + V nguyên mẫu?"}, {"type": "type", "prompt": "Đổi câu sau sang câu hỏi Yes/No:\n\"My sister enjoys lying on the beach and relaxing.\"", "hint": "Bắt đầu bằng: Does your sister...", "audio": "Does your sister enjoy lying on the beach and relaxing", "answer": ["Does your sister enjoy lying on the beach and relaxing?", "Does your sister enjoy lying on the beach and relaxing"], "tip": "Hiện tại đơn ngôi 3 số ít → Does + your sister + enjoy (bỏ s) + lying...?"}, {"type": "mcq", "prompt": "Viết lại câu giữ nguyên nghĩa:\n\"How long is it since you built this stilt house?\"", "highlight": "How long is it since... = When did...", "audio": "When did you build this stilt house", "options": ["When did you build this stilt house?", "When did you built this stilt house?", "When do you build this stilt house?", "When have you built this stilt house?"], "answer": "When did you build this stilt house?", "tip": "Công thức vàng: How long is it since + S + V(quá khứ)? = When did + S + V(nguyên mẫu)? (built → build)."}]}, {"id": 5, "title": "Chặng 5: Cấu trúc câu ăn điểm (V-ing, So sánh, Lời khuyên)", "subtitle": "Tổng hợp các mẫu câu viết lại câu & dựng câu trắc nghiệm", "icon": "🏆", "color": "#ff4b4b", "questions": [{"type": "tiles", "prompt": "Viết lại câu dùng 'shouldn't':\n\"Speaking loudly inside a temple or pagoda is impolite.\"", "audio": "You shouldn't speak loudly inside a temple or pagoda", "tiles": ["You shouldn't", "speak loudly", "inside a temple", "or pagoda."], "answer": ["You shouldn't", "speak loudly", "inside a temple", "or pagoda."], "tip": "Doing sth is impolite (Làm gì là bất lịch sự) → You shouldn't + V(nguyên mẫu)."}, {"type": "mcq", "prompt": "Chọn câu đúng từ từ gợi ý:\n\"Speak English / more difficult / speak French.\"", "highlight": "V-ing làm chủ ngữ + So sánh hơn", "audio": "Speaking English is more difficult than speaking French", "options": ["Speaking English is more difficult than speaking French.", "Speak English is more difficult than speak French.", "Speaking English is difficult than speaking French.", "Speaking English is more difficult as speaking French."], "answer": "Speaking English is more difficult than speaking French.", "tip": "Động từ đứng đầu câu làm chủ ngữ phải chia V-ing (Speaking); so sánh hơn tính từ dài: more + adj + than."}, {"type": "mcq", "prompt": "Chọn câu đúng từ từ gợi ý:\n\"Sapa's terraced fields / be / among / beautiful / the world.\"", "highlight": "So sánh nhất (among the most...)", "audio": "Sapa's terraced fields are among the most beautiful in the world", "options": ["Sapa's terraced fields are among the most beautiful in the world.", "Sapa's terraced fields is among the most beautiful in the world.", "Sapa's terraced fields are among most beautiful in the world.", "Sapa's terraced fields are among the most beautiful on the world."], "answer": "Sapa's terraced fields are among the most beautiful in the world.", "tip": "fields (số nhiều) → are; so sánh nhất tính từ dài: among + the most + adj + in the world."}, {"type": "mcq", "prompt": "Chọn giới từ đúng:\n\"The Nung are known _________ their richness of traditions.\"", "highlight": "be known for + N", "audio": "The Nung are known for their richness of traditions", "options": ["for", "as", "with", "of"], "answer": "for", "tip": "be known for + N = nổi tiếng / được biết đến vì điều gì (câu 40 Đề 01)."}, {"type": "mcq", "prompt": "Chọn câu đáp lại lời mời tự nhiên nhất:\n\"Would you like to go to Sa Pa with us this Saturday?\"", "highlight": "Đáp lại lời mời Would you like...", "audio": "I'd love to, thanks", "options": ["I'd love to, thanks.", "I won't go for sure.", "Thanks. I wish you could join us.", "That sounds great. I already have plans."], "answer": "I'd love to, thanks.", "tip": "Nhận lời mời 'Would you like to + V?' → 'I'd love to, thanks.' hoặc 'Yes, I'd love to.'"}, {"type": "type", "prompt": "Chia dạng đúng của từ trong ngoặc (TRADITION):\n\"We like the _______________ songs of the Muong in Hoa Binh.\"", "hint": "Tính từ đuôi -al đứng trước danh từ 'songs'", "audio": "traditional", "answer": ["traditional"], "tip": "tradition (danh từ) → traditional (tính từ: thuộc về truyền thống)."}]}];
+const VOCAB_PAIRS = [{"en": "show respect to ancestors", "vi": "thể hiện sự kính trọng với tổ tiên"}, {"en": "lucky money", "vi": "tiền mừng tuổi / tiền lì xì"}, {"en": "be typical of", "vi": "tiêu biểu cho / đặc trưng cho"}, {"en": "martial arts", "vi": "võ thuật"}, {"en": "table manners", "vi": "phép tắc trên bàn ăn"}, {"en": "account for", "vi": "chiếm (bao nhiêu phần trăm)"}, {"en": "wet-rice cultivation", "vi": "canh tác lúa nước"}, {"en": "ethnic minorities", "vi": "các dân tộc thiểu số"}, {"en": "small in population", "vi": "có dân số ít"}, {"en": "cultural identity", "vi": "bản sắc văn hóa"}, {"en": "musical instruments", "vi": "nhạc cụ"}, {"en": "be associated with", "vi": "gắn liền với / có liên quan tới"}, {"en": "be known for", "vi": "nổi tiếng / được biết đến vì"}, {"en": "family reunion", "vi": "sự đoàn tụ / họp mặt gia đình"}, {"en": "raise cows and buffaloes", "vi": "nuôi bò và trâu"}, {"en": "for a living", "vi": "để kiếm sống"}, {"en": "festival goers", "vi": "người đi dự lễ hội"}, {"en": "overlook the lake", "vi": "nhìn ra / trông ra hồ"}, {"en": "hand out", "vi": "trao / phát"}, {"en": "get stuck", "vi": "bị mắc kẹt"}, {"en": "stand for", "vi": "tượng trưng cho / viết tắt của"}, {"en": "longevity celebration", "vi": "lễ mừng thọ"}, {"en": "wooden longhouses on stilts", "vi": "nhà dài bằng gỗ trên sàn"}, {"en": "weave clothing", "vi": "dệt vải / dệt quần áo"}, {"en": "pass on traditions", "vi": "truyền lại truyền thống"}, {"en": "lunar calendar", "vi": "âm lịch"}, {"en": "Moon Worshipping Festival", "vi": "Lễ hội Cúng Trăng"}, {"en": "communal house", "vi": "nhà rông / nhà đình chung"}];
+
+let xp = 0;
+let streak = 0;
+let hearts = 5;
+let completedLessons = new Set();
+
+let activeLesson = null;
+let qIdx = 0;
+let currentAnswer = null;
+let selectedTiles = [];
+let phase = 'answering'; // 'answering' | 'checked'
+
+function speak(text) {
+  if (!text) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'en-GB';
+  u.rate = 0.92;
+  window.speechSynthesis.speak(u);
+}
+
+function updateStats() {
+  document.getElementById('xp-val').textContent = xp;
+  document.getElementById('streak-val').textContent = streak;
+  document.getElementById('hearts-val').textContent = hearts;
+}
+
+function showTab(tabName) {
+  document.getElementById('view-path').style.display = tabName === 'path' ? 'block' : 'none';
+  document.getElementById('view-match').style.display = tabName === 'match' ? 'block' : 'none';
+  document.getElementById('view-notebook').style.display = tabName === 'notebook' ? 'block' : 'none';
+  document.getElementById('view-quiz').style.display = 'none';
+  document.getElementById('footer-bar').style.display = 'none';
+  document.getElementById('main-tabs').style.display = 'flex';
+
+  ['path', 'match', 'notebook'].forEach(t => {
+    document.getElementById('tab-' + t).classList.toggle('active', t === tabName);
+  });
+  if (tabName === 'match') initMatchGame();
+}
+
+function renderPath() {
+  const list = document.getElementById('lesson-list');
+  list.innerHTML = LESSONS.map(ls => {
+    const done = completedLessons.has(ls.id);
+    return `
+      <div class="lesson-card ${done ? 'completed' : ''}" onclick="startLesson(${ls.id})">
+        <div class="lesson-left">
+          <div class="lesson-icon" style="background:${ls.color}">${ls.icon}</div>
+          <div class="lesson-info">
+            <h3>${ls.title}</h3>
+            <p>${ls.subtitle}</p>
+          </div>
+        </div>
+        <div class="lesson-badge">${done ? '✔ Đã hoàn thành' : ls.questions.length + ' câu • +50 XP'}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+function startLesson(id) {
+  activeLesson = LESSONS.find(l => l.id === id);
+  qIdx = 0;
+  hearts = 5;
+  updateStats();
+  document.getElementById('main-tabs').style.display = 'none';
+  document.getElementById('view-path').style.display = 'none';
+  document.getElementById('view-quiz').style.display = 'block';
+  document.getElementById('footer-bar').style.display = 'block';
+  renderQuestion();
+}
+
+function exitQuiz() {
+  window.speechSynthesis.cancel();
+  showTab('path');
+  renderPath();
+}
+
+function renderQuestion() {
+  const total = activeLesson.questions.length;
+  document.getElementById('progress-fill').style.width = `${(qIdx / total) * 100}%`;
+
+  if (qIdx >= total) {
+    completedLessons.add(activeLesson.id);
+    xp += 50;
+    updateStats();
+    document.getElementById('footer-bar').style.display = 'none';
+    document.getElementById('q-stage').innerHTML = `
+      <div class="complete-box">
+        <div class="trophy">🏆</div>
+        <h2>Hoàn thành xuất sắc!</h2>
+        <p>Em đã nắm vững kiến thức <strong>${activeLesson.title}</strong>.</p>
+        <div class="xp-gain">+50 XP</div><br>
+        <button class="duo-btn" onclick="exitQuiz()">Tiếp tục lộ trình</button>
+      </div>
+    `;
+    return;
+  }
+
+  const q = activeLesson.questions[qIdx];
+  phase = 'answering';
+  currentAnswer = null;
+  selectedTiles = [];
+
+  const fb = document.getElementById('footer-bar');
+  fb.className = 'footer-bar';
+  document.getElementById('fb-msg').innerHTML = '';
+  const btn = document.getElementById('action-btn');
+  btn.textContent = 'Kiểm tra';
+  btn.className = 'duo-btn';
+  btn.disabled = true;
+
+  let html = `<div class="q-prompt">${q.prompt}</div>`;
+  if (q.highlight || q.audio) {
+    html += `
+      <div class="speech-bubble">
+        <button class="speaker-btn" onclick="speak('${q.audio.replace(/'/g, "\'")}')">🔊</button>
+        <div class="highlight-phrase">${q.highlight || 'Bấm loa để nghe cụm từ / câu'}</div>
+      </div>
+    `;
+  }
+
+  if (q.type === 'mcq') {
+    html += `<div class="mcq-grid">`;
+    q.options.forEach((opt, idx) => {
+      html += `
+        <div class="duo-choice" id="opt_${idx}" onclick="selectMCQ(${idx}, '${opt.replace(/'/g, "\'")}')">
+          <div class="choice-num">${idx + 1}</div>
+          <div>${opt}</div>
+        </div>
+      `;
+    });
+    html += `</div>`;
+  } else if (q.type === 'tiles') {
+    const shuffled = [...q.tiles].sort(() => Math.random() - 0.5);
+    window._shuffledTiles = shuffled;
+    html += `
+      <div class="answer-lines" id="answer-lines"></div>
+      <div class="tile-bank" id="tile-bank">
+        ${shuffled.map((t, i) => `<div class="word-tile" id="tile_${i}" onclick="pickTile(${i})">${t}</div>`).join('')}
+      </div>
+    `;
+  } else if (q.type === 'type') {
+    html += `
+      <input type="text" class="type-box" id="type-input" placeholder="Gõ đáp án tiếng Anh vào đây..." oninput="onTypeInput(this.value)" onkeydown="if(event.key==='Enter' && !document.getElementById('action-btn').disabled) handleFooterAction()">
+      <div class="hint-text">${q.hint || ''}</div>
+    `;
+  }
+
+  document.getElementById('q-stage').innerHTML = html;
+  if (q.audio) setTimeout(() => speak(q.audio), 200);
+}
+
+function selectMCQ(idx, val) {
+  if (phase !== 'answering') return;
+  document.querySelectorAll('.duo-choice').forEach(el => el.classList.remove('selected'));
+  document.getElementById('opt_' + idx).classList.add('selected');
+  currentAnswer = val;
+  document.getElementById('action-btn').disabled = false;
+}
+
+function pickTile(bankIdx) {
+  if (phase !== 'answering') return;
+  const word = window._shuffledTiles[bankIdx];
+  selectedTiles.push({ bankIdx, word });
+  document.getElementById('tile_' + bankIdx).classList.add('used');
+  renderAnswerTiles();
+}
+
+function removeTile(posIdx) {
+  if (phase !== 'answering') return;
+  const removed = selectedTiles.splice(posIdx, 1)[0];
+  document.getElementById('tile_' + removed.bankIdx).classList.remove('used');
+  renderAnswerTiles();
+}
+
+function renderAnswerTiles() {
+  const box = document.getElementById('answer-lines');
+  box.innerHTML = selectedTiles.map((item, idx) =>
+    `<div class="word-tile" onclick="removeTile(${idx})">${item.word}</div>`
+  ).join('');
+  document.getElementById('action-btn').disabled = selectedTiles.length === 0;
+}
+
+function onTypeInput(val) {
+  if (phase !== 'answering') return;
+  currentAnswer = val.trim();
+  document.getElementById('action-btn').disabled = currentAnswer.length === 0;
+}
+
+function cleanStr(s) {
+  return s.toLowerCase().replace(/’/g, "'").replace(/[?.!,]/g, '').replace(/\s+/g, ' ').trim();
+}
+
+function handleFooterAction() {
+  const q = activeLesson.questions[qIdx];
+  const fb = document.getElementById('footer-bar');
+  const btn = document.getElementById('action-btn');
+
+  if (phase === 'answering') {
+    phase = 'checked';
+    let isCorrect = false;
+    let displayAns = '';
+
+    if (q.type === 'mcq') {
+      isCorrect = currentAnswer === q.answer;
+      displayAns = q.answer;
+    } else if (q.type === 'tiles') {
+      const userArr = selectedTiles.map(t => t.word);
+      isCorrect = JSON.stringify(userArr) === JSON.stringify(q.answer);
+      displayAns = q.answer.join(' ');
+    } else if (q.type === 'type') {
+      const u = cleanStr(currentAnswer);
+      isCorrect = q.answer.some(a => cleanStr(a) === u);
+      displayAns = q.answer[0];
+    }
+
+    if (q.audio) speak(q.audio);
+
+    if (isCorrect) {
+      xp += 10;
+      streak++;
+      fb.className = 'footer-bar correct';
+      document.getElementById('fb-msg').innerHTML = `
+        <div class="fb-title">🎉 Tuyệt vời! Chính xác!</div>
+        <div class="fb-tip">💡 ${q.tip}</div>
+      `;
+      btn.className = 'duo-btn';
+    } else {
+      streak = 0;
+      hearts = Math.max(1, hearts - 1);
+      fb.className = 'footer-bar wrong';
+      document.getElementById('fb-msg').innerHTML = `
+        <div class="fb-title">❌ Chưa đúng rồi! Đáp án: <u>${displayAns}</u></div>
+        <div class="fb-tip">💡 ${q.tip}</div>
+      `;
+      btn.className = 'duo-btn wrong-btn';
+    }
+    updateStats();
+    btn.textContent = 'Tiếp tục';
+  } else {
+    qIdx++;
+    renderQuestion();
+  }
+}
+
+/* MATCH MADNESS MINI-GAME */
+let matchSelEn = null;
+let matchSelVi = null;
+
+function initMatchGame() {
+  matchSelEn = null;
+  matchSelVi = null;
+  const sample = [...VOCAB_PAIRS].sort(() => Math.random() - 0.5).slice(0, 6);
+  const enList = sample.map((item, idx) => ({ id: idx, text: item.en })).sort(() => Math.random() - 0.5);
+  const viList = sample.map((item, idx) => ({ id: idx, text: item.vi })).sort(() => Math.random() - 0.5);
+
+  const grid = document.getElementById('match-grid');
+  let html = '';
+  for (let i = 0; i < 6; i++) {
+    html += `
+      <div class="match-card" id="m_en_${enList[i].id}" onclick="pickMatch('en', ${enList[i].id}, '${enList[i].text.replace(/'/g, "\'")}')">${enList[i].text}</div>
+      <div class="match-card" id="m_vi_${viList[i].id}" onclick="pickMatch('vi', ${viList[i].id}, '')">${viList[i].text}</div>
+    `;
+  }
+  grid.innerHTML = html;
+}
+
+function pickMatch(lang, id, enText) {
+  if (lang === 'en') {
+    speak(enText);
+    if (matchSelEn !== null) document.getElementById('m_en_' + matchSelEn).classList.remove('selected');
+    matchSelEn = id;
+    document.getElementById('m_en_' + id).classList.add('selected');
+  } else {
+    if (matchSelVi !== null) document.getElementById('m_vi_' + matchSelVi).classList.remove('selected');
+    matchSelVi = id;
+    document.getElementById('m_vi_' + id).classList.add('selected');
+  }
+
+  if (matchSelEn !== null && matchSelVi !== null) {
+    const elEn = document.getElementById('m_en_' + matchSelEn);
+    const elVi = document.getElementById('m_vi_' + matchSelVi);
+    if (matchSelEn === matchSelVi) {
+      elEn.className = 'match-card matched';
+      elVi.className = 'match-card matched';
+      xp += 5;
+      streak++;
+      updateStats();
+    } else {
+      elEn.classList.add('error');
+      elVi.classList.add('error');
+      streak = 0;
+      updateStats();
+      setTimeout(() => {
+        elEn.classList.remove('selected', 'error');
+        elVi.classList.remove('selected', 'error');
+      }, 450);
+    }
+    matchSelEn = null;
+    matchSelVi = null;
+  }
+}
+
+/* NOTEBOOK RENDER */
+function renderNotebook() {
+  const tbl = document.getElementById('vocab-table');
+  VOCAB_PAIRS.forEach(p => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><button class="mini-audio" onclick="speak('${p.en.replace(/'/g, "\'")}')">🔊</button></td>
+      <td><strong>${p.en}</strong></td>
+      <td>${p.vi}</td>
+    `;
+    tbl.appendChild(tr);
+  });
+}
+
+renderPath();
+renderNotebook();
+</script>
+</body>
+</html>

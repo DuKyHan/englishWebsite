@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ôn Tập Nghe & Game Duolingo Từ Vựng - Tiếng Anh 8</title>
+<style>
+  :root {
+    --primary: #1a365d;
+    --secondary: #2b6cb0;
+    --duo-green: #58cc02;
+    --duo-green-dark: #46a302;
+    --duo-blue: #1cb0f6;
+    --duo-blue-dark: #1899d6;
+    --duo-yellow: #ffc800;
+    --duo-red: #ff4b4b;
+    --duo-red-dark: #ea2b2b;
+    --bg: #f4f7fa;
+    --card: #ffffff;
+    --text: #2d3748;
+    --border: #e2e8f0;
+  }
+  * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+  body { background: var(--bg); color: var(--text); margin: 0; padding: 16px; line-height: 1.6; }
+  .container { max-width: 960px; margin: 0 auto; }
+  header {
+    background: linear-gradient(135deg, #1a365d, #2b6cb0);
+    color: white; padding: 24px 20px; border-radius: 16px; text-align: center;
+    box-shadow: 0 6px 18px rgba(26,54,93,0.18); margin-bottom: 20px;
+  }
+  header h1 { margin: 0 0 6px; font-size: 1.65rem; }
+  header p { margin: 0; opacity: 0.92; font-size: 1rem; }
+
+  /* Navigation Tabs */
+  .tabs { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+  .tab-btn {
+    flex: 1; min-width: 240px; padding: 14px 16px; border: 2px solid #cbd5e0; border-bottom-width: 4px;
+    border-radius: 14px; background: white; color: var(--primary); font-weight: 800;
+    font-size: 1rem; cursor: pointer; transition: 0.15s;
+  }
+  .tab-btn.active {
+    background: var(--duo-blue); color: white; border-color: var(--duo-blue-dark);
+  }
+  .section { display: none; }
+  .section.active { display: block; }
+
+  .card {
+    background: var(--card); border-radius: 16px; padding: 22px 24px; margin-bottom: 20px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.05); border: 1px solid var(--border);
+  }
+  h2 { color: var(--primary); border-bottom: 2px solid #edf2f7; padding-bottom: 8px; margin-top: 0; font-size: 1.25rem; }
+
+  /* Audio Player Bar (Web Speech API) */
+  .audio-player {
+    background: linear-gradient(to right, #ebf8ff, #e6fffa);
+    border: 2px solid #bee3f8; border-radius: 14px; padding: 16px 20px; margin-bottom: 20px;
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+  }
+  .audio-info { display: flex; align-items: center; gap: 12px; }
+  .audio-icon {
+    width: 46px; height: 46px; border-radius: 50%; background: var(--secondary); color: white;
+    display: flex; align-items: center; justify-content: center; font-size: 1.4rem;
+  }
+  .audio-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .btn-audio {
+    padding: 9px 15px; border: none; border-bottom: 3px solid rgba(0,0,0,0.2); border-radius: 10px;
+    font-weight: 700; cursor: pointer; font-size: 0.92rem; transition: 0.15s; color: white;
+  }
+  .btn-play { background: var(--duo-green); }
+  .btn-play:hover { background: var(--duo-green-dark); }
+  .btn-pause { background: #ed8936; }
+  .btn-stop { background: #e53e3e; }
+  select.speed-sel {
+    padding: 8px 10px; border-radius: 10px; border: 2px solid #cbd5e0; font-weight: 700; color: var(--primary);
+  }
+
+  /* Listening Script Box */
+  .script-toggle-bar { display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+  .passage-box {
+    background: #f8fafc; border-left: 5px solid var(--secondary); padding: 16px 20px;
+    border-radius: 10px; font-size: 1.04rem; line-height: 1.75; margin-bottom: 16px;
+  }
+  .passage-box.hidden { display: none; }
+  .vi-trans {
+    display: none; background: #fffbeb; border-left: 5px solid var(--duo-yellow);
+    padding: 14px 18px; border-radius: 10px; font-size: 0.98rem; color: #744210; margin-bottom: 16px;
+  }
+
+  /* Duolingo Game Styles */
+  .duo-card {
+    border: 2px solid #e2e8f0; border-radius: 18px; padding: 22px; background: #ffffff;
+    margin-bottom: 22px; position: relative;
+  }
+  .duo-header {
+    display: flex; justify-content: space-between; align-items: center; gap: 14px; margin-bottom: 16px;
+  }
+  .duo-progress-wrap {
+    flex: 1; height: 16px; background: #e5e5e5; border-radius: 99px; overflow: hidden;
+  }
+  .duo-progress-bar {
+    height: 100%; width: 0%; background: var(--duo-green); border-radius: 99px;
+    transition: width 0.35s ease;
+  }
+  .duo-stats { display: flex; gap: 14px; font-weight: 800; font-size: 1rem; }
+  .stat-xp { color: #d69e2e; }
+  .stat-streak { color: #dd6b20; }
+  .duo-badge {
+    display: inline-block; background: #e6fffa; color: #234e52; font-weight: 800;
+    font-size: 0.82rem; padding: 4px 10px; border-radius: 8px; text-transform: uppercase;
+    letter-spacing: 0.5px; margin-bottom: 8px;
+  }
+  .duo-prompt { font-size: 1.2rem; font-weight: 800; color: #1a202c; margin: 4px 0 16px; }
+  .duo-source-box {
+    display: flex; align-items: center; gap: 12px; background: #f7fafc; border: 2px solid #e2e8f0;
+    padding: 12px 16px; border-radius: 14px; margin-bottom: 18px; font-size: 1.08rem; font-weight: 600;
+  }
+  .speak-mini {
+    background: var(--duo-blue); color: white; border: none; border-bottom: 3px solid var(--duo-blue-dark);
+    border-radius: 10px; width: 38px; height: 38px; font-size: 1.1rem; cursor: pointer; flex-shrink: 0;
+  }
+
+  /* Answer zone (Word Bank) */
+  .answer-line {
+    min-height: 58px; border-top: 2px solid #e2e8f0; border-bottom: 2px solid #e2e8f0;
+    padding: 8px 4px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 18px;
+  }
+  .word-bank {
+    display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; min-height: 54px; margin-bottom: 16px;
+  }
+  .word-tile {
+    background: white; border: 2px solid #cbd5e0; border-bottom-width: 4px; border-radius: 12px;
+    padding: 9px 15px; font-size: 1rem; font-weight: 700; color: #2d3748; cursor: pointer;
+    user-select: none; transition: transform 0.1s, background 0.15s;
+  }
+  .word-tile:hover { background: #edf2f7; }
+  .word-tile:active { transform: translateY(2px); border-bottom-width: 2px; }
+  .word-tile.used { background: #e2e8f0; color: transparent; border-color: #e2e8f0; pointer-events: none; }
+
+  /* Multiple Choice Tiles in Duolingo */
+  .mc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .mc-tile {
+    background: white; border: 2px solid #cbd5e0; border-bottom-width: 4px; border-radius: 14px;
+    padding: 14px 16px; font-size: 1.02rem; font-weight: 700; text-align: left; cursor: pointer;
+    transition: 0.15s;
+  }
+  .mc-tile:hover { background: #f7fafc; }
+  .mc-tile.selected { border-color: var(--duo-blue); background: #ebf8ff; color: var(--primary); }
+
+  /* Duolingo Bottom Feedback Banner */
+  .duo-footer {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+    padding-top: 10px;
+  }
+  .duo-btn-main {
+    padding: 12px 26px; border: none; border-bottom: 4px solid var(--duo-green-dark); border-radius: 14px;
+    background: var(--duo-green); color: white; font-weight: 800; font-size: 1rem;
+    text-transform: uppercase; letter-spacing: 0.6px; cursor: pointer; margin-left: auto;
+  }
+  .duo-btn-main:hover { filter: brightness(1.04); }
+  .duo-btn-next { background: var(--duo-blue); border-bottom-color: var(--duo-blue-dark); }
+  .duo-feedback-msg {
+    width: 100%; padding: 14px 18px; border-radius: 12px; font-weight: 700; display: none; margin-top: 12px;
+  }
+  .duo-feedback-msg.ok { display: block; background: #d7ffb8; color: #3b7a00; }
+  .duo-feedback-msg.err { display: block; background: #ffdfe0; color: #b91c1c; }
+
+  /* Standard Exercises Table & Blanks */
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+  th { background: var(--secondary); color: white; padding: 10px; text-align: left; }
+  th.center, td.center { text-align: center; width: 68px; }
+  td { padding: 10px; border-bottom: 1px solid #e2e8f0; }
+  tr:nth-child(even) { background: #f8fafc; }
+  .tf-radio { transform: scale(1.25); cursor: pointer; }
+  .fill-item { margin-bottom: 12px; font-size: 1.02rem; }
+  input[type="text"].blank-input {
+    border: none; border-bottom: 2px solid var(--secondary); background: #f7fafc;
+    padding: 4px 8px; font-size: 1rem; color: var(--primary); font-weight: 700;
+    width: 170px; text-align: center; border-radius: 4px 4px 0 0; outline: none;
+  }
+  .feedback { display: inline-block; margin-left: 8px; font-weight: 700; font-size: 0.9rem; padding: 2px 8px; border-radius: 6px; }
+  .correct { background: #c6f6d5; color: #22543d; }
+  .wrong { background: #fed7d7; color: #742a2a; }
+  .btn-std {
+    padding: 10px 18px; border: none; border-bottom: 3px solid rgba(0,0,0,0.2); border-radius: 10px;
+    font-weight: 700; cursor: pointer; font-size: 0.95rem;
+  }
+  .score-banner {
+    display: none; margin-top: 12px; padding: 12px 16px; border-radius: 10px;
+    background: #fefcbf; color: #744210; font-weight: 800;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>🎧 LUYỆN NGHE & GAME TỪ VỰNG DỊCH BÀI (TIẾNG ANH 8)</h1>
+    <p>Nghe giọng đọc chuẩn trực tiếp • Chơi game kiểu Duolingo • Làm bài tập True/False & Điền từ</p>
+  </header>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('part1', this)">📘 Part 1: Ethnic Minority Children (Tracks 24-25)</button>
+    <button class="tab-btn" onclick="switchTab('part2', this)">🏮 Part 2: The Ok Om Bok Festival (Tracks 30-31)</button>
+  </div>
+
+  <!-- ==================== PART 1 ==================== -->
+  <div id="part1" class="section active">
+    <div class="card">
+      <h2>1. Trình phát bài nghe & Bài đọc (Tracks 24 + 25)</h2>
+      <div class="audio-player">
+        <div class="audio-info">
+          <div class="audio-icon">🔊</div>
+          <div>
+            <strong>Audio: Life of Ethnic Minority Children</strong><br>
+            <span style="font-size:0.9rem; color:#4a5568;">Bấm Phát để nghe giọng đọc tiếng Anh trực tiếp</span>
+          </div>
+        </div>
+        <div class="audio-controls">
+          <button class="btn-audio btn-play" onclick="playPassage(1)">▶ Phát bài nghe</button>
+          <button class="btn-audio btn-pause" onclick="pauseSpeech()">⏸ Tạm dừng</button>
+          <button class="btn-audio btn-stop" onclick="stopSpeech()">⏹ Dừng</button>
+          <select id="rate1" class="speed-sel" title="Tốc độ đọc">
+            <option value="0.75">0.75x (Chậm)</option>
+            <option value="0.92" selected>1.0x (Chuẩn)</option>
+            <option value="1.15">1.15x (Nhanh)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="script-toggle-bar">
+        <button class="btn-std" style="background:#edf2f7; color:#1a365d;" onclick="toggleBox('script1')">👁 Ẩn / Hiện lời bài nghe (English)</button>
+        <button class="btn-std" style="background:#fefcbf; color:#744210;" onclick="toggleBox('trans1')">🇻🇳 Hiện / Ẩn bản dịch tiếng Việt</button>
+      </div>
+
+      <div id="script1" class="passage-box">
+        <strong>Life of Ethnic Minority Children</strong><br>
+        Ethnic minority children might live a life different from that of most Kinh children. They spend some of their time helping their parents inside and outside the house. They learn to work from an early age, usually at six. Girls help look after the house, care for smaller children, weave clothing, and prepare food. Boys learn to do what their fathers do. They grow crops, raise the family’s livestock, and catch fish.<br><br>
+        In the evening, the family often gathers round the open fire. Children listen to stories or legends of heroes from their grandparents. They also listen to adults talk about their work. This is how the elders pass on traditions and knowledge to their children.<br><br>
+        Nowadays, more and more minority children are going to school. There, they meet children from other ethnic groups. They play new games and learn new things.
+      </div>
+
+      <div id="trans1" class="vi-trans">
+        <strong>Bản dịch tham khảo:</strong><br>
+        Trẻ em dân tộc thiểu số có thể có cuộc sống khác với hầu hết trẻ em người Kinh. Các em dành một phần thời gian để giúp đỡ cha mẹ công việc trong nhà và ngoài trời. Các em học cách làm việc từ khi còn nhỏ, thường là lúc sáu tuổi. Các bé gái giúp trông nhà, chăm sóc các em nhỏ, dệt quần áo và chuẩn bị thức ăn. Các bé trai học làm những việc mà cha mình làm. Các em trồng trọt, chăn nuôi gia súc của gia đình và bắt cá.<br>
+        Vào buổi tối, gia đình thường quây quần bên bếp lửa. Trẻ em nghe ông bà kể những câu chuyện hoặc truyền thuyết về các vị anh hùng. Các em cũng nghe người lớn nói về công việc của họ. Đây là cách người lớn tuổi truyền lại truyền thống và kiến thức cho con cháu.<br>
+        Ngày nay, ngày càng có nhiều trẻ em dân tộc thiểu số được đến trường. Ở đó, các em gặp gỡ bạn bè từ các dân tộc khác, chơi những trò chơi mới và học những điều mới mẻ.
+      </div>
+    </div>
+
+    <!-- DUOLINGO GAME PART 1 -->
+    <div class="duo-card">
+      <h2>2. 🎮 Game Luyện Từ Vựng & Dịch Bài (Kiểu Duolingo)</h2>
+      <div class="duo-header">
+        <div class="duo-progress-wrap"><div id="duo1-bar" class="duo-progress-bar"></div></div>
+        <div class="duo-stats">
+          <span class="stat-xp">⚡ <span id="duo1-xp">0</span> XP</span>
+          <span class="stat-streak">🔥 <span id="duo1-streak">0</span></span>
+        </div>
+      </div>
+      <div id="duo1-stage"></div>
+    </div>
+
+    <!-- LISTENING / READING TASKS PART 1 -->
+    <div class="card">
+      <h2>3. Bài tập kiểm tra mức độ hiểu bài (True / False & Điền từ)</h2>
+      <p><strong>Task 1. Decide whether the statements are True (T) or False (F):</strong></p>
+      <table>
+        <thead><tr><th>No.</th><th>Statements</th><th class="center">T</th><th class="center">F</th><th>Result</th></tr></thead>
+        <tbody id="p1-tf-body"></tbody>
+      </table>
+
+      <p style="margin-top:20px;"><strong>Task 2. Fill in each blank with NO MORE THAN TWO WORDS:</strong></p>
+      <div id="p1-fill-body"></div>
+
+      <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn-std" style="background:var(--duo-green); color:white;" onclick="checkPart1()">✔ Chấm điểm bài tập Part 1</button>
+        <button class="btn-std" style="background:#e2e8f0;" onclick="resetPart1()">↻ Làm lại</button>
+      </div>
+      <div id="score1" class="score-banner"></div>
+    </div>
+  </div>
+
+  <!-- ==================== PART 2 ==================== -->
+  <div id="part2" class="section">
+    <div class="card">
+      <h2>1. Trình phát bài nghe & Bài đọc (Tracks 30 + 31)</h2>
+      <div class="audio-player">
+        <div class="audio-info">
+          <div class="audio-icon">🔊</div>
+          <div>
+            <strong>Audio: The Ok Om Bok Festival</strong><br>
+            <span style="font-size:0.9rem; color:#4a5568;">Bấm Phát để nghe giọng đọc tiếng Anh trực tiếp</span>
+          </div>
+        </div>
+        <div class="audio-controls">
+          <button class="btn-audio btn-play" onclick="playPassage(2)">▶ Phát bài nghe</button>
+          <button class="btn-audio btn-pause" onclick="pauseSpeech()">⏸ Tạm dừng</button>
+          <button class="btn-audio btn-stop" onclick="stopSpeech()">⏹ Dừng</button>
+          <select id="rate2" class="speed-sel" title="Tốc độ đọc">
+            <option value="0.75">0.75x (Chậm)</option>
+            <option value="0.92" selected>1.0x (Chuẩn)</option>
+            <option value="1.15">1.15x (Nhanh)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="script-toggle-bar">
+        <button class="btn-std" style="background:#edf2f7; color:#1a365d;" onclick="toggleBox('script2')">👁 Ẩn / Hiện lời bài nghe (English)</button>
+        <button class="btn-std" style="background:#fefcbf; color:#744210;" onclick="toggleBox('trans2')">🇻🇳 Hiện / Ẩn bản dịch tiếng Việt</button>
+      </div>
+
+      <div id="script2" class="passage-box">
+        <strong>The Ok Om Bok Festival</strong><br>
+        Let's go to the Mekong Delta and join the Ok Om Bok Festival of the Khmer people. It is also called the Moon Worshipping Festival. Traditionally, the Khmers use the festival to thank the Moon God for giving them a good harvest. It also marks the end of the year of the Khmer calendar.<br><br>
+        Ok Om Bok occurs in mid-October according to the lunar calendar. When the moon is at its highest position, the monks and the elders offer young rice and fruits to the Moon God. Then, they take some young rice to feed children and ask them about their wishes. People sing and dance in the moonlight. Visitors can participate in games, watch traditional fashion shows and see flying lantern contests. The next day, villagers organise the Ngo Boat Race. This is a boat race that attracts many tourists.<br><br>
+        Here is some advice to tourists at the Ok Om Bok Festival. They should not wear shorts or sleeveless shirts when attending the religious ceremony. And don't litter the temple grounds.
+      </div>
+
+      <div id="trans2" class="vi-trans">
+        <strong>Bản dịch tham khảo:</strong><br>
+        Hãy cùng đến Đồng bằng sông Cửu Long và tham gia Lễ hội Ok Om Bok của người Khmer. Lễ hội này còn được gọi là Lễ cúng Trăng. Theo truyền thống, người Khmer tổ chức lễ hội để tạ ơn Thần Mặt Trăng đã ban cho họ một vụ mùa bội thu. Lễ hội cũng đánh dấu sự kết thúc một năm theo lịch của người Khmer.<br>
+        Ok Om Bok diễn ra vào giữa tháng Mười Âm lịch. Khi mặt trăng lên đến vị trí cao nhất, các nhà sư và người lớn tuổi dâng cốm dẹp và trái cây lên Thần Mặt Trăng. Sau đó, họ lấy một ít cốm đút cho trẻ em và hỏi về những điều ước của chúng. Mọi người ca hát và nhảy múa dưới ánh trăng. Du khách có thể tham gia các trò chơi, xem trình diễn thời trang truyền thống và xem thi thả đèn trời. Ngày hôm sau, dân làng tổ chức Đua ghe Ngo. Đây là cuộc đua thuyền thu hút rất nhiều khách du lịch.<br>
+        Dưới đây là một số lời khuyên dành cho du khách tại Lễ hội Ok Om Bok: Không nên mặc quần đùi hoặc áo sát nách khi tham dự nghi lễ tôn giáo. Và đừng xả rác trong khuôn viên chùa.
+      </div>
+    </div>
+
+    <!-- DUOLINGO GAME PART 2 -->
+    <div class="duo-card">
+      <h2>2. 🎮 Game Luyện Từ Vựng & Dịch Bài (Kiểu Duolingo)</h2>
+      <div class="duo-header">
+        <div class="duo-progress-wrap"><div id="duo2-bar" class="duo-progress-bar"></div></div>
+        <div class="duo-stats">
+          <span class="stat-xp">⚡ <span id="duo2-xp">0</span> XP</span>
+          <span class="stat-streak">🔥 <span id="duo2-streak">0</span></span>
+        </div>
+      </div>
+      <div id="duo2-stage"></div>
+    </div>
+
+    <!-- LISTENING / READING TASKS PART 2 -->
+    <div class="card">
+      <h2>3. Bài tập kiểm tra mức độ hiểu bài (True / False & Điền từ)</h2>
+      <p><strong>Task 3. Decide whether the statements are True (T) or False (F):</strong></p>
+      <table>
+        <thead><tr><th>No.</th><th>Statements</th><th class="center">T</th><th class="center">F</th><th>Result</th></tr></thead>
+        <tbody id="p2-tf-body"></tbody>
+      </table>
+
+      <p style="margin-top:20px;"><strong>Task 4. Complete the summary table with NO MORE THAN TWO WORDS:</strong></p>
+      <table>
+        <thead><tr><th style="width:26%">Aspects</th><th>Key Information</th></tr></thead>
+        <tbody id="p2-fill-body"></tbody>
+      </table>
+
+      <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn-std" style="background:var(--duo-green); color:white;" onclick="checkPart2()">✔ Chấm điểm bài tập Part 2</button>
+        <button class="btn-std" style="background:#e2e8f0;" onclick="resetPart2()">↻ Làm lại</button>
+      </div>
+      <div id="score2" class="score-banner"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ================= TEXT TO SPEECH (WEB SPEECH API) =================
+const passagesText = {
+  1: `Ethnic minority children might live a life different from that of most Kinh children. They spend some of their time helping their parents inside and outside the house. They learn to work from an early age, usually at six. Girls help look after the house, care for smaller children, weave clothing, and prepare food. Boys learn to do what their fathers do. They grow crops, raise the family's livestock, and catch fish. In the evening, the family often gathers round the open fire. Children listen to stories or legends of heroes from their grandparents. They also listen to adults talk about their work. This is how the elders pass on traditions and knowledge to their children. Nowadays, more and more minority children are going to school. There, they meet children from other ethnic groups. They play new games and learn new things.`,
+  2: `Let's go to the Mekong Delta and join the Ok Om Bok Festival of the Khmer people. It is also called the Moon Worshipping Festival. Traditionally, the Khmers use the festival to thank the Moon God for giving them a good harvest. It also marks the end of the year of the Khmer calendar. Ok Om Bok occurs in mid-October according to the lunar calendar. When the moon is at its highest position, the monks and the elders offer young rice and fruits to the Moon God. Then, they take some young rice to feed children and ask them about their wishes. People sing and dance in the moonlight. Visitors can participate in games, watch traditional fashion shows and see flying lantern contests. The next day, villagers organise the Ngo Boat Race. This is a boat race that attracts many tourists. Here is some advice to tourists at the Ok Om Bok Festival. They should not wear shorts or sleeveless shirts when attending the religious ceremony. And don't litter the temple grounds.`
+};
+
+function speakText(text, rate = 0.95) {
+  if (!('speechSynthesis' in window)) {
+    alert("Trình duyệt của bạn chưa hỗ trợ đọc giọng nói tự động. Hãy mở bằng Chrome hoặc Edge nhé!");
+    return;
+  }
+  window.speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = 'en-US';
+  utter.rate = rate;
+  const voices = window.speechSynthesis.getVoices();
+  const enVoice = voices.find(v => v.lang.includes('en-US') || v.lang.includes('en-GB'));
+  if (enVoice) utter.voice = enVoice;
+  window.speechSynthesis.speak(utter);
+}
+
+function playPassage(num) {
+  const rate = parseFloat(document.getElementById(`rate${num}`).value);
+  speakText(passagesText[num], rate);
+}
+function pauseSpeech() {
+  if (window.speechSynthesis.speaking) {
+    window.speechSynthesis.paused ? window.speechSynthesis.resume() : window.speechSynthesis.pause();
+  }
+}
+function stopSpeech() {
+  window.speechSynthesis.cancel();
+}
+
+function toggleBox(id) {
+  const el = document.getElementById(id);
+  el.style.display = (el.style.display === 'none' || getComputedStyle(el).display === 'none') ? 'block' : 'none';
+}
+
+function switchTab(id, btn) {
+  stopSpeech();
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ================= DUOLINGO GAME ENGINE =================
+const duoQuests = {
+  1: [
+    {
+      type: "vocab",
+      badge: "Từ vựng cốt lõi • 1/8",
+      prompt: "Chọn nghĩa tiếng Việt đúng của cụm từ sau:",
+      source: "weave clothing",
+      speak: "weave clothing",
+      options: ["Dệt quần áo / dệt vải", "Chăn nuôi gia súc", "Kể truyền thuyết", "Trồng cây lương thực"],
+      answer: "Dệt quần áo / dệt vải"
+    },
+    {
+      type: "vocab",
+      badge: "Từ vựng cốt lõi • 2/8",
+      prompt: "Cụm từ 'raise the family's livestock' có nghĩa là gì?",
+      source: "raise the family's livestock",
+      speak: "raise the family's livestock",
+      options: ["Chăn nuôi gia súc của gia đình", "Trông nom nhà cửa", "Chăm sóc các em nhỏ", "Đánh bắt cá ngoài suối"],
+      answer: "Chăn nuôi gia súc của gia đình"
+    },
+    {
+      type: "tiles",
+      badge: "Ghép thẻ dịch câu (Anh → Việt) • 3/8",
+      prompt: "Sắp xếp các thẻ từ để dịch câu sau sang tiếng Việt:",
+      source: "They learn to work from an early age, usually at six.",
+      speak: "They learn to work from an early age, usually at six.",
+      target: ["Họ", "học cách", "làm việc", "từ khi còn nhỏ,", "thường là", "lúc sáu tuổi."],
+      distractors: ["đi học", "mười tuổi.", "buổi tối"]
+    },
+    {
+      type: "tiles",
+      badge: "Ghép thẻ dịch câu (Việt → Anh) • 4/8",
+      prompt: "Dịch câu sau sang tiếng Anh bằng cách chọn các thẻ từ:",
+      source: "Các bé gái giúp trông nhà và chuẩn bị thức ăn.",
+      speak: "Girls help look after the house and prepare food.",
+      target: ["Girls", "help", "look after", "the house", "and", "prepare food."],
+      distractors: ["Boys", "catch fish", "open fire"]
+    },
+    {
+      type: "vocab",
+      badge: "Từ vựng cốt lõi • 5/8",
+      prompt: "Chọn nghĩa đúng của cụm 'pass on traditions and knowledge':",
+      source: "pass on traditions and knowledge",
+      speak: "pass on traditions and knowledge",
+      options: ["Truyền lại truyền thống và kiến thức", "Học các trò chơi dân gian", "Quây quần bên bếp lửa", "Gặp gỡ các dân tộc khác"],
+      answer: "Truyền lại truyền thống và kiến thức"
+    },
+    {
+      type: "tiles",
+      badge: "Ghép thẻ dịch câu (Anh → Việt) • 6/8",
+      prompt: "Dịch câu sau sang tiếng Việt:",
+      source: "In the evening, the family often gathers round the open fire.",
+      speak: "In the evening, the family often gathers round the open fire.",
+      target: ["Vào buổi tối,", "gia đình", "thường", "quây quần", "bên bếp lửa."],
+      distractors: ["Vào buổi sáng,", "ngoài cánh đồng.", "trên trường học."]
+    },
+    {
+      type: "tiles",
+      badge: "Ghép thẻ dịch câu (Việt → Anh) • 7/8",
+      prompt: "Dịch câu sau sang tiếng Anh:",
+      source: "Trẻ em nghe những truyền thuyết về các anh hùng từ ông bà.",
+      speak: "Children listen to legends of heroes from their grandparents.",
+      target: ["Children", "listen to", "legends of heroes", "from", "their grandparents."],
+      distractors: ["stories", "adults", "new games"]
+    },
+    {
+      type: "tiles",
+      badge: "Ghép thẻ dịch câu (Anh → Việt) • 8/8",
+      prompt: "Hoàn thành câu dịch cuối cùng của Part 1:",
+      source: "Nowadays, more and more minority children are going to school.",
+      speak: "Nowadays, more and more minority children are going to school.",
+      target: ["Ngày nay,", "ngày càng nhiều", "trẻ em dân tộc thiểu số", "đang được đến trường."],
+      distractors: ["ngày càng ít", "ở lại trên rẫy.", "trẻ em người Kinh"]
+    }
+  ],
+  2: [
+    {
+      type: "vocab",
+      badge: "Từ vựng cốt lõi • 1/8",
+      prompt: "Chọn nghĩa tiếng Việt đúng của 'Moon Worshipping Festival':",
+      source: "Moon Worshipping Festival",
+      speak: "Moon Worshipping Festival",
+      options: ["Lễ cúng Trăng", "Lễ hội Đua ghe Ngo", "Lễ hội Thả đèn trời", "Lễ mừng năm mới"],
+      answer: "Lễ cúng Trăng"
+    },
+    {
+      type: "vocab",
+      badge: "Từ vựng cốt lõi • 2/8",
+      prompt: "Cụm từ 'offer young rice and fruits' có nghĩa là gì?",
+      source: "offer young rice and fruits",
+      speak: "offer young rice and fruits",
+      options: ["Dâng cốm dẹp và trái cây", "Ăn bánh cốm và uống trà", "Mua hoa quả ở chợ nổi", "Trồng lúa nếp và cây ăn trái"],
+      answer: "Dâng cốm dẹp và trái cây"
+    },
+    {
+      type: "tiles",
+      badge: "Ghép thẻ dịch câu (Anh → Việt) • 3/8",
+      prompt: "Dịch câu sau sang tiếng Việt:",
+      source: "Traditionally, the Khmers use the festival to thank the Moon God for giving them a good harvest.",
+      speak: "Traditionally, the Khmers use the festival to thank the Moon God for giving them a good harvest.",
+      target: ["Theo truyền thống,", "người Khmer", "tổ chức lễ hội", "để tạ ơn Thần Mặt Trăng", "vì một vụ mùa bội thu."],
+      distractors: ["để cầu mưa thuận gió hòa.", "vào đầu năm mới.", "người Kinh"]
+    },
+    {
+      type: "tiles",
+      badge: "Ghép thẻ dịch câu (Việt → Anh) • 4/8",
+      prompt: "Dịch câu sau sang tiếng Anh:",
+      source: "Nó cũng đánh dấu sự kết thúc năm của lịch người Khmer.",
+      speak: "It also marks the end of the year of the Khmer calendar.",
+      target: ["It also marks", "the end", "of the year", "of the Khmer calendar."],
+      distractors: ["the beginning", "lunar calendar", "harvest"]
+    },
+    {
+      type: "vocab",
+      badge: "Từ vựng cốt lõi • 5/8",
+      prompt: "Cụm từ 'sleeveless shirts' trong lời khuyên cho du khách nghĩa là gì?",
+      source: "sleeveless shirts",
+      speak: "sleeveless shirts",
+      options: ["Áo sát nách / áo không tay", "Quần đùi ngắn", "Trang phục truyền thống", "Áo khoác dài tay"],
+      answer: "Áo sát nách / áo không tay"
+    },
+    {
+      type: "tiles",
+      badge: "Ghép thẻ dịch câu (Anh → Việt) • 6/8",
+      prompt: "Dịch câu sau sang tiếng Việt:",
+      source: "Visitors can participate in games, watch traditional fashion shows and see flying lantern contests.",
+      speak: "Visitors can participate in games, watch traditional fashion shows and see flying lantern contests.",
+      target: ["Du khách", "có thể tham gia trò chơi,", "xem trình diễn thời trang truyền thống", "và xem thi thả đèn trời."],
+      distractors: ["đua ghe Ngo", "dâng cốm dẹp", "hát dưới ánh trăng."]
+    },
+    {
+      type: "tiles",
+      badge: "Ghép thẻ dịch câu (Việt → Anh) • 7/8",
+      prompt: "Dịch câu sau sang tiếng Anh:",
+      source: "Ngày hôm sau, dân làng tổ chức Cuộc đua ghe Ngo.",
+      speak: "The next day, villagers organise the Ngo Boat Race.",
+      target: ["The next day,", "villagers", "organise", "the Ngo Boat Race."],
+      distractors: ["On the night,", "tourists", "lantern contests."]
+    },
+    {
+      type: "tiles",
+      badge: "Ghép thẻ dịch câu (Anh → Việt) • 8/8",
+      prompt: "Dịch lời khuyên cuối bài sang tiếng Việt:",
+      source: "They should not wear shorts or sleeveless shirts when attending the religious ceremony.",
+      speak: "They should not wear shorts or sleeveless shirts when attending the religious ceremony.",
+      target: ["Họ không nên mặc", "quần đùi hoặc áo sát nách", "khi tham dự", "nghi lễ tôn giáo."],
+      distractors: ["được phép mặc", "khuôn viên chùa.", "mũ nón"]
+    }
+  ]
+};
+
+const duoState = {
+  1: { idx: 0, xp: 0, streak: 0, selectedMc: null, chosenTiles: [], checked: false },
+  2: { idx: 0, xp: 0, streak: 0, selectedMc: null, chosenTiles: [], checked: false }
+};
+
+function shuffle(arr) {
+  return [...arr].sort(() => Math.random() - 0.5);
+}
+
+function renderDuo(part) {
+  const st = duoState[part];
+  const list = duoQuests[part];
+  const stage = document.getElementById(`duo${part}-stage`);
+  document.getElementById(`duo${part}-xp`).textContent = st.xp;
+  document.getElementById(`duo${part}-streak`).textContent = st.streak;
+  document.getElementById(`duo${part}-bar`).style.width = `${(st.idx / list.length) * 100}%`;
+
+  if (st.idx >= list.length) {
+    stage.innerHTML = `
+      <div style="text-align:center; padding:24px 12px;">
+        <div style="font-size:3rem;">🏆</div>
+        <h3 style="color:var(--duo-green-dark); font-size:1.4rem; margin:8px 0;">Tuyệt vời! Em đã hoàn thành 100% thử thách từ vựng & dịch bài!</h3>
+        <p style="font-size:1.05rem;">Tổng điểm đạt được: <strong>${st.xp} XP</strong> • Chuỗi đúng liên tiếp cao nhất: <strong>${st.streak} 🔥</strong></p>
+        <button class="duo-btn-main" onclick="restartDuo(${part})">↻ Chơi lại từ đầu</button>
+      </div>`;
+    return;
+  }
+
+  const q = list[st.idx];
+  st.selectedMc = null;
+  st.chosenTiles = [];
+  st.checked = false;
+
+  let interactiveHTML = "";
+  if (q.type === "vocab") {
+    const opts = shuffle(q.options);
+    interactiveHTML = `<div class="mc-grid" id="duo${part}-mc">
+      ${opts.map((o, i) => `<button class="mc-tile" onclick="selectMc(${part}, this, '${o.replace(/'/g, "\'")}')">${i+1}. ${o}</button>`).join("")}
+    </div>`;
+  } else {
+    const allTiles = shuffle([...q.target, ...q.distractors]);
+    interactiveHTML = `
+      <div class="answer-line" id="duo${part}-ans-line"><span style="color:#a0aec0; font-size:0.95rem;">Bấm vào các thẻ từ bên dưới để ghép câu...</span></div>
+      <div class="word-bank" id="duo${part}-bank">
+        ${allTiles.map((t, i) => `<button class="word-tile" id="tile-${part}-${i}" data-word="${t.replace(/"/g, '&quot;')}" onclick="pickTile(${part}, ${i})">${t}</button>`).join("")}
+      </div>`;
+  }
+
+  stage.innerHTML = `
+    <span class="duo-badge">${q.badge}</span>
+    <div class="duo-prompt">${q.prompt}</div>
+    <div class="duo-source-box">
+      <button class="speak-mini" title="Nghe phát âm" onclick="speakText('${q.speak.replace(/'/g, "\'")}', 0.9)">🔊</button>
+      <span>${q.source}</span>
+    </div>
+    ${interactiveHTML}
+    <div class="duo-footer">
+      <button id="duo${part}-check-btn" class="duo-btn-main" onclick="checkDuo(${part})">Kiểm tra</button>
+      <div id="duo${part}-fb" class="duo-feedback-msg"></div>
+    </div>
+  `;
+}
+
+function selectMc(part, btn, val) {
+  if (duoState[part].checked) return;
+  document.querySelectorAll(`#duo${part}-mc .mc-tile`).forEach(el => el.classList.remove('selected'));
+  btn.classList.add('selected');
+  duoState[part].selectedMc = val;
+}
+
+function pickTile(part, tileIdx) {
+  const st = duoState[part];
+  if (st.checked) return;
+  const btn = document.getElementById(`tile-${part}-${tileIdx}`);
+  btn.classList.add('used');
+  st.chosenTiles.push({ idx: tileIdx, word: btn.getAttribute('data-word') });
+  renderAnswerLine(part);
+}
+
+function removeTile(part, pos) {
+  const st = duoState[part];
+  if (st.checked) return;
+  const removed = st.chosenTiles.splice(pos, 1)[0];
+  document.getElementById(`tile-${part}-${removed.idx}`).classList.remove('used');
+  renderAnswerLine(part);
+}
+
+function renderAnswerLine(part) {
+  const st = duoState[part];
+  const line = document.getElementById(`duo${part}-ans-line`);
+  if (st.chosenTiles.length === 0) {
+    line.innerHTML = `<span style="color:#a0aec0; font-size:0.95rem;">Bấm vào các thẻ từ bên dưới để ghép câu...</span>`;
+    return;
+  }
+  line.innerHTML = st.chosenTiles.map((item, pos) =>
+    `<button class="word-tile" onclick="removeTile(${part}, ${pos})">${item.word}</button>`
+  ).join("");
+}
+
+function checkDuo(part) {
+  const st = duoState[part];
+  const q = duoQuests[part][st.idx];
+  const fb = document.getElementById(`duo${part}-fb`);
+  const btn = document.getElementById(`duo${part}-check-btn`);
+
+  if (st.checked) {
+    st.idx++;
+    renderDuo(part);
+    return;
+  }
+
+  let isRight = false;
+  let correctText = "";
+
+  if (q.type === "vocab") {
+    if (!st.selectedMc) { alert("Em hãy chọn một đáp án trước nhé!"); return; }
+    isRight = (st.selectedMc === q.answer);
+    correctText = q.answer;
+  } else {
+    if (st.chosenTiles.length === 0) { alert("Em hãy chọn các thẻ từ để ghép câu nhé!"); return; }
+    const userSentence = st.chosenTiles.map(t => t.word).join(" ");
+    correctText = q.target.join(" ");
+    isRight = (userSentence === correctText);
+  }
+
+  st.checked = true;
+  if (isRight) {
+    st.xp += 15;
+    st.streak += 1;
+    fb.className = "duo-feedback-msg ok";
+    fb.innerHTML = `🎉 Chính xác! +15 XP`;
+    speakText(q.speak, 0.95);
+  } else {
+    st.streak = 0;
+    fb.className = "duo-feedback-msg err";
+    fb.innerHTML = `❌ Chưa chính xác! Đáp án đúng là: <u>${correctText}</u>`;
+  }
+
+  document.getElementById(`duo${part}-xp`).textContent = st.xp;
+  document.getElementById(`duo${part}-streak`).textContent = st.streak;
+  btn.textContent = "Tiếp tục ➔";
+  btn.classList.add("duo-btn-next");
+}
+
+function restartDuo(part) {
+  duoState[part] = { idx: 0, xp: 0, streak: 0, selectedMc: null, chosenTiles: [], checked: false };
+  renderDuo(part);
+}
+
+// ================= STANDARD EXERCISES =================
+const p1TF = [
+  { q: "Ethnic minority children live exactly the same life as most Kinh children.", a: "F", exp: "Sai (different life)" },
+  { q: "They usually start learning to work when they are six years old.", a: "T", exp: "Đúng (usually at six)" },
+  { q: "Girls help with housework, weaving clothing, and catching fish.", a: "F", exp: "Sai (Con trai bắt cá)" },
+  { q: "Boys learn to grow crops and raise the family's livestock from their fathers.", a: "T", exp: "Đúng" },
+  { q: "In the evening, children listen to legends of heroes from their grandparents around the open fire.", a: "T", exp: "Đúng" },
+  { q: "Elders pass on traditions and knowledge to children through stories and talks about work.", a: "T", exp: "Đúng" },
+  { q: "Nowadays, fewer minority children are going to school than in the past.", a: "F", exp: "Sai (more and more)" },
+  { q: "At school, minority children can meet friends from other ethnic groups and learn new things.", a: "T", exp: "Đúng" }
+];
+
+const p1Fill = [
+  { pre: "1. Ethnic minority children spend some of their time helping their parents inside and outside the ", post: ".", ans: ["house"] },
+  { pre: "2. They usually learn to work from an early age, at ", post: ".", ans: ["six", "6"] },
+  { pre: "3. Girls help look after the house, care for smaller children, ", post: ", and prepare food.", ans: ["weave clothing"] },
+  { pre: "4. Boys learn to do what their fathers do, such as growing crops, raising ", post: ", and catching fish.", ans: ["livestock"] },
+  { pre: "5. In the evening, the family often gathers round the ", post: ".", ans: ["open fire"] },
+  { pre: "6. Children listen to stories or ", post: " of heroes from their grandparents.", ans: ["legends"] },
+  { pre: "7. This is how the elders pass on ", post: " and knowledge to their children.", ans: ["traditions"] },
+  { pre: "8. Nowadays, more and more minority children go to school, play new games, and learn ", post: ".", ans: ["new things"] }
+];
+
+const p2TF = [
+  { q: "The Ok Om Bok Festival is also known as the Moon Worshipping Festival.", a: "T", exp: "Đúng" },
+  { q: "The Khmer people hold this festival to welcome the beginning of their new year.", a: "F", exp: "Sai (end of the year)" },
+  { q: "The festival takes place in mid-October according to the solar calendar.", a: "F", exp: "Sai (lunar calendar)" },
+  { q: "Monks and elders offer young rice and fruits to the Moon God when the moon is highest.", a: "T", exp: "Đúng" },
+  { q: "On the night of the festival, the elders talk about their own wishes.", a: "F", exp: "Sai (hỏi điều ước của trẻ em)" },
+  { q: "Visitors can watch traditional fashion shows and flying lantern contests at the festival.", a: "T", exp: "Đúng" },
+  { q: "The Ngo Boat Race is organised on the same night as the moon worshipping ceremony.", a: "F", exp: "Sai (the next day)" },
+  { q: "Tourists should not wear shorts or sleeveless shirts when attending the religious ceremony.", a: "T", exp: "Đúng" }
+];
+
+const p2Rows = [
+  { aspect: "Location & People", html: `In the Mekong Delta – a festival of the (1) <input type="text" class="blank-input" id="p2f0"> people. <span id="p2f0-fb"></span>` },
+  { aspect: "Purposes", html: `• To thank the (2) <input type="text" class="blank-input" id="p2f1"> for giving them a good harvest. <span id="p2f1-fb"></span><br>• To mark the (3) <input type="text" class="blank-input" id="p2f2"> of the year of the Khmer calendar. <span id="p2f2-fb"></span>` },
+  { aspect: "Time", html: `Mid-October according to the (4) <input type="text" class="blank-input" id="p2f3">. <span id="p2f3-fb"></span>` },
+  { aspect: "Offerings & Ritual", html: `• Monks and elders offer (5) <input type="text" class="blank-input" id="p2f4"> and fruits. <span id="p2f4-fb"></span><br>• They feed children young rice and ask about their (6) <input type="text" class="blank-input" id="p2f5">. <span id="p2f5-fb"></span>` },
+  { aspect: "Activities", html: `• Games, traditional (7) <input type="text" class="blank-input" id="p2f6">, and flying lantern contests. <span id="p2f6-fb"></span><br>• Next day: Ngo Boat (8) <input type="text" class="blank-input" id="p2f7">. <span id="p2f7-fb"></span>` },
+  { aspect: "Advice for Tourists", html: `• Do not wear shorts or (9) <input type="text" class="blank-input" id="p2f8"> at the ceremony. <span id="p2f8-fb"></span><br>• Do not (10) <input type="text" class="blank-input" id="p2f9"> the temple grounds. <span id="p2f9-fb"></span>` }
+];
+
+function initExercises() {
+  const b1 = document.getElementById('p1-tf-body');
+  p1TF.forEach((item, i) => {
+    b1.innerHTML += `<tr><td>${i+1}</td><td>${item.q}</td>
+      <td class="center"><input type="radio" class="tf-radio" name="p1tf${i}" value="T"></td>
+      <td class="center"><input type="radio" class="tf-radio" name="p1tf${i}" value="F"></td>
+      <td id="p1tf-res${i}"></td></tr>`;
+  });
+
+  const f1 = document.getElementById('p1-fill-body');
+  p1Fill.forEach((item, i) => {
+    f1.innerHTML += `<div class="fill-item">${item.pre}<input type="text" class="blank-input" id="p1f${i}">${item.post} <span id="p1f-fb${i}"></span></div>`;
+  });
+
+  const b2 = document.getElementById('p2-tf-body');
+  p2TF.forEach((item, i) => {
+    b2.innerHTML += `<tr><td>${i+1}</td><td>${item.q}</td>
+      <td class="center"><input type="radio" class="tf-radio" name="p2tf${i}" value="T"></td>
+      <td class="center"><input type="radio" class="tf-radio" name="p2tf${i}" value="F"></td>
+      <td id="p2tf-res${i}"></td></tr>`;
+  });
+
+  const f2 = document.getElementById('p2-fill-body');
+  p2Rows.forEach(r => {
+    f2.innerHTML += `<tr><td><strong>${r.aspect}</strong></td><td>${r.html}</td></tr>`;
+  });
+}
+
+function checkPart1() {
+  let score = 0, total = p1TF.length + p1Fill.length;
+  p1TF.forEach((item, i) => {
+    const sel = document.querySelector(`input[name="p1tf${i}"]:checked`);
+    const res = document.getElementById(`p1tf-res${i}`);
+    if (sel && sel.value === item.a) {
+      score++; res.innerHTML = `<span class="feedback correct">✔ ${item.exp}</span>`;
+    } else {
+      res.innerHTML = `<span class="feedback wrong">✘ Đáp án: ${item.a} (${item.exp})</span>`;
+    }
+  });
+  p1Fill.forEach((item, i) => {
+    const val = document.getElementById(`p1f${i}`).value.trim().toLowerCase();
+    const fb = document.getElementById(`p1f-fb${i}`);
+    if (item.ans.includes(val)) {
+      score++; fb.innerHTML = `<span class="feedback correct">✔ Chính xác</span>`;
+    } else {
+      fb.innerHTML = `<span class="feedback wrong">✘ Đáp án: ${item.ans[0]}</span>`;
+    }
+  });
+  const sb = document.getElementById('score1');
+  sb.style.display = 'block';
+  sb.textContent = `🎯 Kết quả Part 1: Em đạt ${score} / ${total} câu đúng!`;
+}
+
+function resetPart1() {
+  document.querySelectorAll('#part1 input[type="radio"]').forEach(r => r.checked = false);
+  document.querySelectorAll('#part1 input[type="text"]').forEach(t => t.value = '');
+  document.querySelectorAll('#part1 [id*="res"], #part1 [id*="fb"]').forEach(s => s.innerHTML = '');
+  document.getElementById('score1').style.display = 'none';
+}
+
+const p2AnsFlat = ["khmer", "moon god", "end", "lunar calendar", "young rice", "wishes", "fashion shows", "race", "sleeveless shirts", "litter"];
+
+function checkPart2() {
+  let score = 0, total = p2TF.length + p2AnsFlat.length;
+  p2TF.forEach((item, i) => {
+    const sel = document.querySelector(`input[name="p2tf${i}"]:checked`);
+    const res = document.getElementById(`p2tf-res${i}`);
+    if (sel && sel.value === item.a) {
+      score++; res.innerHTML = `<span class="feedback correct">✔ ${item.exp}</span>`;
+    } else {
+      res.innerHTML = `<span class="feedback wrong">✘ Đáp án: ${item.a} (${item.exp})</span>`;
+    }
+  });
+  p2AnsFlat.forEach((ans, i) => {
+    const val = document.getElementById(`p2f${i}`).value.trim().toLowerCase();
+    const fb = document.getElementById(`p2f${i}-fb`);
+    if (val === ans) {
+      score++; fb.innerHTML = `<span class="feedback correct">✔</span>`;
+    } else {
+      fb.innerHTML = `<span class="feedback wrong">✘ ${ans}</span>`;
+    }
+  });
+  const sb = document.getElementById('score2');
+  sb.style.display = 'block';
+  sb.textContent = `🎯 Kết quả Part 2: Em đạt ${score} / ${total} câu đúng!`;
+}
+
+function resetPart2() {
+  document.querySelectorAll('#part2 input[type="radio"]').forEach(r => r.checked = false);
+  document.querySelectorAll('#part2 input[type="text"]').forEach(t => t.value = '');
+  document.querySelectorAll('#part2 [id*="res"], #part2 [id*="fb"]').forEach(s => s.innerHTML = '');
+  document.getElementById('score2').style.display = 'none';
+}
+
+initExercises();
+renderDuo(1);
+renderDuo(2);
+</script>
+</body>
+</html>
