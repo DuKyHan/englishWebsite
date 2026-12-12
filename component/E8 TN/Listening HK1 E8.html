@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ôn Tập Nghe & Game Duolingo Từ Vựng - Tiếng Anh 8</title>
+<style>
+  :root {
+    --primary: #1a365d;
+    --secondary: #2b6cb0;
+    --duo-green: #58cc02;
+    --duo-green-dark: #46a302;
+    --duo-blue: #1cb0f6;
+    --duo-blue-dark: #1899d6;
+    --duo-yellow: #ffc800;
+    --duo-red: #ff4b4b;
+    --duo-red-dark: #ea2b2b;
+    --bg: #f4f7fa;
+    --card: #ffffff;
+    --text: #2d3748;
+    --border: #e2e8f0;
+  }
+  * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+  body { background: var(--bg); color: var(--text); margin: 0; padding: 16px; line-height: 1.6; }
+  .container { max-width: 960px; margin: 0 auto; }
+  header {
+    background: linear-gradient(135deg, #1a365d, #2b6cb0);
+    color: white; padding: 24px 20px; border-radius: 16px; text-align: center;
+    box-shadow: 0 6px 18px rgba(26,54,93,0.18); margin-bottom: 20px;
+  }
+  header h1 { margin: 0 0 6px; font-size: 1.65rem; }
+  header p { margin: 0; opacity: 0.92; font-size: 1rem; }
+
+  /* Navigation Tabs */
+  .tabs { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+  .tab-btn {
+    flex: 1; min-width: 240px; padding: 14px 16px; border: 2px solid #cbd5e0; border-bottom-width: 4px;
+    border-radius: 14px; background: white; color: var(--primary); font-weight: 800;
+    font-size: 1rem; cursor: pointer; transition: 0.15s;
+  }
+  .tab-btn { display: flex; align-items: center; justify-content: center; text-align: center; user-select: none; }
+  .sw { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+  .section { display: none; }
+  #r-part1:checked ~ #part1, #r-part2:checked ~ #part2, #r-test:checked ~ #test { display: block; }
+  #r-part1:checked ~ .tabs [for="r-part1"], #r-part2:checked ~ .tabs [for="r-part2"], #r-test:checked ~ .tabs [for="r-test"] {
+    background: var(--duo-blue); color: white; border-color: var(--duo-blue-dark);
+  }
+  .reading { margin-bottom: 12px; }
+  .reading summary { display: block; margin-bottom: 10px; }
+  label.btn-std, label.go-test { display: inline-block; cursor: pointer; }
+  label.go-test { display: table; margin: 0 auto 24px; }
+  #vi-off:checked ~ * .vi { display: none; }
+  #js-warn { background: #ffdfe0; color: #b91c1c; padding: 12px 16px; border-radius: 12px; margin-bottom: 14px; font-weight: 700; }
+
+  .card {
+    background: var(--card); border-radius: 16px; padding: 22px 24px; margin-bottom: 20px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.05); border: 1px solid var(--border);
+  }
+  h2 { color: var(--primary); border-bottom: 2px solid #edf2f7; padding-bottom: 8px; margin-top: 0; font-size: 1.25rem; }
+
+  /* Audio Player Bar (Web Speech API) */
+  .audio-player {
+    background: linear-gradient(to right, #ebf8ff, #e6fffa);
+    border: 2px solid #bee3f8; border-radius: 14px; padding: 16px 20px; margin-bottom: 20px;
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+  }
+  .audio-info { display: flex; align-items: center; gap: 12px; }
+  .audio-icon {
+    width: 46px; height: 46px; border-radius: 50%; background: var(--secondary); color: white;
+    display: flex; align-items: center; justify-content: center; font-size: 1.4rem;
+  }
+  .audio-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .btn-audio {
+    padding: 9px 15px; border: none; border-bottom: 3px solid rgba(0,0,0,0.2); border-radius: 10px;
+    font-weight: 700; cursor: pointer; font-size: 0.92rem; transition: 0.15s; color: white;
+  }
+  .btn-play { background: var(--duo-green); }
+  .btn-play:hover { background: var(--duo-green-dark); }
+  .btn-pause { background: #ed8936; }
+  .btn-stop { background: #e53e3e; }
+  select.speed-sel {
+    padding: 8px 10px; border-radius: 10px; border: 2px solid #cbd5e0; font-weight: 700; color: var(--primary);
+  }
+
+  /* Listening Script Box */
+  .script-toggle-bar { display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+  .passage-box {
+    background: #f8fafc; border-left: 5px solid var(--secondary); padding: 16px 20px;
+    border-radius: 10px; font-size: 1.04rem; line-height: 1.75; margin-bottom: 16px;
+  }
+  .vi-trans {
+    background: #fffbeb; border-left: 5px solid var(--duo-yellow);
+    padding: 14px 18px; border-radius: 10px; font-size: 0.98rem; color: #744210; margin-bottom: 16px;
+  }
+
+  /* Duolingo Game Styles */
+  .duo-card {
+    border: 2px solid #e2e8f0; border-radius: 18px; padding: 22px; background: #ffffff;
+    margin-bottom: 22px; position: relative;
+  }
+  .duo-header {
+    display: flex; justify-content: space-between; align-items: center; gap: 14px; margin-bottom: 16px;
+  }
+  .duo-progress-wrap {
+    flex: 1; height: 16px; background: #e5e5e5; border-radius: 99px; overflow: hidden;
+  }
+  .duo-progress-bar {
+    height: 100%; width: 0%; background: var(--duo-green); border-radius: 99px;
+    transition: width 0.35s ease;
+  }
+  .duo-stats { display: flex; gap: 14px; font-weight: 800; font-size: 1rem; }
+  .stat-xp { color: #d69e2e; }
+  .stat-streak { color: #dd6b20; }
+  .duo-badge {
+    display: inline-block; background: #e6fffa; color: #234e52; font-weight: 800;
+    font-size: 0.82rem; padding: 4px 10px; border-radius: 8px; text-transform: uppercase;
+    letter-spacing: 0.5px; margin-bottom: 8px;
+  }
+  .duo-prompt { font-size: 1.2rem; font-weight: 800; color: #1a202c; margin: 4px 0 16px; }
+  .duo-source-box {
+    display: flex; align-items: center; gap: 12px; background: #f7fafc; border: 2px solid #e2e8f0;
+    padding: 12px 16px; border-radius: 14px; margin-bottom: 18px; font-size: 1.08rem; font-weight: 600;
+  }
+  .speak-mini {
+    background: var(--duo-blue); color: white; border: none; border-bottom: 3px solid var(--duo-blue-dark);
+    border-radius: 10px; width: 38px; height: 38px; font-size: 1.1rem; cursor: pointer; flex-shrink: 0;
+  }
+
+  .speak-mini:disabled { opacity:0.35; cursor:not-allowed; }
+
+  /* Answer zone (Word Bank) */
+  .answer-line {
+    min-height: 58px; border-top: 2px solid #e2e8f0; border-bottom: 2px solid #e2e8f0;
+    padding: 8px 4px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 18px;
+  }
+  .word-bank {
+    display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; min-height: 54px; margin-bottom: 16px;
+  }
+  .word-tile {
+    background: white; border: 2px solid #cbd5e0; border-bottom-width: 4px; border-radius: 12px;
+    padding: 9px 15px; font-size: 1rem; font-weight: 700; color: #2d3748; cursor: pointer;
+    user-select: none; transition: transform 0.1s, background 0.15s;
+  }
+  .word-tile:hover { background: #edf2f7; }
+  .word-tile:active { transform: translateY(2px); border-bottom-width: 2px; }
+  .word-tile.used { background: #e2e8f0; color: transparent; border-color: #e2e8f0; pointer-events: none; }
+
+  /* Multiple Choice Tiles in Duolingo */
+  .mc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .mc-tile {
+    background: white; border: 2px solid #cbd5e0; border-bottom-width: 4px; border-radius: 14px;
+    padding: 14px 16px; font-size: 1.02rem; font-weight: 700; text-align: left; cursor: pointer;
+    transition: 0.15s;
+  }
+  .mc-tile:hover { background: #f7fafc; }
+  .mc-tile.selected { border-color: var(--duo-blue); background: #ebf8ff; color: var(--primary); }
+
+  /* Duolingo Bottom Feedback Banner */
+  .duo-footer {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+    padding-top: 10px;
+  }
+  .duo-btn-main {
+    padding: 12px 26px; border: none; border-bottom: 4px solid var(--duo-green-dark); border-radius: 14px;
+    background: var(--duo-green); color: white; font-weight: 800; font-size: 1rem;
+    text-transform: uppercase; letter-spacing: 0.6px; cursor: pointer; margin-left: auto;
+  }
+  .duo-btn-main:hover { filter: brightness(1.04); }
+  .duo-btn-next { background: var(--duo-blue); border-bottom-color: var(--duo-blue-dark); }
+  .duo-feedback-msg {
+    width: 100%; padding: 14px 18px; border-radius: 12px; font-weight: 700; display: none; margin-top: 12px;
+  }
+  .duo-feedback-msg.ok { display: block; background: #d7ffb8; color: #3b7a00; }
+  .duo-feedback-msg.err { display: block; background: #ffdfe0; color: #b91c1c; }
+
+  /* Game hub */
+  .menu-h { color:var(--primary); margin:18px 0 8px; font-size:1.05rem; }
+  .menu-progress { margin:0; }
+  .lesson-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:10px; }
+  .lesson-btn { text-align:left; background:white; border:2px solid #cbd5e0; border-bottom-width:4px; border-radius:14px; padding:12px 14px; font-weight:800; font-size:1rem; color:var(--primary); cursor:pointer; }
+  .lesson-btn small { display:block; font-weight:600; color:#718096; }
+  .lesson-btn.done { border-color:var(--duo-green); background:#f6fff0; }
+  .quit-btn { background:none; border:none; font-size:1.3rem; font-weight:800; color:#718096; cursor:pointer; padding:4px 8px; }
+  .learn-card { text-align:center; margin-bottom:16px; }
+  .learn-en { font-size:1.3rem; font-weight:800; color:var(--primary); margin-bottom:10px; }
+  .learn-vi { font-size:1.1rem; color:#744210; margin:12px 0; }
+  .learn-card .speak-mini { margin:0 4px; }
+  .hint { color:#718096; font-size:0.92rem; }
+  .write-input { width:100%; max-width:360px; display:block; margin:0 auto 16px; padding:12px; }
+  input[type="text"].write-input { width:100%; }
+  .match-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:16px; }
+  .match-grid > div { display:flex; flex-direction:column; gap:10px; }
+  .match-grid .word-tile.picked { border-color:var(--duo-blue); background:#ebf8ff; }
+  .match-grid .word-tile.matched { color:#3b7a00; background:#d7ffb8; border-color:#d7ffb8; }
+  .fb-full { display:block; font-weight:500; margin-top:4px; }
+  .duo-btn-main:disabled { opacity:0.45; cursor:default; }
+
+  /* Standard Exercises Table & Blanks */
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+  th { background: var(--secondary); color: white; padding: 10px; text-align: left; }
+  th.center, td.center { text-align: center; width: 68px; }
+  td { padding: 10px; border-bottom: 1px solid #e2e8f0; }
+  tr:nth-child(even) { background: #f8fafc; }
+  .tf-radio { transform: scale(1.25); cursor: pointer; }
+  .fill-item { margin-bottom: 12px; font-size: 1.02rem; }
+  input[type="text"].blank-input {
+    border: none; border-bottom: 2px solid var(--secondary); background: #f7fafc;
+    padding: 4px 8px; font-size: 1rem; color: var(--primary); font-weight: 700;
+    width: 170px; text-align: center; border-radius: 4px 4px 0 0; outline: none;
+  }
+  .feedback { display: inline-block; margin-left: 8px; font-weight: 700; font-size: 0.9rem; padding: 2px 8px; border-radius: 6px; }
+  .correct { background: #c6f6d5; color: #22543d; }
+  .wrong { background: #fed7d7; color: #742a2a; }
+  .btn-std {
+    padding: 10px 18px; border: none; border-bottom: 3px solid rgba(0,0,0,0.2); border-radius: 10px;
+    font-weight: 700; cursor: pointer; font-size: 0.95rem;
+  }
+  .score-banner {
+    display: none; margin-top: 12px; padding: 12px 16px; border-radius: 10px;
+    background: #fefcbf; color: #744210; font-weight: 800;
+  }
+
+  .strategy-box { background:#ebf8ff; border-left:5px solid var(--secondary); padding:16px 20px; border-radius:12px; margin-bottom:20px; }
+  .strategy-box summary { font-weight:800; color:var(--primary); cursor:pointer; }
+  .strategy-box ul { margin:10px 0 0; padding-left:20px; }
+  .vi { display:block; color:#8a5a00; font-size:0.92rem; font-style:italic; margin-top:2px; }
+  .vi-switch { display:flex; justify-content:flex-end; margin-bottom:14px; }
+  .fill-item .vi, td .vi { line-height:1.5; }
+  .table-wrap { overflow-x:auto; }
+  .q-block { border:2px solid var(--border); border-radius:14px; padding:14px 16px; margin-bottom:14px; }
+  .q-block.ok { border-color:#58cc02; background:#f6fff0; }
+  .q-block.err { border-color:#ff4b4b; background:#fff6f6; }
+  .q-block label { display:block; padding:7px 10px; border-radius:8px; cursor:pointer; }
+  .q-block label:hover { background:#edf2f7; }
+  .q-block input[type="radio"] { margin-right:8px; }
+  .explain { margin-top:8px; padding:8px 12px; border-radius:8px; background:#fffbeb; font-size:0.93rem; }
+  .test-h { color:var(--primary); margin:22px 0 10px; }
+  .go-test { display:block; margin:0 auto 24px; }
+  @media (max-width:600px) {
+    .tf-table, .tf-table thead, .tf-table tbody { display:block; }
+    .tf-table tr { display:grid; grid-template-columns:34px 1fr 40px 40px; align-items:center; border-bottom:1px solid #e2e8f0; }
+    .tf-table td { border-bottom:none; }
+    .tf-table thead th:last-child { display:none; }
+    .tf-table th.center, .tf-table td.center { width:auto; }
+    .tf-table tbody td:last-child { grid-column:2 / -1; padding-top:0; }
+    .tf-table tbody td:last-child:empty { display:none; }
+    .tf-table .feedback { margin-left:0; }
+  }
+  @media (max-width:600px) { .card,.duo-card { padding:14px 12px; } th,td { padding:7px 5px; } th.center,td.center { width:36px; } input[type="text"].blank-input { width:140px; } }
+
+  /* ===== Giao diện thổ cẩm ===== */
+  :root { --primary:#3a1f4d; --secondary:#0f766e; --duo-green:#0f8a63; --duo-green-dark:#0a6347; --duo-blue:#c2410c; --duo-blue-dark:#8f2f08; --bg:#fbf6ee; --text:#2a2130; --border:#eadfce; --weave: repeating-linear-gradient(90deg,#c2362f 0 14px,#f2a81d 14px 20px,#1f1430 20px 26px,#0f8a63 26px 40px,#1f1430 40px 46px,#f2a81d 46px 52px); }
+  body { padding-top:0; }
+  header { background:#2a1739; border-radius:0 0 28px 28px; padding:26px 18px 30px; position:relative; overflow:hidden; box-shadow:none; }
+  header::before, header::after { content:""; position:absolute; left:0; right:0; height:8px; background:var(--weave); }
+  header::before { top:0; } header::after { bottom:0; }
+  header h1 { font-size:1.45rem; letter-spacing:0.3px; color:#ffd36b; }
+  .card, .duo-card { border:2px solid var(--border); border-radius:22px; box-shadow:0 5px 0 var(--border); }
+  h2 { border-bottom:none; padding-bottom:12px; background:var(--weave) left bottom / auto 4px no-repeat; background-size:104px 4px; }
+  th { background:#3a1f4d; }
+  .audio-player { background:#2a1739; border:none; color:#fff; }
+  .audio-player span { color:#e6d9f0 !important; }
+  .audio-icon { background:#f2a81d; }
+  .strategy-box { background:#eaf6f1; }
+  .lesson-btn { display:block; border-color:var(--border); border-left:8px solid #c2362f; }
+  .lesson-grid .lesson-btn:nth-child(3n+2) { border-left-color:#f2a81d; }
+  .lesson-grid .lesson-btn:nth-child(3n) { border-left-color:#0f8a63; }
+  .lesson-btn.done { border-color:#0f8a63; background:#effaf4; }
+  .tab-btn { border-radius:999px; min-width:0; }
+  .tab-short { display:none; }
+  @media (max-width:700px) {
+    body { padding:0 10px 92px; }
+    header { margin:0 -10px 14px; }
+    header p { display:none; }
+    .tabs { position:fixed; left:0; right:0; bottom:0; z-index:20; margin:0; gap:6px; flex-wrap:nowrap; background:#fff; border-top:2px solid var(--border); padding:8px 8px calc(8px + env(safe-area-inset-bottom)); }
+    .tab-btn { padding:8px 4px; font-size:0.92rem; border-radius:16px; }
+    .tab-long { display:none; }
+    .tab-short { display:inline; }
+  }
+
+  /* Học sinh, chế độ kiểm tra, kết quả */
+  .student-chip { display:flex; align-items:center; justify-content:space-between; gap:10px; background:#fff; border:2px solid var(--border); border-radius:999px; padding:7px 8px 7px 16px; margin-bottom:14px; font-weight:800; color:var(--primary); }
+  .student-chip button { border:none; background:#f3ead9; border-radius:999px; padding:7px 14px; font-weight:800; color:var(--primary); cursor:pointer; }
+  .gate { position:fixed; inset:0; z-index:50; background:#2a1739; display:flex; align-items:center; justify-content:center; padding:18px; overflow:auto; }
+  .gate form { background:#fff; border-radius:24px; padding:24px 22px; width:100%; max-width:380px; border-top:10px solid #c2362f; }
+  .gate h3 { margin:0 0 4px; color:var(--primary); font-size:1.35rem; }
+  .gate label { display:block; font-weight:800; margin:14px 0 4px; }
+  .gate input { width:100%; padding:12px; font-size:1.05rem; border:2px solid var(--border); border-radius:12px; }
+  .gate button { width:100%; margin:18px 0 0; }
+  .gate .err-text { color:#b91c1c; font-weight:700; min-height:1.4em; margin:8px 0 0; }
+  body.gated { overflow:hidden; }
+  body.exam .tabs, body.exam .student-chip button { opacity:0.4; pointer-events:none; }
+  body.exam #test .q-block .vi { display:none; }
+  .timer { position:sticky; top:6px; z-index:10; text-align:center; background:#2a1739; color:#ffd36b; border-radius:999px; padding:8px; font-weight:800; margin-bottom:14px; }
+  .timer.low { background:#b91c1c; color:#fff; }
+  .result { border:3px solid #3a1f4d; border-radius:20px; padding:18px; text-align:center; margin-bottom:16px; }
+  .result .big { font-size:3.4rem; font-weight:900; color:#c2362f; line-height:1.1; }
+  .result table td { text-align:left; }
+  .result table td:last-child { text-align:right; font-weight:800; }
+  .row-btns { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin:12px 0; }
+  .copy-box { width:100%; min-height:130px; border:2px solid var(--border); border-radius:12px; padding:10px; font-size:0.95rem; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>🎧 LUYỆN NGHE & GAME TỪ VỰNG DỊCH BÀI (TIẾNG ANH 8)</h1>
+    <p>Nghe bài • Chơi game từ vựng • Làm bài tập có dịch nghĩa • Làm bài test cuối bài</p>
+  </header>
+
+  <div class="student-chip" id="chip" hidden><span id="chip-text"></span><button type="button" onclick="openGate()">Đổi tên</button></div>
+  <input type="radio" name="tab" id="r-part1" class="sw" checked>
+  <input type="radio" name="tab" id="r-part2" class="sw">
+  <input type="radio" name="tab" id="r-test" class="sw">
+  <input type="checkbox" id="vi-off" class="sw">
+  <div class="tabs">
+    <label class="tab-btn" for="r-part1"><span class="tab-long">📘 Part 1: Ethnic Minority Children (Tracks 24-25)</span><span class="tab-short">📘 Bài 1</span></label>
+    <label class="tab-btn" for="r-part2"><span class="tab-long">🏮 Part 2: The Ok Om Bok Festival (Tracks 30-31)</span><span class="tab-short">🏮 Bài 2</span></label>
+    <label class="tab-btn" for="r-test"><span class="tab-long">📝 Bài test cuối bài (20 câu)</span><span class="tab-short">📝 Kiểm tra</span></label>
+  </div>
+  <div id="js-warn">⚠️ Trình xem này đang chặn JavaScript: em vẫn đọc được bài, nhưng muốn nghe, chơi game và làm bài tập thì hãy mở file bằng <strong>Chrome</strong>.</div>
+  <div class="vi-switch"><label class="btn-std" for="vi-off" style="background:#fefcbf;color:#744210;">🇻🇳 Ẩn / Hiện dịch nghĩa câu hỏi</label></div>
+
+  <!-- ==================== PART 1 ==================== -->
+  <div id="part1" class="section">
+    <div class="card">
+      <h2>1. Trình phát bài nghe & Bài đọc (Tracks 24 + 25)</h2>
+      <div class="audio-player">
+        <div class="audio-info">
+          <div class="audio-icon">🔊</div>
+          <div>
+            <strong>Audio: Life of Ethnic Minority Children</strong><br>
+            <span style="font-size:0.9rem; color:#4a5568;">Bấm Phát để nghe giọng đọc tiếng Anh trực tiếp</span>
+          </div>
+        </div>
+        <div class="audio-controls">
+          <button class="btn-audio btn-play" onclick="playPassage(1)">▶ Phát bài nghe</button>
+          <button class="btn-audio btn-pause" onclick="pauseSpeech()">⏸ Tạm dừng</button>
+          <button class="btn-audio btn-stop" onclick="stopSpeech()">⏹ Dừng</button>
+          <select id="rate1" class="speed-sel" title="Tốc độ đọc">
+            <option value="0.75">0.75x (Chậm)</option>
+            <option value="0.92" selected>1.0x (Chuẩn)</option>
+            <option value="1.15">1.15x (Nhanh)</option>
+          </select>
+        </div>
+      </div>
+
+      <details class="reading"><summary class="btn-std" style="background:#edf2f7;color:#1a365d;">👁 Ẩn / Hiện lời bài nghe (English)</summary>
+      <div id="script1" class="passage-box">
+        <strong>Life of Ethnic Minority Children</strong><br>
+        Ethnic minority children might live a life different from that of most Kinh children. They spend some of their time helping their parents inside and outside the house. They learn to work from an early age, usually at six. Girls help look after the house, care for smaller children, weave clothing, and prepare food. Boys learn to do what their fathers do. They grow crops, raise the family’s livestock, and catch fish.<br><br>
+        In the evening, the family often gathers round the open fire. Children listen to stories or legends of heroes from their grandparents. They also listen to adults talk about their work. This is how the elders pass on traditions and knowledge to their children.<br><br>
+        Nowadays, more and more minority children are going to school. There, they meet children from other ethnic groups. They play new games and learn new things.
+      </div></details>
+
+      <details class="reading"><summary class="btn-std" style="background:#fefcbf;color:#744210;">🇻🇳 Hiện / Ẩn bản dịch tiếng Việt</summary>
+      <div id="trans1" class="vi-trans">
+        <strong>Bản dịch tham khảo:</strong><br>
+        Trẻ em dân tộc thiểu số có thể có cuộc sống khác với hầu hết trẻ em người Kinh. Các em dành một phần thời gian để giúp đỡ cha mẹ công việc trong nhà và ngoài trời. Các em học cách làm việc từ khi còn nhỏ, thường là lúc sáu tuổi. Các bé gái giúp trông nhà, chăm sóc các em nhỏ, dệt quần áo và chuẩn bị thức ăn. Các bé trai học làm những việc mà cha mình làm. Các em trồng trọt, chăn nuôi gia súc của gia đình và bắt cá.<br>
+        Vào buổi tối, gia đình thường quây quần bên bếp lửa. Trẻ em nghe ông bà kể những câu chuyện hoặc truyền thuyết về các vị anh hùng. Các em cũng nghe người lớn nói về công việc của họ. Đây là cách người lớn tuổi truyền lại truyền thống và kiến thức cho con cháu.<br>
+        Ngày nay, ngày càng có nhiều trẻ em dân tộc thiểu số được đến trường. Ở đó, các em gặp gỡ bạn bè từ các dân tộc khác, chơi những trò chơi mới và học những điều mới mẻ.
+      </div></details>
+    </div>
+
+    <details class="strategy-box"><summary>💡 Tóm tắt ý chính (nên mở sau khi đã nghe lần 1)</summary><ul>
+        <li><strong>Độ tuổi làm việc:</strong> Học cách làm việc từ nhỏ, thường là <strong>6 tuổi (at six)</strong>.</li>
+        <li><strong>Công việc con gái (Girls):</strong> Trông nhà (look after the house), chăm em nhỏ (care for smaller children), <strong>dệt vải (weave clothing)</strong>, nấu ăn (prepare food).</li>
+        <li><strong>Công việc con trai (Boys):</strong> Trồng trọt (grow crops), <strong>chăn nuôi gia súc (raise livestock)</strong>, bắt cá (catch fish).</li>
+        <li><strong>Buổi tối bên bếp lửa (open fire):</strong> Nghe ông bà kể <strong>truyện/truyền thuyết về anh hùng (stories or legends of heroes)</strong> và nghe người lớn nói về công việc → truyền lại <strong>truyền thống và kiến thức (traditions and knowledge)</strong>.</li>
+        <li><strong>Hiện nay (Nowadays):</strong> Ngày càng nhiều trẻ em đi học, gặp bạn dân tộc khác, chơi trò chơi mới và <strong>học điều mới (learn new things)</strong>.</li>
+      </ul></details>
+    <!-- GAME PART 1 -->
+    <div class="duo-card">
+      <h2>2. 🎮 Học qua game: Dịch từng câu • Từ vựng • Nghe hiểu</h2>
+      <div id="game1"></div>
+    </div>
+
+    <!-- LISTENING / READING TASKS PART 1 -->
+    <div class="card">
+      <h2>3. Bài tập kiểm tra mức độ hiểu bài (True / False & Điền từ)</h2>
+      <p><strong>Task 1. Decide whether the statements are True (T) or False (F):</strong><span class="vi">Bài 1. Xác định các câu sau Đúng (T) hay Sai (F).</span></p>
+      <table class="tf-table">
+        <thead><tr><th>No.</th><th>Statements</th><th class="center">T</th><th class="center">F</th><th>Result</th></tr></thead>
+        <tbody id="p1-tf-body"></tbody>
+      </table>
+
+      <p style="margin-top:20px;"><strong>Task 2. Fill in each blank with NO MORE THAN TWO WORDS:</strong><span class="vi">Bài 2. Điền vào mỗi chỗ trống KHÔNG QUÁ HAI TỪ.</span></p>
+      <div id="p1-fill-body"></div>
+
+      <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn-std" style="background:var(--duo-green); color:white;" onclick="checkPart1()">✔ Chấm điểm bài tập Part 1</button>
+        <button class="btn-std" style="background:#e2e8f0;" onclick="resetPart1()">↻ Làm lại</button>
+      </div>
+      <div id="score1" class="score-banner"></div>
+    </div>
+  <label class="duo-btn-main go-test" for="r-test">📝 Làm bài test cuối bài</label>
+  </div>
+
+  <!-- ==================== PART 2 ==================== -->
+  <div id="part2" class="section">
+    <div class="card">
+      <h2>1. Trình phát bài nghe & Bài đọc (Tracks 30 + 31)</h2>
+      <div class="audio-player">
+        <div class="audio-info">
+          <div class="audio-icon">🔊</div>
+          <div>
+            <strong>Audio: The Ok Om Bok Festival</strong><br>
+            <span style="font-size:0.9rem; color:#4a5568;">Bấm Phát để nghe giọng đọc tiếng Anh trực tiếp</span>
+          </div>
+        </div>
+        <div class="audio-controls">
+          <button class="btn-audio btn-play" onclick="playPassage(2)">▶ Phát bài nghe</button>
+          <button class="btn-audio btn-pause" onclick="pauseSpeech()">⏸ Tạm dừng</button>
+          <button class="btn-audio btn-stop" onclick="stopSpeech()">⏹ Dừng</button>
+          <select id="rate2" class="speed-sel" title="Tốc độ đọc">
+            <option value="0.75">0.75x (Chậm)</option>
+            <option value="0.92" selected>1.0x (Chuẩn)</option>
+            <option value="1.15">1.15x (Nhanh)</option>
+          </select>
+        </div>
+      </div>
+
+      <details class="reading"><summary class="btn-std" style="background:#edf2f7;color:#1a365d;">👁 Ẩn / Hiện lời bài nghe (English)</summary>
+      <div id="script2" class="passage-box">
+        <strong>The Ok Om Bok Festival</strong><br>
+        Let's go to the Mekong Delta and join the Ok Om Bok Festival of the Khmer people. It is also called the Moon Worshipping Festival. Traditionally, the Khmers use the festival to thank the Moon God for giving them a good harvest. It also marks the end of the year of the Khmer calendar.<br><br>
+        Ok Om Bok occurs in mid-October according to the lunar calendar. When the moon is at its highest position, the monks and the elders offer young rice and fruits to the Moon God. Then, they take some young rice to feed children and ask them about their wishes. People sing and dance in the moonlight. Visitors can participate in games, watch traditional fashion shows and see flying lantern contests. The next day, villagers organise the Ngo Boat Race. This is a boat race that attracts many tourists.<br><br>
+        Here is some advice to tourists at the Ok Om Bok Festival. They should not wear shorts or sleeveless shirts when attending the religious ceremony. And don't litter the temple grounds.
+      </div></details>
+
+      <details class="reading"><summary class="btn-std" style="background:#fefcbf;color:#744210;">🇻🇳 Hiện / Ẩn bản dịch tiếng Việt</summary>
+      <div id="trans2" class="vi-trans">
+        <strong>Bản dịch tham khảo:</strong><br>
+        Hãy cùng đến Đồng bằng sông Cửu Long và tham gia Lễ hội Ok Om Bok của người Khmer. Lễ hội này còn được gọi là Lễ cúng Trăng. Theo truyền thống, người Khmer tổ chức lễ hội để tạ ơn Thần Mặt Trăng đã ban cho họ một vụ mùa bội thu. Lễ hội cũng đánh dấu sự kết thúc một năm theo lịch của người Khmer.<br>
+        Ok Om Bok diễn ra vào giữa tháng Mười Âm lịch. Khi mặt trăng lên đến vị trí cao nhất, các nhà sư và người lớn tuổi dâng cốm dẹp và trái cây lên Thần Mặt Trăng. Sau đó, họ lấy một ít cốm đút cho trẻ em và hỏi về những điều ước của chúng. Mọi người ca hát và nhảy múa dưới ánh trăng. Du khách có thể tham gia các trò chơi, xem trình diễn thời trang truyền thống và xem thi thả đèn trời. Ngày hôm sau, dân làng tổ chức Đua ghe Ngo. Đây là cuộc đua thuyền thu hút rất nhiều khách du lịch.<br>
+        Dưới đây là một số lời khuyên dành cho du khách tại Lễ hội Ok Om Bok: Không nên mặc quần đùi hoặc áo sát nách khi tham dự nghi lễ tôn giáo. Và đừng xả rác trong khuôn viên chùa.
+      </div></details>
+    </div>
+
+    <details class="strategy-box"><summary>💡 Tóm tắt ý chính (nên mở sau khi đã nghe lần 1)</summary><ul>
+        <li><strong>Tên gọi & Địa điểm:</strong> Lễ hội của người <strong>Khmer</strong> ở Đồng bằng sông Cửu Long, còn gọi là <strong>Lễ cúng Trăng (Moon Worshipping Festival)</strong>.</li>
+        <li><strong>Mục đích & Thời gian:</strong> Tạ ơn <strong>Thần Mặt Trăng (Moon God)</strong> vì mùa màng bội thu, đánh dấu <strong>kết thúc năm (end of the year)</strong> lịch Khmer. Diễn ra vào giữa tháng 10 <strong>Âm lịch (lunar calendar)</strong>.</li>
+        <li><strong>Nghi lễ:</strong> Dâng <strong>cốm dẹp (young rice)</strong> và trái cây; đút cốm cho trẻ em và hỏi về <strong>điều ước của chúng (their wishes)</strong>.</li>
+        <li><strong>Hoạt động:</strong> Ca hát nhảy múa, chơi trò chơi, xem <strong>trình diễn thời trang truyền thống (traditional fashion shows)</strong>, thi thả đèn trời. Ngày hôm sau có <strong>đua ghe Ngo (Ngo Boat Race)</strong>.</li>
+        <li><strong>Lời khuyên cho du khách:</strong> Không mặc quần đùi hoặc <strong>áo sát nách (sleeveless shirts)</strong>; không <strong>xả rác (litter)</strong> trong khuôn viên chùa.</li>
+      </ul></details>
+    <!-- GAME PART 2 -->
+    <div class="duo-card">
+      <h2>2. 🎮 Học qua game: Dịch từng câu • Từ vựng • Nghe hiểu</h2>
+      <div id="game2"></div>
+    </div>
+
+    <!-- LISTENING / READING TASKS PART 2 -->
+    <div class="card">
+      <h2>3. Bài tập kiểm tra mức độ hiểu bài (True / False & Điền từ)</h2>
+      <p><strong>Task 3. Decide whether the statements are True (T) or False (F):</strong><span class="vi">Bài 3. Xác định các câu sau Đúng (T) hay Sai (F).</span></p>
+      <table class="tf-table">
+        <thead><tr><th>No.</th><th>Statements</th><th class="center">T</th><th class="center">F</th><th>Result</th></tr></thead>
+        <tbody id="p2-tf-body"></tbody>
+      </table>
+
+      <p style="margin-top:20px;"><strong>Task 4. Complete the summary table with NO MORE THAN TWO WORDS:</strong><span class="vi">Bài 4. Hoàn thành bảng tóm tắt, mỗi chỗ trống KHÔNG QUÁ HAI TỪ.</span></p>
+      <table>
+        <thead><tr><th style="width:26%">Aspects</th><th>Key Information</th></tr></thead>
+        <tbody id="p2-fill-body"></tbody>
+      </table>
+
+      <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn-std" style="background:var(--duo-green); color:white;" onclick="checkPart2()">✔ Chấm điểm bài tập Part 2</button>
+        <button class="btn-std" style="background:#e2e8f0;" onclick="resetPart2()">↻ Làm lại</button>
+      </div>
+      <div id="score2" class="score-banner"></div>
+    </div>
+  <label class="duo-btn-main go-test" for="r-test">📝 Làm bài test cuối bài</label>
+  </div>
+  <!-- ==================== FINAL TEST ==================== -->
+  <div id="test" class="section">
+    <div class="card">
+      <h2>📝 Bài kiểm tra (20 câu • thang điểm 10)</h2>
+      <div id="test-area"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ================= TEXT TO SPEECH (WEB SPEECH API) =================
+const hasTTS = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+// Đọc từng câu một; tạm dừng = nhớ câu đang đọc, tiếp tục = đọc lại từ câu đó
+const speech = { parts: [], i: 0, rate: 0.95, paused: false, token: 0, current: null };
+
+function updatePauseButtons() {
+  document.querySelectorAll('.btn-pause').forEach(b => b.textContent = speech.paused ? '⏯ Tiếp tục' : '⏸ Tạm dừng');
+}
+function speakNext(token) {
+  if (token !== speech.token || speech.i >= speech.parts.length) return;
+  const u = new SpeechSynthesisUtterance(speech.parts[speech.i]);
+  u.lang = 'en-US'; u.rate = speech.rate;
+  const voices = window.speechSynthesis.getVoices();
+  const voice = voices.find(v => v.lang === 'en-US') || voices.find(v => v.lang.startsWith('en'));
+  if (voice) u.voice = voice;
+  u.onend = () => { if (token === speech.token) { speech.i++; speakNext(token); } };
+  speech.current = u;
+  window.speechSynthesis.speak(u);
+}
+function speakText(text, rate = 0.95) {
+  if (!hasTTS) {
+    alert("Trình duyệt của bạn chưa hỗ trợ đọc giọng nói. Hãy mở bằng Chrome hoặc Edge nhé!");
+    return;
+  }
+  stopSpeech();
+  window.speechSynthesis.resume();
+  speech.parts = text.match(/[^.!?]+[.!?]*/g).map(p => p.trim()).filter(Boolean);
+  speech.rate = rate;
+  speakNext(speech.token);
+}
+
+function playPassage(num) {
+  const rate = parseFloat(document.getElementById(`rate${num}`).value);
+  speakText(passagesText[num], rate);
+}
+function pauseSpeech() {
+  if (!hasTTS || speech.i >= speech.parts.length) return;
+  speech.paused = !speech.paused;
+  speech.token++;
+  if (speech.paused) window.speechSynthesis.cancel();
+  else speakNext(speech.token);
+  updatePauseButtons();
+}
+function stopSpeech() {
+  speech.token++; speech.parts = []; speech.i = 0; speech.paused = false;
+  if (hasTTS) window.speechSynthesis.cancel();
+  updatePauseButtons();
+}
+window.addEventListener('pagehide', stopSpeech);
+
+// Chuyển tab do CSS lo; JS chỉ dừng đọc và cuộn lên đầu
+document.querySelectorAll('input[name="tab"]').forEach(r => r.addEventListener('change', () => {
+  stopSpeech();
+  window.scrollTo(0, 0);
+}));
+
+// ================= HỌC QUA GAME (kiểu Duolingo) =================
+// Mỗi câu: [các cụm tiếng Anh, các cụm tiếng Việt, ghi nhớ]  (cụm ngăn nhau bằng "|")
+const S = (en, vi, note) => ({ en: en.split('|'), vi: vi.split('|'), note });
+const V = (w, m, alt) => ({ w, m, alt });
+const Q = (say, q, o, ex) => ({ say, q, o, ex }); // đáp án đúng là phương án đầu tiên
+
+const GAME = {
+1: {
+  sentences: [
+    S("Ethnic minority children|might live a life|different from|that of|most Kinh children.", "Trẻ em dân tộc thiểu số|có thể sống một cuộc sống|khác với|cuộc sống của|hầu hết trẻ em người Kinh.", "different from = khác với; that of = (cuộc sống) của"),
+    S("They spend|some of their time|helping their parents|inside and outside|the house.", "Các em dành|một phần thời gian|để giúp đỡ cha mẹ|ở trong và ngoài|ngôi nhà.", "spend time + V-ing = dành thời gian làm gì"),
+    S("They learn to work|from an early age,|usually|at six.", "Các em học cách làm việc|từ khi còn nhỏ,|thường là|lúc sáu tuổi.", "from an early age = từ khi còn nhỏ"),
+    S("Girls help|look after the house,|care for smaller children,|weave clothing,|and prepare food.", "Các bé gái giúp|trông nom nhà cửa,|chăm sóc các em nhỏ,|dệt quần áo|và chuẩn bị thức ăn.", "look after = trông nom; care for = chăm sóc; weave = dệt"),
+    S("Boys learn|to do|what their fathers do.", "Các bé trai học|làm|những việc cha các em làm.", "what their fathers do = những việc cha làm"),
+    S("They grow crops,|raise the family's livestock,|and catch fish.", "Các em trồng trọt,|chăn nuôi gia súc của gia đình|và bắt cá.", "grow crops = trồng trọt; raise livestock = chăn nuôi gia súc"),
+    S("In the evening,|the family|often gathers|round the open fire.", "Vào buổi tối,|cả gia đình|thường quây quần|quanh bếp lửa.", "gather round = quây quần quanh"),
+    S("Children listen to|stories or legends|of heroes|from their grandparents.", "Trẻ em nghe|những câu chuyện hoặc truyền thuyết|về các anh hùng|do ông bà kể.", "legend = truyền thuyết; hero → heroes"),
+    S("They also listen to|adults|talk about|their work.", "Các em cũng nghe|người lớn|nói về|công việc của họ.", "listen to somebody + V = nghe ai làm gì"),
+    S("This is how|the elders|pass on|traditions and knowledge|to their children.", "Đây là cách|người lớn tuổi|truyền lại|truyền thống và kiến thức|cho con cháu.", "pass on = truyền lại; the elders = người lớn tuổi"),
+    S("Nowadays,|more and more|minority children|are going to school.", "Ngày nay,|ngày càng nhiều|trẻ em dân tộc thiểu số|được đến trường.", "more and more = ngày càng nhiều"),
+    S("There,|they meet children|from other ethnic groups.", "Ở đó,|các em gặp gỡ bạn bè|từ các dân tộc khác.", "ethnic group = dân tộc, nhóm người"),
+    S("They play new games|and|learn new things.", "Các em chơi những trò chơi mới|và|học những điều mới.", "new things = những điều mới")
+  ],
+  stages: [["Cuộc sống và tuổi bắt đầu làm việc",0,3],["Việc của bé gái và bé trai",3,6],["Buổi tối bên bếp lửa",6,10],["Chuyện đến trường",10,13]],
+  words: [
+    V("ethnic minority","dân tộc thiểu số"), V("different from","khác với"), V("spend time","dành thời gian"), V("from an early age","từ khi còn nhỏ"), V("look after","trông nom"), V("care for","chăm sóc"), V("weave","dệt"), V("clothing","quần áo"), V("prepare","chuẩn bị"), V("grow crops","trồng trọt"), V("raise","chăn nuôi"),
+    V("livestock","gia súc"), V("catch fish","bắt cá"), V("gather","quây quần, tụ họp"), V("open fire","bếp lửa"), V("legend","truyền thuyết"), V("hero","anh hùng"), V("adult","người lớn"), V("elder","người lớn tuổi"), V("pass on","truyền lại"), V("tradition","truyền thống"), V("knowledge","kiến thức"), V("nowadays","ngày nay")
+  ],
+  listen: [
+    Q([0],"Cuộc sống của trẻ em dân tộc thiểu số so với đa số trẻ em Kinh thế nào?",["Có thể khác","Giống hệt","Lúc nào cũng sướng hơn"],"might live a life different from…"),
+    Q([1],"Các em giúp cha mẹ ở đâu?",["Cả trong và ngoài nhà","Chỉ trong nhà","Chỉ ngoài đồng"],"inside and outside the house"),
+    Q([2],"Các em thường bắt đầu học làm việc lúc mấy tuổi?",["6 tuổi","10 tuổi","16 tuổi"],"usually at six"),
+    Q([3],"Việc nào là của bé gái?",["Dệt quần áo","Bắt cá","Chăn nuôi gia súc"],"Girls … weave clothing"),
+    Q([4,5],"Việc nào là của bé trai?",["Trồng trọt và bắt cá","Nấu ăn","Chăm em nhỏ"],"They grow crops … and catch fish."),
+    Q([6],"Buổi tối gia đình thường làm gì?",["Quây quần bên bếp lửa","Ra đồng làm việc","Đến trường"],"gathers round the open fire"),
+    Q([7],"Ai kể chuyện về các anh hùng cho trẻ?",["Ông bà","Thầy cô","Bạn bè"],"from their grandparents"),
+    Q([8],"Trẻ nghe người lớn nói về điều gì?",["Công việc của họ","Trò chơi mới","Lễ hội"],"talk about their work"),
+    Q([9],"Người lớn tuổi truyền lại điều gì?",["Truyền thống và kiến thức","Tiền bạc và nhà cửa","Quần áo"],"traditions and knowledge"),
+    Q([10,11,12],"Ở trường, các em làm gì?",["Gặp bạn dân tộc khác và học điều mới","Dệt vải","Chăn gia súc"],"they meet children from other ethnic groups… learn new things")
+  ],
+  order: ["Giúp việc và học làm từ 6 tuổi","Con gái làm việc nhà, con trai làm như cha","Buổi tối nghe kể chuyện bên bếp lửa","Ngày nay nhiều em được đến trường"]
+},
+2: {
+  sentences: [
+    S("Let's go to|the Mekong Delta|and join|the Ok Om Bok Festival|of the Khmer people.", "Hãy cùng đến|Đồng bằng sông Cửu Long|và tham gia|lễ hội Ok Om Bok|của người Khmer.", "join = tham gia; Mekong Delta = ĐB sông Cửu Long"),
+    S("It is also called|the Moon Worshipping Festival.", "Lễ hội này còn được gọi là|Lễ cúng Trăng.", "be called = được gọi là"),
+    S("Traditionally,|the Khmers use the festival|to thank the Moon God|for giving them|a good harvest.", "Theo truyền thống,|người Khmer dùng lễ hội này|để tạ ơn Thần Mặt Trăng|vì đã ban cho họ|một vụ mùa bội thu.", "thank … for + V-ing = cảm ơn vì đã làm gì"),
+    S("It also marks|the end of the year|of the Khmer calendar.", "Lễ hội cũng đánh dấu|sự kết thúc một năm|theo lịch Khmer.", "mark = đánh dấu"),
+    S("Ok Om Bok occurs|in mid-October|according to|the lunar calendar.", "Ok Om Bok diễn ra|vào giữa tháng Mười|theo|Âm lịch.", "occur = diễn ra; lunar calendar = Âm lịch"),
+    S("When the moon|is at its highest position,|the monks and the elders|offer young rice and fruits|to the Moon God.", "Khi mặt trăng|lên đến vị trí cao nhất,|các nhà sư và người lớn tuổi|dâng cốm dẹp và trái cây|lên Thần Mặt Trăng.", "monk = nhà sư; offer = dâng; young rice = cốm dẹp"),
+    S("Then,|they take some young rice|to feed children|and ask them|about their wishes.", "Sau đó,|họ lấy một ít cốm|đút cho trẻ em|và hỏi các em|về điều ước.", "feed = đút cho ăn; wish = điều ước"),
+    S("People|sing and dance|in the moonlight.", "Mọi người|ca hát và nhảy múa|dưới ánh trăng.", "moonlight = ánh trăng"),
+    S("Visitors can participate in games,|watch traditional fashion shows|and see|flying lantern contests.", "Du khách có thể tham gia trò chơi,|xem trình diễn thời trang truyền thống|và xem|thi thả đèn trời.", "participate in = tham gia; flying lantern = đèn trời"),
+    S("The next day,|villagers organise|the Ngo Boat Race.", "Ngày hôm sau,|dân làng tổ chức|đua ghe Ngo.", "organise = tổ chức; villager = dân làng"),
+    S("This is|a boat race|that attracts|many tourists.", "Đây là|một cuộc đua thuyền|thu hút|nhiều khách du lịch.", "attract = thu hút"),
+    S("Here is some advice|to tourists|at the Ok Om Bok Festival.", "Đây là một vài lời khuyên|dành cho du khách|tại lễ hội Ok Om Bok.", "advice = lời khuyên (không thêm s)"),
+    S("They should not wear|shorts or sleeveless shirts|when attending|the religious ceremony.", "Họ không nên mặc|quần đùi hoặc áo sát nách|khi tham dự|nghi lễ tôn giáo.", "should not = không nên; sleeveless = không tay"),
+    S("And|don't litter|the temple grounds.", "Và|đừng xả rác|trong khuôn viên chùa.", "litter = xả rác")
+  ],
+  stages: [["Giới thiệu lễ hội",0,4],["Thời gian và nghi lễ cúng Trăng",4,7],["Vui chơi và đua ghe Ngo",7,11],["Lời khuyên cho du khách",11,14]],
+  words: [
+    V("Mekong Delta","Đồng bằng sông Cửu Long"), V("join","tham gia cùng"), V("worship","thờ cúng"), V("traditionally","theo truyền thống"), V("harvest","vụ mùa, thu hoạch"), V("mark","đánh dấu"), V("occur","diễn ra"), V("lunar calendar","Âm lịch"), V("monk","nhà sư"), V("offer","dâng, biếu"), V("young rice","cốm dẹp"), V("feed","đút cho ăn"),
+    V("wish","điều ước"), V("moonlight","ánh trăng"), V("participate in","tham gia vào"), V("lantern","đèn lồng"), V("villager","dân làng"), V("organise","tổ chức",["organize"]), V("attract","thu hút"), V("advice","lời khuyên"), V("sleeveless","không có tay áo"), V("religious ceremony","nghi lễ tôn giáo"), V("litter","xả rác"), V("temple","chùa, đền")
+  ],
+  listen: [
+    Q([0],"Lễ hội Ok Om Bok là của người nào?",["Người Khmer","Người Kinh","Người Thái"],"of the Khmer people"),
+    Q([1],"Lễ hội còn có tên gọi khác là gì?",["Lễ cúng Trăng","Lễ mừng nhà mới","Lễ cầu mưa"],"Moon Worshipping Festival"),
+    Q([2],"Người Khmer tạ ơn Thần Mặt Trăng vì điều gì?",["Vụ mùa bội thu","Nhiều khách du lịch","Thắng đua ghe"],"a good harvest"),
+    Q([4],"Lễ hội diễn ra khi nào?",["Giữa tháng 10 Âm lịch","Giữa tháng 10 Dương lịch","Đầu tháng 1 Âm lịch"],"mid-October, lunar calendar"),
+    Q([5],"Lễ vật dâng Thần Mặt Trăng là gì?",["Cốm dẹp và trái cây","Cá và rau","Hoa và bánh"],"young rice and fruits"),
+    Q([6],"Người ta hỏi trẻ em về điều gì?",["Điều ước của các em","Bài tập ở trường","Trò chơi yêu thích"],"about their wishes"),
+    Q([8],"Du khách có thể xem gì?",["Thời trang truyền thống và đèn trời","Đấu vật","Múa rối nước"],"fashion shows and flying lantern contests"),
+    Q([9],"Đua ghe Ngo tổ chức lúc nào?",["Ngày hôm sau","Ngay đêm cúng Trăng","Một tuần trước lễ"],"The next day"),
+    Q([12],"Khi dự nghi lễ, du khách không nên mặc gì?",["Quần đùi, áo sát nách","Áo dài tay","Quần dài"],"shorts or sleeveless shirts"),
+    Q([13],"Du khách không được làm gì trong khuôn viên chùa?",["Xả rác","Chụp ảnh","Đi bộ"],"don't litter")
+  ],
+  order: ["Người Khmer tạ ơn Thần Mặt Trăng","Dâng cốm dẹp và trái cây","Đút cốm cho trẻ và hỏi điều ước","Ngày hôm sau đua ghe Ngo"]
+}};
+
+const passagesText = {};
+[1, 2].forEach(p => passagesText[p] = GAME[p].sentences.map(s => s.en.join(' ')).join(' '));
+
+const XP_STEP = 10;
+const run = { 1: null, 2: null };
+
+function shuffle(arr) {
+  const c = [...arr];
+  for (let i = c.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [c[i], c[j]] = [c[j], c[i]]; }
+  return c;
+}
+const sample = (arr, n) => shuffle(arr).slice(0, n);
+const stageEl = p => document.getElementById(`game${p}`);
+
+// ---------- Tạo nhiệm vụ ----------
+function buildTask(p, s, mode) {
+  const side = mode === 'envi' ? 'vi' : 'en';
+  const target = s[side];
+  const used = target.map(t => t.toLowerCase());
+  const pool = [...new Set(GAME[p].sentences.flatMap(x => x[side]))].filter(t => !used.includes(t.toLowerCase()));
+  const en = s.en.join(' '), vi = s.vi.join(' ');
+  return {
+    type: 'build', target, tiles: [...target, ...sample(pool, 3)], say: en, note: s.note, full: `${en}<br>${vi}`,
+    prompt: { envi: 'Dịch sang tiếng Việt', vien: 'Dịch sang tiếng Anh', nghe: 'Nghe rồi ghép lại câu tiếng Anh' }[mode],
+    source: mode === 'envi' ? en : mode === 'vien' ? vi : '',
+    audioBefore: mode !== 'vien'
+  };
+}
+function choiceTask(prompt, source, answer, others, extra) {
+  return { type: 'choice', prompt, source, answer, options: shuffle([answer, ...others]), ...extra };
+}
+function lessonTasks(p, id) {
+  const g = GAME[p];
+  if (id[0] === 's') { // chặng dịch: học -> Anh-Việt -> nghe ghép -> Việt-Anh
+    const [, a, b] = g.stages[+id.slice(1)];
+    const part = g.sentences.slice(a, b);
+    return [
+      ...part.flatMap(s => [{ type: 'learn', title: s.en.join(' '), meaning: s.vi.join(' '), note: s.note, say: s.en.join(' ') }, buildTask(p, s, 'envi')]),
+      ...shuffle(part).map(s => buildTask(p, s, 'nghe')),
+      ...shuffle(part).map(s => buildTask(p, s, 'vien'))
+    ];
+  }
+  if (id === 'all') return shuffle(g.sentences).map((s, i) => buildTask(p, s, ['vien', 'envi', 'nghe'][i % 3]));
+  if (id[0] === 'w') { // từ vựng: học -> ghép cặp -> nghe -> Việt-Anh -> viết
+    const half = Math.ceil(g.words.length / 2);
+    const ws = id === 'w0' ? g.words.slice(0, half) : g.words.slice(half);
+    const others = (w, key) => sample(g.words.filter(x => x !== w), 3).map(x => x[key]);
+    const groups = [];
+    for (let i = 0; i < ws.length; i += 4) groups.push(ws.slice(i, i + 4));
+    return [
+      ...groups.flatMap(gr => [
+        ...gr.map(w => ({ type: 'learn', title: w.w, meaning: w.m, say: w.w })),
+        { type: 'match', prompt: 'Ghép từ với nghĩa', pairs: gr }
+      ]),
+      ...sample(ws, 5).map(w => choiceTask('Nghe và chọn nghĩa đúng', '', w.m, others(w, 'm'), { say: w.w, audioBefore: true, full: `${w.w} = ${w.m}` })),
+      ...sample(ws, 5).map(w => choiceTask('Từ tiếng Anh nào có nghĩa này?', w.m, w.w, others(w, 'w'), { say: w.w, full: `${w.w} = ${w.m}` })),
+      ...sample(ws, 6).map(w => ({ type: 'write', prompt: 'Viết từ tiếng Anh', source: w.m, answers: [w.w, ...(w.alt || [])], say: w.w, full: `${w.w} = ${w.m}` }))
+    ];
+  }
+  const qs = g.listen.map(q => choiceTask(q.q, '', q.o[0], q.o.slice(1), { say: q.say.map(i => g.sentences[i].en.join(' ')).join(' '), audioBefore: true, full: q.ex }));
+  qs.push({ type: 'build', prompt: 'Sắp xếp các ý theo đúng thứ tự trong bài nghe', source: '', target: g.order, tiles: g.order, full: g.order.join(' → ') });
+  return qs;
+}
+
+// ---------- Menu ----------
+function showMenu(p) {
+  stopSpeech();
+  run[p] = null;
+  const g = GAME[p], done = store.get();
+  const btn = (id, title, sub) => `<button class="lesson-btn${p + id in done ? ' done' : ''}" onclick="startLesson(${p},'${id}')"><span>${p + id in done ? '✅ ' : ''}${title}${p + id in done ? ` • ${fmt(done[p + id])}đ` : ''}</span><small>${sub}</small></button>`;
+  const half = Math.ceil(g.words.length / 2);
+  const total = g.stages.length + 4;
+  const count = [...g.stages.map((x, i) => 's' + i), 'all', 'w0', 'w1', 'q'].filter(id => p + id in done).length;
+  stageEl(p).innerHTML = `
+    <p class="menu-progress">Em đã hoàn thành <strong>${count}/${total}</strong> chặng. Làm lần lượt từ trên xuống nhé!</p>
+    <h3 class="menu-h">📖 Dịch từng câu (${g.sentences.length} câu)</h3>
+    <div class="lesson-grid">${g.stages.map((s, i) => btn('s' + i, `Chặng ${i + 1}: ${s[0]}`, `Câu ${s[1] + 1}–${s[2]}`)).join('')}${btn('all', '🏆 Tổng ôn cả bài', 'Dịch và nghe toàn bộ câu')}</div>
+    <h3 class="menu-h">🔤 Từ vựng bài nghe (${g.words.length} từ)</h3>
+    <div class="lesson-grid">${btn('w0', 'Bộ từ 1', `${half} từ: học, ghép, nghe, viết`)}${btn('w1', 'Bộ từ 2', `${g.words.length - half} từ: học, ghép, nghe, viết`)}</div>
+    <h3 class="menu-h">🎧 Test nội dung bài nghe</h3>
+    <div class="lesson-grid">${btn('q', 'Nghe và trả lời', `${g.listen.length + 1} câu hỏi`)}</div>`;
+}
+
+// ---------- Chạy bài học ----------
+function startLesson(p, id) {
+  const queue = lessonTasks(p, id);
+  run[p] = { id, queue, total: queue.length, graded: queue.filter(t => t.type !== 'learn').length, firstFail: 0, solved: 0, xp: 0, streak: 0, mistakes: 0, missed: new Set() };
+  showTask(p);
+}
+function playTask(p, slow) {
+  const t = run[p] && run[p].queue[0];
+  if (t && t.say) speakText(t.say, slow ? 0.6 : 0.92);
+}
+function showTask(p) {
+  const r = run[p], el = stageEl(p);
+  if (!r.queue.length) return finishLesson(p);
+  const t = r.queue[0];
+  Object.assign(r, { checked: false, chosen: [], pick: null, left: null, matched: 0, matchErr: 0 });
+  if (t.type === 'build') r.tiles = shuffle(t.tiles);
+  const audio = `<button class="speak-mini" aria-label="Nghe" onclick="playTask(${p})">🔊</button><button class="speak-mini" aria-label="Nghe chậm" onclick="playTask(${p},true)">🐢</button>`;
+  let source = '';
+  if (t.type !== 'learn' && t.type !== 'match') {
+    if (t.audioBefore && !t.source) source = `<div class="duo-source-box">${hasTTS ? audio + '<span>Bấm để nghe</span>' : `<span>(Máy không đọc được, em đọc câu này) ${t.say}</span>`}</div>`;
+    else if (t.source) source = `<div class="duo-source-box">${t.audioBefore && hasTTS ? audio : ''}<span>${t.source}</span></div>`;
+  }
+  let body = '';
+  if (t.type === 'learn') body = `<div class="learn-card"><div class="learn-en">${t.title}</div>${hasTTS ? audio : ''}<div class="learn-vi">${t.meaning}</div>${t.note ? `<div class="explain">📌 ${t.note}</div>` : ''}<p class="hint">Đọc to câu/từ này 2 lần rồi bấm tiếp.</p></div>`;
+  if (t.type === 'choice') body = `<div class="mc-grid">${t.options.map((o, i) => `<button class="mc-tile" onclick="pickChoice(${p},${i},this)">${o}</button>`).join('')}</div>`;
+  if (t.type === 'build') body = `<div class="answer-line" id="line${p}"></div><div class="word-bank">${r.tiles.map((w, i) => `<button class="word-tile" id="tile${p}-${i}" onclick="pickTile(${p},${i})">${w}</button>`).join('')}</div>`;
+  if (t.type === 'write') body = `<p class="hint">Gợi ý: bắt đầu bằng “${t.answers[0].slice(0, 1)}”, gồm ${t.answers[0].split(' ').length} từ.</p><input type="text" class="blank-input write-input" id="write${p}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Câu trả lời" onkeydown="if(event.key==='Enter')checkTask(${p})">`;
+  if (t.type === 'match') {
+    const col = (side, key) => shuffle(t.pairs.map((x, i) => i)).map(i => `<button class="word-tile" onclick="matchPick(${p},'${side}',${i},this)">${t.pairs[i][key]}</button>`).join('');
+    body = `<div class="match-grid"><div>${col('w', 'w')}</div><div>${col('m', 'm')}</div></div>`;
+  }
+  const btnText = t.type === 'learn' ? 'Đã hiểu ➔' : 'Kiểm tra';
+  el.innerHTML = `
+    <div class="duo-header">
+      <button class="quit-btn" onclick="showMenu(${p})" aria-label="Thoát">✕</button>
+      <div class="duo-progress-wrap"><div class="duo-progress-bar" style="width:${r.solved / r.total * 100}%"></div></div>
+      <div class="duo-stats"><span class="stat-xp">⚡ ${r.xp}</span><span class="stat-streak">🔥 ${r.streak}</span></div>
+    </div>
+    <span class="duo-badge">${t.retry ? '🔁 Làm lại câu sai' : `${r.solved + 1}/${r.total}`}</span>
+    <div class="duo-prompt">${t.prompt || (t.title.includes('.') ? 'Học câu mới' : 'Học từ mới')}</div>
+    ${source}${body}
+    <div class="duo-footer">
+      <button id="check${p}" class="duo-btn-main" ${t.type === 'match' ? 'disabled' : ''} onclick="checkTask(${p})">${btnText}</button>
+      <div id="fb${p}" class="duo-feedback-msg" role="status"></div>
+    </div>`;
+  if (t.type === 'build') drawLine(p);
+  const card = el.closest('.duo-card');
+  if (card.getBoundingClientRect().top < 0) card.scrollIntoView();
+  if (hasTTS && (t.type === 'learn' || (t.audioBefore && !t.source))) playTask(p);
+}
+function pickChoice(p, i, btn) {
+  const r = run[p];
+  if (r.checked) return;
+  stageEl(p).querySelectorAll('.mc-tile').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  r.pick = i;
+}
+function drawLine(p) {
+  const r = run[p];
+  document.getElementById(`line${p}`).innerHTML = r.chosen.length
+    ? r.chosen.map((i, pos) => `<button class="word-tile" onclick="dropTile(${p},${pos})">${r.tiles[i]}</button>`).join('')
+    : '<span class="hint">Bấm các thẻ bên dưới để ghép câu…</span>';
+}
+function pickTile(p, i) {
+  const r = run[p];
+  if (r.checked || r.chosen.includes(i)) return;
+  r.chosen.push(i);
+  document.getElementById(`tile${p}-${i}`).classList.add('used');
+  drawLine(p);
+}
+function dropTile(p, pos) {
+  const r = run[p];
+  if (r.checked) return;
+  document.getElementById(`tile${p}-${r.chosen.splice(pos, 1)[0]}`).classList.remove('used');
+  drawLine(p);
+}
+function matchPick(p, side, i, btn) {
+  const r = run[p], t = r.queue[0];
+  if (btn.classList.contains('used')) return;
+  if (!r.left || r.left.side === side) {
+    if (r.left) r.left.btn.classList.remove('picked');
+    r.left = { side, i, btn }; btn.classList.add('picked');
+    if (side === 'w' && hasTTS) speakText(t.pairs[i].w, 0.92);
+    return;
+  }
+  const first = r.left; r.left = null; first.btn.classList.remove('picked');
+  const fb = document.getElementById(`fb${p}`);
+  if (first.i === i) {
+    [first.btn, btn].forEach(b => b.classList.add('used', 'matched'));
+    if (++r.matched === t.pairs.length) { fb.className = 'duo-feedback-msg ok'; fb.textContent = '🎉 Ghép xong!'; document.getElementById(`check${p}`).disabled = false; document.getElementById(`check${p}`).textContent = 'Tiếp tục ➔'; }
+    else fb.className = 'duo-feedback-msg';
+  } else {
+    r.matchErr++; r.mistakes++; r.streak = 0;
+    fb.className = 'duo-feedback-msg err'; fb.textContent = '❌ Chưa khớp, thử lại nhé.';
+  }
+}
+function checkTask(p) {
+  const r = run[p], t = r.queue[0];
+  const fb = document.getElementById(`fb${p}`), btn = document.getElementById(`check${p}`);
+  if (r.checked) { r.queue.shift(); if (!r.right) r.queue.push({ ...t, retry: true }); return showTask(p); }
+  if (t.type === 'learn' || t.type === 'match') {
+    r.queue.shift(); r.solved++;
+    if (t.type === 'match') { if (r.matchErr) r.firstFail++; else { r.xp += XP_STEP; r.streak++; addXP(XP_STEP); } }
+    return showTask(p);
+  }
+  let right, answer;
+  const warn = m => { fb.className = 'duo-feedback-msg err'; fb.textContent = m; };
+  if (t.type === 'choice') {
+    if (r.pick === null) return warn('Em hãy chọn một đáp án trước nhé!');
+    right = t.options[r.pick] === t.answer; answer = t.answer;
+  } else if (t.type === 'build') {
+    if (!r.chosen.length) return warn('Em hãy chọn các thẻ để ghép câu nhé!');
+    answer = t.target.join(' ');
+    right = r.chosen.map(i => r.tiles[i]).join(' ').toLowerCase() === answer.toLowerCase();
+  } else {
+    const val = norm(document.getElementById(`write${p}`).value);
+    if (!val) return warn('Em hãy viết câu trả lời nhé!');
+    right = t.answers.some(a => norm(a) === val); answer = t.answers[0];
+    document.getElementById(`write${p}`).readOnly = true;
+  }
+  r.checked = true; r.right = right;
+  if (right) { r.solved++; r.xp += XP_STEP; r.streak++; addXP(XP_STEP); }
+  else { r.streak = 0; r.mistakes++; r.missed.add(t.full); if (!t.retry) r.firstFail++; }
+  fb.className = 'duo-feedback-msg ' + (right ? 'ok' : 'err');
+  fb.innerHTML = `${right ? '🎉 Chính xác!' : `❌ Chưa đúng. Đáp án: <u>${answer}</u>`}${t.full ? `<span class="fb-full">${t.full}</span>` : ''}${t.note ? `<span class="fb-full">📌 ${t.note}</span>` : ''}${right ? '' : '<span class="fb-full">Câu này sẽ quay lại ở cuối bài.</span>'}`;
+  btn.textContent = 'Tiếp tục ➔';
+  btn.classList.add('duo-btn-next');
+  if (hasTTS && t.say) speakText(t.say, 0.92);
+}
+function finishLesson(p) {
+  const r = run[p];
+  const score = Math.round((r.graded - r.firstFail) / r.graded * 100) / 10;
+  store.set(p + r.id, score);
+  stageEl(p).innerHTML = `
+    <div style="text-align:center">
+      <div style="font-size:3rem">🏆</div>
+      <h3 style="color:var(--duo-green-dark);margin:6px 0">Hoàn thành chặng!</h3>
+      <p style="font-size:2rem;font-weight:900;color:#c2362f;margin:4px 0">${fmt(score)}/10</p>
+      <p>⚡ <strong>${r.xp} XP</strong> • Số lần làm sai: <strong>${r.mistakes}</strong></p>
+    </div>
+    ${r.missed.size ? `<p><strong>Em cần ôn lại:</strong></p>${[...r.missed].map(m => `<div class="explain">${m}</div>`).join('')}` : ''}
+    <div class="duo-footer" style="margin-top:14px">
+      <button class="btn-std" style="background:#e2e8f0" onclick="startLesson(${p},'${r.id}')">↻ Học lại chặng này</button>
+      <button class="duo-btn-main" onclick="showMenu(${p})">Chọn chặng tiếp ➔</button>
+    </div>`;
+}
+
+// ================= STANDARD EXERCISES =================
+const p1TF = [
+  { vi: "Trẻ em dân tộc thiểu số có cuộc sống giống hệt hầu hết trẻ em người Kinh.", q: "Ethnic minority children live exactly the same life as most Kinh children.", a: "F", exp: "Sai (different life)" },
+  { vi: "Các em thường bắt đầu học làm việc khi lên sáu tuổi.", q: "They usually start learning to work when they are six years old.", a: "T", exp: "Đúng (usually at six)" },
+  { vi: "Các bé gái giúp việc nhà, dệt quần áo và bắt cá.", q: "Girls help with housework, weaving clothing, and catching fish.", a: "F", exp: "Sai (Con trai bắt cá)" },
+  { vi: "Các bé trai học từ cha cách trồng trọt và chăn nuôi gia súc của gia đình.", q: "Boys learn to grow crops and raise the family's livestock from their fathers.", a: "T", exp: "Đúng" },
+  { vi: "Buổi tối, trẻ em nghe ông bà kể truyền thuyết về các anh hùng bên bếp lửa.", q: "In the evening, children listen to legends of heroes from their grandparents around the open fire.", a: "T", exp: "Đúng" },
+  { vi: "Người lớn tuổi truyền lại truyền thống và kiến thức cho trẻ qua truyện kể và những cuộc nói chuyện về công việc.", q: "Elders pass on traditions and knowledge to children through stories and talks about work.", a: "T", exp: "Đúng" },
+  { vi: "Ngày nay, trẻ em dân tộc thiểu số đi học ít hơn trước đây.", q: "Nowadays, fewer minority children are going to school than in the past.", a: "F", exp: "Sai (more and more)" },
+  { vi: "Ở trường, các em có thể gặp bạn thuộc dân tộc khác và học điều mới.", q: "At school, minority children can meet friends from other ethnic groups and learn new things.", a: "T", exp: "Đúng" }
+];
+
+const p1Fill = [
+  { vi: "Trẻ em dân tộc thiểu số dành một phần thời gian giúp cha mẹ việc trong và ngoài ____.", pre: "1. Ethnic minority children spend some of their time helping their parents inside and outside the ", post: ".", ans: ["house"] },
+  { vi: "Các em thường học làm việc từ nhỏ, lúc ____ tuổi.", pre: "2. They usually learn to work from an early age, at ", post: ".", ans: ["six", "6"] },
+  { vi: "Các bé gái giúp trông nhà, chăm em nhỏ, ____ và nấu ăn.", pre: "3. Girls help look after the house, care for smaller children, ", post: ", and prepare food.", ans: ["weave clothing"] },
+  { vi: "Các bé trai học làm việc của cha, như trồng trọt, nuôi ____ và bắt cá.", pre: "4. Boys learn to do what their fathers do, such as growing crops, raising ", post: ", and catching fish.", ans: ["livestock"] },
+  { vi: "Buổi tối, gia đình thường quây quần bên ____.", pre: "5. In the evening, the family often gathers round the ", post: ".", ans: ["open fire"] },
+  { vi: "Trẻ em nghe ông bà kể truyện hoặc ____ về các anh hùng.", pre: "6. Children listen to stories or ", post: " of heroes from their grandparents.", ans: ["legends"] },
+  { vi: "Đây là cách người lớn tuổi truyền lại ____ và kiến thức cho con cháu.", pre: "7. This is how the elders pass on ", post: " and knowledge to their children.", ans: ["traditions"] },
+  { vi: "Ngày nay, ngày càng nhiều trẻ em dân tộc thiểu số đi học, chơi trò chơi mới và học ____.", pre: "8. Nowadays, more and more minority children go to school, play new games, and learn ", post: ".", ans: ["new things"] }
+];
+
+const p2TF = [
+  { vi: "Lễ hội Ok Om Bok còn được gọi là Lễ cúng Trăng.", q: "The Ok Om Bok Festival is also known as the Moon Worshipping Festival.", a: "T", exp: "Đúng" },
+  { vi: "Người Khmer tổ chức lễ hội này để đón chào đầu năm mới.", q: "The Khmer people hold this festival to welcome the beginning of their new year.", a: "F", exp: "Sai (end of the year)" },
+  { vi: "Lễ hội diễn ra vào giữa tháng Mười theo Dương lịch.", q: "The festival takes place in mid-October according to the solar calendar.", a: "F", exp: "Sai (lunar calendar)" },
+  { vi: "Các nhà sư và người lớn tuổi dâng cốm dẹp và trái cây cho Thần Mặt Trăng khi trăng lên cao nhất.", q: "Monks and elders offer young rice and fruits to the Moon God when the moon is highest.", a: "T", exp: "Đúng" },
+  { vi: "Trong đêm lễ hội, người lớn tuổi kể về điều ước của chính họ.", q: "On the night of the festival, the elders talk about their own wishes.", a: "F", exp: "Sai (hỏi điều ước của trẻ em)" },
+  { vi: "Du khách có thể xem trình diễn thời trang truyền thống và thi thả đèn trời tại lễ hội.", q: "Visitors can watch traditional fashion shows and flying lantern contests at the festival.", a: "T", exp: "Đúng" },
+  { vi: "Đua ghe Ngo được tổ chức cùng đêm với lễ cúng Trăng.", q: "The Ngo Boat Race is organised on the same night as the moon worshipping ceremony.", a: "F", exp: "Sai (the next day)" },
+  { vi: "Du khách không nên mặc quần đùi hoặc áo sát nách khi dự nghi lễ tôn giáo.", q: "Tourists should not wear shorts or sleeveless shirts when attending the religious ceremony.", a: "T", exp: "Đúng" }
+];
+
+const p2Rows = [
+  { vi: "Địa điểm và con người: Ở Đồng bằng sông Cửu Long, là lễ hội của người (1) ____.", aspect: "Location & People", html: `In the Mekong Delta – a festival of the (1) <input type="text" class="blank-input" id="p2f0"> people. <span id="p2f0-fb"></span>` },
+  { vi: "Mục đích: Tạ ơn (2) ____ đã cho mùa màng bội thu. Đánh dấu sự (3) ____ của năm theo lịch Khmer.", aspect: "Purposes", html: `• To thank the (2) <input type="text" class="blank-input" id="p2f1"> for giving them a good harvest. <span id="p2f1-fb"></span><br>• To mark the (3) <input type="text" class="blank-input" id="p2f2"> of the year of the Khmer calendar. <span id="p2f2-fb"></span>` },
+  { vi: "Thời gian: Giữa tháng Mười theo (4) ____.", aspect: "Time", html: `Mid-October according to the (4) <input type="text" class="blank-input" id="p2f3">. <span id="p2f3-fb"></span>` },
+  { vi: "Lễ vật và nghi lễ: Sư và người lớn tuổi dâng (5) ____ cùng trái cây. Họ đút cốm cho trẻ và hỏi về (6) ____ của các em.", aspect: "Offerings & Ritual", html: `• Monks and elders offer (5) <input type="text" class="blank-input" id="p2f4"> and fruits. <span id="p2f4-fb"></span><br>• They feed children young rice and ask about their (6) <input type="text" class="blank-input" id="p2f5">. <span id="p2f5-fb"></span>` },
+  { vi: "Hoạt động: Trò chơi, (7) ____ truyền thống, thi thả đèn trời. Hôm sau: (8) ____ ghe Ngo.", aspect: "Activities", html: `• Games, traditional (7) <input type="text" class="blank-input" id="p2f6">, and flying lantern contests. <span id="p2f6-fb"></span><br>• Next day: Ngo Boat (8) <input type="text" class="blank-input" id="p2f7">. <span id="p2f7-fb"></span>` },
+  { vi: "Lời khuyên cho du khách: Không mặc quần đùi hoặc (9) ____ khi dự lễ. Không (10) ____ trong khuôn viên chùa.", aspect: "Advice for Tourists", html: `• Do not wear shorts or (9) <input type="text" class="blank-input" id="p2f8"> at the ceremony. <span id="p2f8-fb"></span><br>• Do not (10) <input type="text" class="blank-input" id="p2f9"> the temple grounds. <span id="p2f9-fb"></span>` }
+];
+
+function initExercises() {
+  const b1 = document.getElementById('p1-tf-body');
+  p1TF.forEach((item, i) => {
+    b1.innerHTML += `<tr><td>${i+1}</td><td>${item.q}<span class="vi">${item.vi}</span></td>
+      <td class="center"><input type="radio" class="tf-radio" name="p1tf${i}" value="T"></td>
+      <td class="center"><input type="radio" class="tf-radio" name="p1tf${i}" value="F"></td>
+      <td id="p1tf-res${i}"></td></tr>`;
+  });
+
+  const f1 = document.getElementById('p1-fill-body');
+  p1Fill.forEach((item, i) => {
+    f1.innerHTML += `<div class="fill-item">${item.pre}<input type="text" class="blank-input" id="p1f${i}">${item.post} <span id="p1f-fb${i}"></span><span class="vi">${item.vi}</span></div>`;
+  });
+
+  const b2 = document.getElementById('p2-tf-body');
+  p2TF.forEach((item, i) => {
+    b2.innerHTML += `<tr><td>${i+1}</td><td>${item.q}<span class="vi">${item.vi}</span></td>
+      <td class="center"><input type="radio" class="tf-radio" name="p2tf${i}" value="T"></td>
+      <td class="center"><input type="radio" class="tf-radio" name="p2tf${i}" value="F"></td>
+      <td id="p2tf-res${i}"></td></tr>`;
+  });
+
+  const f2 = document.getElementById('p2-fill-body');
+  p2Rows.forEach(r => {
+    f2.innerHTML += `<tr><td><strong>${r.aspect}</strong></td><td>${r.html}<span class="vi">${r.vi}</span></td></tr>`;
+  });
+}
+
+const norm = v => v.toLowerCase().trim().replace(/[.,!?;:]+$/,'').trim().replace(/\s+/g,' ');
+
+function checkPart1() {
+  let score = 0, total = p1TF.length + p1Fill.length;
+  p1TF.forEach((item, i) => {
+    const sel = document.querySelector(`input[name="p1tf${i}"]:checked`);
+    const res = document.getElementById(`p1tf-res${i}`);
+    if (sel && sel.value === item.a) {
+      score++; res.innerHTML = `<span class="feedback correct">✔ ${item.exp}</span>`;
+    } else {
+      res.innerHTML = `<span class="feedback wrong">✘ Đáp án: ${item.a} – ${item.exp}</span>`;
+    }
+  });
+  p1Fill.forEach((item, i) => {
+    const val = norm(document.getElementById(`p1f${i}`).value);
+    const fb = document.getElementById(`p1f-fb${i}`);
+    if (item.ans.includes(val)) {
+      score++; fb.innerHTML = `<span class="feedback correct">✔ Chính xác</span>`;
+    } else {
+      fb.innerHTML = `<span class="feedback wrong">✘ Đáp án: ${item.ans[0]}</span>`;
+    }
+  });
+  const sb = document.getElementById('score1');
+  sb.style.display = 'block';
+  sb.textContent = `🎯 Kết quả Part 1: Em đạt ${score} / ${total} câu đúng! Điểm: ${fmt(score / total * 10)}/10`;
+  profile().ex[1] = `${score}/${total}`; db.save();
+}
+
+function resetPart1() {
+  document.querySelectorAll('#part1 input[type="radio"]').forEach(r => r.checked = false);
+  document.querySelectorAll('#part1 input[type="text"]').forEach(t => t.value = '');
+  document.querySelectorAll('[id^="p1tf-res"], [id^="p1f-fb"]').forEach(s => s.innerHTML = '');
+  document.getElementById('score1').style.display = 'none';
+}
+
+const p2AnsFlat = ["khmer", "moon god", "end", "lunar calendar", "young rice", "wishes", "fashion shows", "race", "sleeveless shirts", "litter"];
+
+function checkPart2() {
+  let score = 0, total = p2TF.length + p2AnsFlat.length;
+  p2TF.forEach((item, i) => {
+    const sel = document.querySelector(`input[name="p2tf${i}"]:checked`);
+    const res = document.getElementById(`p2tf-res${i}`);
+    if (sel && sel.value === item.a) {
+      score++; res.innerHTML = `<span class="feedback correct">✔ ${item.exp}</span>`;
+    } else {
+      res.innerHTML = `<span class="feedback wrong">✘ Đáp án: ${item.a} – ${item.exp}</span>`;
+    }
+  });
+  p2AnsFlat.forEach((ans, i) => {
+    const val = norm(document.getElementById(`p2f${i}`).value);
+    const fb = document.getElementById(`p2f${i}-fb`);
+    if (val === ans) {
+      score++; fb.innerHTML = `<span class="feedback correct">✔</span>`;
+    } else {
+      fb.innerHTML = `<span class="feedback wrong">✘ ${ans}</span>`;
+    }
+  });
+  const sb = document.getElementById('score2');
+  sb.style.display = 'block';
+  sb.textContent = `🎯 Kết quả Part 2: Em đạt ${score} / ${total} câu đúng! Điểm: ${fmt(score / total * 10)}/10`;
+  profile().ex[2] = `${score}/${total}`; db.save();
+}
+
+function resetPart2() {
+  document.querySelectorAll('#part2 input[type="radio"]').forEach(r => r.checked = false);
+  document.querySelectorAll('#part2 input[type="text"]').forEach(t => t.value = '');
+  document.querySelectorAll('[id^="p2tf-res"], [id^="p2f"][id$="-fb"]').forEach(s => s.innerHTML = '');
+  document.getElementById('score2').style.display = 'none';
+}
+
+// ================= FINAL TEST =================
+// Đáp án đúng luôn là phương án đầu tiên trong "o"; khi hiển thị sẽ được trộn.
+const testSections = [
+  { title: "A. Listen and choose", vi: "Nghe câu (bấm 🔊) rồi chọn đáp án đúng.", items: [
+    { say: "They learn to work from an early age, usually at six.", q: "When do the children usually learn to work?", vi: "Trẻ thường học làm việc từ khi nào?", o: ["At six","At sixteen","At ten","At seven"], ex: "Câu nghe được: … usually at six = thường là lúc sáu tuổi." },
+    { say: "Girls help look after the house, care for smaller children, weave clothing, and prepare food.", q: "Which job is NOT mentioned?", vi: "Công việc nào KHÔNG được nhắc đến?", o: ["Catching fish","Weaving clothing","Preparing food","Looking after the house"], ex: "Câu nghe nói về việc của bé gái, không có bắt cá." },
+    { say: "When the moon is at its highest position, the monks and the elders offer young rice and fruits to the Moon God.", q: "What do the monks and the elders offer?", vi: "Các nhà sư và người lớn tuổi dâng gì?", o: ["Young rice and fruits","Fish and vegetables","Flowers and cakes","Clothes and lanterns"], ex: "young rice and fruits = cốm dẹp và trái cây." },
+    { say: "The next day, villagers organise the Ngo Boat Race.", q: "When is the Ngo Boat Race?", vi: "Đua ghe Ngo diễn ra khi nào?", o: ["The next day","The same night","The week before","At the beginning of the year"], ex: "The next day = ngày hôm sau." },
+    { say: "They should not wear shorts or sleeveless shirts when attending the religious ceremony.", q: "What should tourists NOT wear?", vi: "Du khách KHÔNG nên mặc gì?", o: ["Shorts and sleeveless shirts","Long trousers","Traditional clothes","Long-sleeved shirts"], ex: "shorts = quần đùi; sleeveless shirts = áo sát nách." }
+  ]},
+  { title: "B. Vocabulary", vi: "Chọn nghĩa đúng của từ hoặc cụm từ.", items: [
+    { q: "livestock", vi: "Từ này nghĩa là gì?", o: ["gia súc, vật nuôi","mùa màng","bếp lửa","quần áo"], ex: "raise livestock = chăn nuôi gia súc." },
+    { q: "pass on", vi: "Cụm từ này nghĩa là gì?", o: ["truyền lại","bỏ lỡ","thu hoạch","tham gia"], ex: "pass on traditions = truyền lại truyền thống." },
+    { q: "harvest", vi: "Từ này nghĩa là gì?", o: ["vụ mùa, thu hoạch","lễ cúng","đèn trời","khuôn viên chùa"], ex: "a good harvest = một vụ mùa bội thu." },
+    { q: "participate in", vi: "Cụm từ này nghĩa là gì?", o: ["tham gia","tổ chức","quan sát","thu hút"], ex: "participate in games = tham gia trò chơi." },
+    { q: "litter", vi: "Từ này (động từ) nghĩa là gì?", o: ["xả rác","dâng lễ","ca hát","trồng trọt"], ex: "Don't litter = đừng xả rác." }
+  ]},
+  { title: "C. Reading comprehension", vi: "Đọc hiểu: chọn đáp án đúng.", items: [
+    { q: "Who tells the children stories about heroes?", vi: "Ai kể cho trẻ nghe truyện về các anh hùng?", o: ["Their grandparents","Their teachers","Their friends","The monks"], ex: "… from their grandparents = từ ông bà." },
+    { q: "What do minority boys learn to do?", vi: "Các bé trai dân tộc thiểu số học làm gì?", o: ["What their fathers do","What their mothers do","What their teachers do","What Kinh children do"], ex: "Boys learn to do what their fathers do." },
+    { q: "What do the children do at school?", vi: "Các em làm gì ở trường?", o: ["Play new games and learn new things","Raise livestock","Weave clothing","Listen to legends by the fire"], ex: "They play new games and learn new things." },
+    { q: "Why do the Khmers thank the Moon God?", vi: "Vì sao người Khmer tạ ơn Thần Mặt Trăng?", o: ["For a good harvest","For many tourists","For new clothes","For winning the boat race"], ex: "for giving them a good harvest = vì đã cho vụ mùa bội thu." },
+    { q: "What do the elders ask the children about?", vi: "Người lớn tuổi hỏi trẻ em về điều gì?", o: ["Their wishes","Their homework","Their games","Their clothes"], ex: "ask them about their wishes = hỏi về điều ước của các em." },
+    { q: "Where is the festival in the lesson held?", vi: "Lễ hội trong bài được tổ chức ở đâu?", o: ["In the Mekong Delta","In the Central Highlands","In the northern mountains","In the Red River Delta"], ex: "the Mekong Delta = Đồng bằng sông Cửu Long." }
+  ]},
+  { title: "D. Complete the sentences", vi: "Điền MỘT từ vào chỗ trống.", items: [
+    { q: "In the evening, the family gathers round the open ____.", vi: "Buổi tối, gia đình quây quần bên bếp ____.", a: "fire", ex: "open fire = bếp lửa." },
+    { q: "Girls ____ clothing and prepare food.", vi: "Các bé gái ____ quần áo và nấu ăn.", a: "weave", ex: "weave clothing = dệt quần áo." },
+    { q: "Ok Om Bok occurs according to the ____ calendar.", vi: "Ok Om Bok diễn ra theo lịch ____.", a: "lunar", ex: "lunar calendar = Âm lịch." },
+    { q: "Visitors can see flying ____ contests.", vi: "Du khách có thể xem thi thả ____ trời.", a: "lantern", ex: "flying lantern = đèn trời." }
+  ]}
+];
+// ================= HỌC SINH • ĐIỂM • KIỂM TRA =================
+const EXAM_MINUTES = 15;
+const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = n => String(Math.round(n * 10) / 10).replace('.', ',');
+
+// Lưu trên máy; nếu trình xem chặn localStorage thì giữ tạm trong bộ nhớ
+const db = (() => {
+  let data = { students: {}, history: [], last: null };
+  try { data = Object.assign(data, JSON.parse(localStorage.getItem('ta8_v2')) || {}); } catch (e) {}
+  return { data, save() { try { localStorage.setItem('ta8_v2', JSON.stringify(data)); } catch (e) {} } };
+})();
+let student = null;
+const profile = () => {
+  const id = student ? `${student.name}|${student.cls}`.toLowerCase() : '';
+  return db.data.students[id] || (db.data.students[id] = { xp: 0, best: {}, ex: {}, attempts: 0 });
+};
+const store = {
+  get() { return profile().best; },
+  set(k, score) { const b = profile().best; b[k] = Math.max(score, b[k] || 0); db.save(); }
+};
+function addXP(n) { profile().xp += n; db.save(); drawChip(); }
+function drawChip() {
+  const chip = document.getElementById('chip');
+  chip.hidden = !student;
+  if (student) document.getElementById('chip-text').innerHTML = `👤 ${esc(student.name)} • ${esc(student.cls)} &nbsp;⭐ ${profile().xp}`;
+}
+
+// ---------- Màn nhập tên ----------
+function openGate() {
+  stopSpeech();
+  document.body.classList.add('gated');
+  const last = student || db.data.last || { name: '', cls: '' };
+  const gate = document.createElement('div');
+  gate.className = 'gate';
+  gate.innerHTML = `<form novalidate>
+    <h3>🎒 Em là ai?</h3><p style="margin:0">Nhập tên để lưu điểm học và kiểm tra.</p>
+    <label for="g-name">Họ và tên</label><input id="g-name" maxlength="40" autocomplete="name">
+    <label for="g-cls">Lớp</label><input id="g-cls" maxlength="10" placeholder="Ví dụ: 8A1">
+    <p class="err-text" role="alert"></p>
+    <button type="submit" class="duo-btn-main">Vào học ➔</button></form>`;
+  document.body.appendChild(gate);
+  const name = gate.querySelector('#g-name'), cls = gate.querySelector('#g-cls');
+  name.value = last.name; cls.value = last.cls;
+  gate.querySelector('form').addEventListener('submit', e => {
+    e.preventDefault();
+    const n = name.value.trim().replace(/\s+/g, ' '), c = cls.value.trim().toUpperCase();
+    if (!n || !c) { gate.querySelector('.err-text').textContent = 'Em nhập đủ họ tên và lớp nhé!'; return; }
+    student = { name: n, cls: c };
+    db.data.last = student; db.save();
+    gate.remove(); document.body.classList.remove('gated');
+    enterStudent();
+  });
+}
+function enterStudent() {
+  drawChip(); resetPart1(); resetPart2(); showMenu(1); showMenu(2); showExamStart();
+}
+
+// ---------- Bài kiểm tra ----------
+let testItems = [], testDone = true, testWarned = false, examEnd = 0, examStart = 0, examTick = null, lastReport = '';
+
+function showExamStart() {
+  clearInterval(examTick); testDone = true;
+  document.body.classList.remove('exam');
+  const tries = student ? profile().attempts : 0;
+  document.getElementById('test-area').innerHTML = `
+    <p><strong>${student ? esc(student.name) + ' – Lớp ' + esc(student.cls) : ''}</strong>${tries ? ` • Em đã thi ${tries} lần` : ''}</p>
+    <ul>
+      <li>20 câu, mỗi câu 0,5 điểm, thang điểm 10.</li>
+      <li>Thời gian <strong>${EXAM_MINUTES} phút</strong>, hết giờ tự nộp bài.</li>
+      <li>Trong lúc thi, các bài học bị khóa và ẩn dịch nghĩa câu hỏi.</li>
+    </ul>
+    <div class="row-btns"><button class="duo-btn-main" style="margin:0" onclick="startExam()">⏱ Bắt đầu làm bài</button></div>
+    ${historyHTML()}`;
+}
+function historyHTML() {
+  if (!db.data.history.length) return '';
+  const rows = [...db.data.history].sort((a, b) => b.score - a.score || a.secs - b.secs).slice(0, 10);
+  return `<h3 class="test-h">🏅 Bảng điểm trên máy này</h3><div class="table-wrap"><table><thead><tr><th>#</th><th>Học sinh</th><th>Lớp</th><th>Điểm</th><th>Lần</th></tr></thead><tbody>${rows.map((r, i) =>
+    `<tr><td>${i + 1}</td><td>${esc(r.name)}</td><td>${esc(r.cls)}</td><td><strong>${fmt(r.score)}</strong></td><td>${r.attempt}</td></tr>`).join('')}</tbody></table></div>`;
+}
+function startExam() {
+  if (!student) return openGate();
+  stopSpeech();
+  profile().attempts++; db.save();
+  testDone = false; testWarned = false; testItems = [];
+  let html = '', n = 0;
+  testSections.forEach((sec, s) => {
+    html += `<h3 class="test-h">${sec.title}<span class="vi" style="display:block">${sec.vi}</span></h3>`;
+    shuffle(sec.items).forEach(it => {
+      const k = n++; testItems.push({ ...it, sec: s });
+      const listen = it.say ? `<button class="speak-mini" aria-label="Nghe câu ${k + 1}" onclick="speakText(testItems[${k}].say, 0.9)">🔊</button> ` : '';
+      const fallback = it.say && !hasTTS ? `<div class="explain">(Máy không đọc được, em đọc câu này) ${it.say}</div>` : '';
+      const body = it.a
+        ? `<input type="text" class="blank-input" id="t${k}" autocomplete="off" autocapitalize="off" aria-label="Câu ${k + 1}">`
+        : shuffle(it.o).map(o => `<label><input type="radio" name="t${k}" value="${o}">${o}</label>`).join('');
+      html += `<div class="q-block" id="tq${k}">${listen}<strong>Câu ${k + 1}. ${it.q}</strong><span class="vi">${it.vi}</span>${fallback}<div style="margin-top:8px">${body}</div></div>`;
+    });
+  });
+  document.getElementById('test-area').innerHTML = `
+    <div class="timer" id="timer"></div>${html}
+    <div id="test-score" class="score-banner" role="status"></div>
+    <div class="row-btns"><button id="test-submit" class="duo-btn-main" style="margin:0" onclick="submitTest()">✔ Nộp bài</button></div>`;
+  document.body.classList.add('exam');
+  examStart = Date.now(); examEnd = examStart + EXAM_MINUTES * 60000;
+  examTick = setInterval(tick, 500); tick();
+  window.scrollTo(0, 0);
+}
+function tick() {
+  const left = Math.max(0, Math.ceil((examEnd - Date.now()) / 1000));
+  const el = document.getElementById('timer');
+  el.textContent = `⏱ ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+  el.classList.toggle('low', left <= 60);
+  if (!left) submitTest(true);
+}
+function answerOf(k) {
+  if (testItems[k].a) return norm(document.getElementById(`t${k}`).value);
+  const c = document.querySelector(`input[name="t${k}"]:checked`);
+  return c ? c.value : '';
+}
+function submitTest(timeUp) {
+  if (testDone) return;
+  const blank = testItems.filter((it, k) => !answerOf(k)).length;
+  if (blank && !testWarned && !timeUp) {
+    testWarned = true;
+    const box = document.getElementById('test-score');
+    box.style.display = 'block';
+    box.textContent = `⚠️ Em còn ${blank} câu chưa làm. Bấm “Nộp bài” lần nữa nếu vẫn muốn nộp.`;
+    return;
+  }
+  testDone = true; clearInterval(examTick); stopSpeech();
+  const secs = Math.min(EXAM_MINUTES * 60, Math.round((Date.now() - examStart) / 1000));
+  const parts = testSections.map(() => [0, 0]);
+  let correct = 0;
+  testItems.forEach((it, k) => {
+    const right = it.a || it.o[0];
+    const ok = answerOf(k) === right;
+    parts[it.sec][1]++;
+    if (ok) { correct++; parts[it.sec][0]++; }
+    const box = document.getElementById(`tq${k}`);
+    box.classList.add(ok ? 'ok' : 'err');
+    box.querySelectorAll('input').forEach(x => x.disabled = true);
+    const heard = it.say ? `<br>🔊 <em>${it.say}</em>` : '';
+    box.insertAdjacentHTML('beforeend', `<div class="explain">${ok ? '✅ Đúng.' : `❌ Chưa đúng. Đáp án: <strong>${right}</strong>.`} ${it.ex}${heard}</div>`);
+  });
+  document.body.classList.remove('exam');
+  const score = correct / 2;
+  const rank = score >= 8 ? 'Giỏi' : score >= 6.5 ? 'Khá' : score >= 5 ? 'Đạt' : 'Chưa đạt';
+  const p = profile(), when = new Date().toLocaleString('vi-VN');
+  db.data.history.push({ name: student.name, cls: student.cls, score, secs, attempt: p.attempts, when });
+  db.data.history = db.data.history.slice(-200); db.save();
+  const time = `${Math.floor(secs / 60)} phút ${secs % 60} giây`;
+  const ex = n => p.ex[n] || 'chưa làm';
+  const lessons = Object.keys(p.best).length;
+  lastReport = `KẾT QUẢ TIẾNG ANH 8 – BÀI NGHE
+Họ tên: ${student.name} – Lớp ${student.cls}
+Điểm kiểm tra: ${fmt(score)}/10 (${correct}/20 câu) – ${rank}
+Thời gian làm: ${time} – Lần thi: ${p.attempts}
+${testSections.map((s, i) => `${s.title}: ${parts[i][0]}/${parts[i][1]}`).join('\n')}
+Bài tập Part 1: ${ex(1)} – Part 2: ${ex(2)}
+Game: ${lessons}/16 chặng – ${p.xp} XP
+Nộp lúc: ${when}`;
+  document.getElementById('test-score').style.display = 'none';
+  document.getElementById('test-submit').parentElement.remove();
+  const timer = document.getElementById('timer');
+  timer.outerHTML = `<div class="result" id="result">
+    <div>Phiếu kết quả của <strong>${esc(student.name)}</strong> – Lớp ${esc(student.cls)}</div>
+    <div class="big">${fmt(score)}</div>
+    <div><strong>${rank}</strong> • ${correct}/20 câu • ${time} • Lần thi ${p.attempts}${timeUp ? ' • Hết giờ' : ''}</div>
+    <table>${testSections.map((s, i) => `<tr><td>${s.title}</td><td>${parts[i][0]}/${parts[i][1]}</td></tr>`).join('')}
+    <tr><td>Game đã hoàn thành</td><td>${lessons}/16 • ⭐ ${p.xp}</td></tr></table>
+    <div class="row-btns"><button class="duo-btn-main" style="margin:0" onclick="sendReport()">📤 Gửi kết quả cho cô/thầy</button>
+    <button class="btn-std" style="background:#f3ead9" onclick="showExamStart();window.scrollTo(0,0)">↻ Thi lại</button></div>
+    <div id="report-out"></div></div>`;
+  window.scrollTo(0, 0);
+}
+async function sendReport() {
+  if (navigator.share) {
+    try { await navigator.share({ text: lastReport }); return; }
+    catch (e) { if (e.name === 'AbortError') return; }
+  }
+  const out = document.getElementById('report-out');
+  out.innerHTML = `<p id="copy-msg"></p><textarea class="copy-box" readonly></textarea>`;
+  const area = out.querySelector('textarea');
+  area.value = lastReport; area.select();
+  let copied = false;
+  try { copied = document.execCommand('copy'); } catch (e) {}
+  out.querySelector('p').textContent = copied ? '✅ Đã sao chép. Em dán vào Zalo gửi cô/thầy nhé!' : 'Em nhấn giữ vào khung dưới để sao chép, rồi gửi cô/thầy.';
+}
+
+initExercises();
+document.getElementById('js-warn').remove();
+openGate();
+</script>
+</body>
+</html>
