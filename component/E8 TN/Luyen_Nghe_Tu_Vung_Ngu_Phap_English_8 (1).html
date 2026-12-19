@@ -104,7 +104,7 @@ textarea{width:100%;min-height:150px;font:inherit;font-weight:600;font-size:15px
 </style>
 </head>
 <body>
-<div id="app"></div>
+<div id="app"><div id="js-warn" style="margin:20px 0;padding:14px 16px;border-radius:14px;background:#ffdfe0;color:#b91c1c;font-weight:800">⚠️ Trình xem này đang chặn JavaScript nên không bấm được. Hãy tải file về và mở bằng <b>Chrome</b>, <b>Edge</b> hoặc <b>Safari</b>.</div></div>
 <div class="foot" id="foot" hidden><div class="in"><div id="fb"></div><button class="btn" id="go"></button></div></div>
 <noscript><p style="padding:20px">Trang này cần bật JavaScript. Hãy mở bằng Chrome, Edge hoặc Safari.</p></noscript>
 <script>
@@ -426,20 +426,20 @@ function home() {
     <li>Cuối cùng làm <b>Bài kiểm tra tổng hợp</b>.</li></ol></div>`;
   [1, 2].forEach(p => {
     const P = PARTS[p], n = cnt(p), tot = LESSONS.length - 1;
-    h += `<button class="sec${n === tot ? ' done' : ''}" onclick="part(${p})"><b class="ic">${P.icon}</b><span class="t">${P.short}: ${P.title}<div class="m">${P.sub} · ${n}/${tot} bài luyện</div><div class="bar"><i style="width:${n / tot * 100}%"></i></div></span></button>`;
+    h += `<button class="sec${n === tot ? ' done' : ''}" data-a="part" data-v="${p}"><b class="ic">${P.icon}</b><span class="t">${P.short}: ${P.title}<div class="m">${P.sub} · ${n}/${tot} bài luyện</div><div class="bar"><i style="width:${n / tot * 100}%"></i></div></span></button>`;
   });
-  h += `<h2>Kiểm tra</h2><button class="sec" onclick="testStart()"><b class="ic">🏆</b><span class="t">Bài kiểm tra tổng hợp (cả 2 bài)<div class="m">25 câu • 20 phút • thang điểm 10</div></span></button>`;
+  h += `<h2>Kiểm tra</h2><button class="sec" data-a="testStart"><b class="ic">🏆</b><span class="t">Bài kiểm tra tổng hợp (cả 2 bài)<div class="m">25 câu • 20 phút • thang điểm 10</div></span></button>`;
   app.innerHTML = h;
 }
 
 function part(p) {
   stop(); run = null; foot(false); scrollTo(0, 0); cur.p = p;
   const P = PARTS[p];
-  let h = `<div class="top"><button class="back txt" onclick="home()">← Trang chính</button><span class="xp" style="margin-left:auto">⚡ ${db.d.xp}</span></div>
+  let h = `<div class="top"><button class="back txt" data-a="home">← Trang chính</button><span class="xp" style="margin-left:auto">⚡ ${db.d.xp}</span></div>
     <h1>${P.icon} ${P.title}</h1><p class="m">${P.sub} · Làm lần lượt từ trên xuống</p>`;
   LESSONS.forEach(([id, ic, t, sub], i) => {
     const b = bestOf(p + id);
-    h += `<button class="sec${b !== undefined ? ' done' : ''}" onclick="${id === 'listen' ? `listen(${p})` : `start(${p},'${id}')`}"><b class="ic">${ic}</b><span class="t"><span class="num">${i + 1}</span>${t}${b !== undefined ? ` <span style="color:var(--gd)">• ${fmt(b)}/10</span>` : ''}<div class="m">${sub}</div></span></button>`;
+    h += `<button class="sec${b !== undefined ? ' done' : ''}" data-a="${id === 'listen' ? 'listen' : 'start'}" data-v="${p},${id}"><b class="ic">${ic}</b><span class="t"><span class="num">${i + 1}</span>${t}${b !== undefined ? ` <span style="color:var(--gd)">• ${fmt(b)}/10</span>` : ''}<div class="m">${sub}</div></span></button>`;
   });
   app.innerHTML = h;
 }
@@ -447,23 +447,23 @@ function part(p) {
 function listen(p) {
   stop(); foot(false); scrollTo(0, 0); cur.p = p;
   const P = PARTS[p];
-  let h = `<div class="top"><button class="back txt" onclick="part(${p})">← ${P.short}</button></div>
+  let h = `<div class="top"><button class="back txt" data-a="part" data-v="${p}">← ${P.short}</button></div>
     <h1>🎧 ${P.title}</h1>
     <div class="player">
-      <button class="btn" onclick="say(PARTS[${p}].S.map(s=>s.text), +$('#rate').value, true)">▶ Phát cả bài</button>
-      <button class="btn o2" id="pz" onclick="pause()">⏸ Tạm dừng</button>
-      <button class="btn r" onclick="stop()">⏹ Dừng</button>
+      <button class="btn" data-a="playAll" data-v="${p}">▶ Phát cả bài</button>
+      <button class="btn o2" id="pz" data-a="pause">⏸ Tạm dừng</button>
+      <button class="btn r" data-a="stop">⏹ Dừng</button>
       <select id="rate" aria-label="Tốc độ"><option value="0.7">Chậm</option><option value="0.9" selected>Chuẩn</option><option value="1.05">Nhanh</option></select>
     </div>
     ${hasTTS ? '' : '<div class="box no">⚠️ Máy này chưa đọc được giọng nói. Hãy mở bằng Chrome, Edge hoặc Safari.</div>'}
     <div class="row">
-      <button class="btn g" onclick="$('#sents').classList.toggle('blur')">👁 Ẩn / Hiện lời (luyện nghe)</button>
-      <button class="btn g" onclick="$('#sents').classList.toggle('showvi')">🇻🇳 Ẩn / Hiện nghĩa</button>
+      <button class="btn g" data-a="tog" data-v="sents,blur">👁 Ẩn / Hiện lời (luyện nghe)</button>
+      <button class="btn g" data-a="tog" data-v="sents,showvi">🇻🇳 Ẩn / Hiện nghĩa</button>
     </div>
-    <div id="sents" class="box">${P.S.map((s, i) => `<div class="sent"><button class="sp" aria-label="Nghe câu ${i + 1}" onclick="say(PARTS[${p}].S[${i}].text, +$('#rate').value, true, 0);sp.parts.length&&hlOne(${i})">🔊</button><div><div class="en">${esc(s.text)}</div><div class="vi">${esc(s.viText)}</div></div></div>`).join('')}</div>
+    <div id="sents" class="box">${P.S.map((s, i) => `<div class="sent"><button class="sp" aria-label="Nghe câu ${i + 1}" data-a="playSent" data-v="${p},${i}">🔊</button><div><div class="en">${esc(s.text)}</div><div class="vi">${esc(s.viText)}</div></div></div>`).join('')}</div>
     <h3>🔤 Từ vựng trong bài (bấm để nghe)</h3>
-    <div class="chips">${P.W.map((w, i) => `<button class="chip" onclick="say(PARTS[${p}].W[${i}].w,.85)">🔊 ${esc(w.w)} <small>– ${esc(w.m)}</small></button>`).join('')}</div>
-    <div class="row" style="margin-top:20px"><button class="btn" onclick="start(${p},'v0')">Học từ vựng ➔</button></div>`;
+    <div class="chips">${P.W.map((w, i) => `<button class="chip" data-a="playWord" data-v="${p},${i}">🔊 ${esc(w.w)} <small>– ${esc(w.m)}</small></button>`).join('')}</div>
+    <div class="row" style="margin-top:20px"><button class="btn" data-a="start" data-v="${p},v0">Học từ vựng ➔</button></div>`;
   app.innerHTML = h;
   db.d.best[p + 'listen'] = 10; db.save();
 }
@@ -478,7 +478,7 @@ function start(p, id) {
   show();
 }
 function quit() { stop(); part(run ? run.p : cur.p); }
-function audioBtns(big) { return hasTTS ? `<button class="sp${big ? ' big' : ''}" aria-label="Nghe" onclick="playT()">🔊</button><button class="sp slow" aria-label="Nghe chậm" onclick="playT(1)">🐢</button>` : ''; }
+function audioBtns(big) { return hasTTS ? `<button class="sp${big ? ' big' : ''}" aria-label="Nghe" data-a="playT">🔊</button><button class="sp slow" aria-label="Nghe chậm" data-a="playT" data-v="1">🐢</button>` : ''; }
 function playT(slow) { const t = run && run.q[0]; if (t && t.say) say(t.say, slow ? .6 : (t.long ? .85 : .9)); }
 
 function show() {
@@ -486,7 +486,7 @@ function show() {
   const t = r.q[0];
   Object.assign(r, { checked: false, pick: null, chosen: [], left: null, matched: 0, mErr: 0, right: false });
   if (t.type === 'build') r.tiles = t.vertical ? shuffle(t.tiles) : shuffle(t.tiles);
-  let h = `<div class="top"><button class="back" onclick="quit()" aria-label="Thoát">✕</button><div class="prog"><i style="width:${r.done / r.total * 100}%"></i></div><span class="xp">⚡${r.xp} 🔥${r.streak}</span></div>`;
+  let h = `<div class="top"><button class="back" data-a="quit" aria-label="Thoát">✕</button><div class="prog"><i style="width:${r.done / r.total * 100}%"></i></div><span class="xp">⚡${r.xp} 🔥${r.streak}</span></div>`;
   h += t.retry ? '<span class="tag no">🔁 Làm lại câu sai</span>' : `<span class="tag">${LESSONS.find(l => l[0] === r.id)[2]}</span>`;
   h += `<h2>${t.type === 'learn' ? (t.en.includes(' ') ? 'Cụm từ mới' : 'Từ mới') : t.prompt}</h2>`;
   // Nguồn / âm thanh
@@ -496,17 +496,17 @@ function show() {
     if (t.audio && !t.src) h += `<div class="src" style="justify-content:center">${hasTTS ? audioBtns(true) : `<span class="tx">(Máy không đọc được – em đọc:) <b>${esc(t.say)}</b></span>`}</div>`;
     else if (t.src) h += `<div class="src">${t.audio || (t.say && t.type === 'write') ? '' : ''}${t.audio ? audioBtns() : ''}<span class="tx">${t.src}</span></div>`;
   }
-  if (t.type === 'choice') h += `<div class="opts${t.two ? ' two' : ''}">${t.opts.map((o, i) => `<button class="o" onclick="pick(${i},this)">${esc(o)}</button>`).join('')}</div>`;
-  if (t.type === 'build') h += `<div class="line" id="line"${t.vertical ? ' style="flex-direction:column;align-items:stretch"' : ''}></div><div class="bank"${t.vertical ? ' style="flex-direction:column"' : ''}>${r.tiles.map((w, i) => `<button class="tile" id="tl${i}" onclick="tile(${i})">${esc(w)}</button>`).join('')}</div>`;
-  if (t.type === 'write') { const a = t.answers[0]; h += `<p class="hint">Gợi ý: ${a.split(' ').map(x => x[0] + ' _'.repeat(x.length - 1)).join('   ')}</p><input class="w" id="wi" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Gõ câu trả lời…" onkeydown="if(event.key==='Enter')check()">`; }
+  if (t.type === 'choice') h += `<div class="opts${t.two ? ' two' : ''}">${t.opts.map((o, i) => `<button class="o" data-a="pick" data-v="${i}">${esc(o)}</button>`).join('')}</div>`;
+  if (t.type === 'build') h += `<div class="line" id="line"${t.vertical ? ' style="flex-direction:column;align-items:stretch"' : ''}></div><div class="bank"${t.vertical ? ' style="flex-direction:column"' : ''}>${r.tiles.map((w, i) => `<button class="tile" id="tl${i}" data-a="tile" data-v="${i}">${esc(w)}</button>`).join('')}</div>`;
+  if (t.type === 'write') { const a = t.answers[0]; h += `<p class="hint">Gợi ý: ${a.split(' ').map(x => x[0] + ' _'.repeat(x.length - 1)).join('   ')}</p><input class="w" id="wi" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Gõ câu trả lời…" data-enter="check">`; }
   if (t.type === 'match') {
-    const col = k => shuffle(t.pairs.map((_, i) => i)).map(i => `<button class="tile" onclick="mpick('${k}',${i},this)">${esc(t.pairs[i][k])}</button>`).join('');
+    const col = k => shuffle(t.pairs.map((_, i) => i)).map(i => `<button class="tile" data-a="mpick" data-v="${k},${i}">${esc(t.pairs[i][k])}</button>`).join('');
     h += `<div class="match"><div>${col('w')}</div><div>${col('m')}</div></div>`;
   }
   if (t.type === 'gap') {
     let k = 0;
-    h += `<div class="src" style="justify-content:center">${hasTTS ? audioBtns(true) + (t.long ? `<button class="btn o2" id="pz" style="text-transform:none" onclick="pause()">⏸ Tạm dừng</button>` : '') : `<span class="tx">(Máy không đọc được – em hãy nhờ thầy cô đọc hoặc mở bằng Chrome)</span>`}</div>`;
-    h += `<div class="gap">${t.parts.map(x => typeof x === 'string' ? esc(x) : `<input class="gi" id="g${k++}" size="${Math.max(4, x.ans[0].length + 1)}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Chỗ trống ${k}" onkeydown="if(event.key==='Enter')gnext(${k - 1})">`).join('')}</div>`;
+    h += `<div class="src" style="justify-content:center">${hasTTS ? audioBtns(true) + (t.long ? `<button class="btn o2" id="pz" style="text-transform:none" data-a="pause">⏸ Tạm dừng</button>` : '') : `<span class="tx">(Máy không đọc được – em hãy nhờ thầy cô đọc hoặc mở bằng Chrome)</span>`}</div>`;
+    h += `<div class="gap">${t.parts.map(x => typeof x === 'string' ? esc(x) : `<input class="gi" id="g${k++}" size="${Math.max(4, x.ans[0].length + 1)}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Chỗ trống ${k}" data-enter="gnext" data-v="${k - 1}">`).join('')}</div>`;
     if (t.long) h += `<p class="m">Mẹo: nghe lần 1 để nắm ý, lần 2 bấm 🐢 để điền. Nhấn Enter để chuyển ô.</p>`;
   }
   app.innerHTML = h;
@@ -514,7 +514,7 @@ function show() {
   $('#fb').innerHTML = '';
   const go = $('#go'); go.className = 'btn'; go.disabled = t.type === 'match';
   go.textContent = t.type === 'learn' ? 'Tiếp tục' : t.type === 'match' ? 'Ghép hết các cặp' : 'Kiểm tra';
-  go.onclick = check;
+  go.dataset.a = 'check';
   if (t.type === 'build') drawLine();
   scrollTo(0, 0);
   if (t.auto || t.type === 'learn') setTimeout(() => { if (run && run.q[0] === t) playT(); }, 250);
@@ -523,7 +523,7 @@ function show() {
 function pick(i, b) { if (run.checked) return; document.querySelectorAll('.o').forEach(x => x.classList.remove('sel')); b.classList.add('sel'); run.pick = i; }
 function drawLine() {
   const r = run, t = r.q[0];
-  $('#line').innerHTML = r.chosen.length ? r.chosen.map((i, pos) => `<button class="tile" onclick="untile(${pos})">${t.vertical ? (pos + 1) + '. ' : ''}${esc(r.tiles[i])}</button>`).join('') : '<span class="m">Bấm các thẻ bên dưới để ghép…</span>';
+  $('#line').innerHTML = r.chosen.length ? r.chosen.map((i, pos) => `<button class="tile" data-a="untile" data-v="${pos}">${t.vertical ? (pos + 1) + '. ' : ''}${esc(r.tiles[i])}</button>`).join('') : '<span class="m">Bấm các thẻ bên dưới để ghép…</span>';
 }
 function tile(i) { const r = run; if (r.checked || r.chosen.includes(i)) return; r.chosen.push(i); $('#tl' + i).classList.add('used'); drawLine(); }
 function untile(pos) { const r = run; if (r.checked) return; $('#tl' + r.chosen.splice(pos, 1)[0]).classList.remove('used'); drawLine(); }
@@ -619,9 +619,9 @@ function finish() {
     <h1>Hoàn thành!</h1><div class="score">${fmt(score)}<span style="font-size:24px">/10</span></div>
     <p>⚡ +${r.xp} XP • Số lần sai: ${r.mistakes}</p><p class="m">${msg}</p></div>
     ${[...new Set(r.missed)].length ? `<h3>📌 Câu cần ôn lại</h3>${[...new Set(r.missed)].map(m => `<div class="box">${m}</div>`).join('')}` : ''}
-    <div class="row"><button class="btn g" onclick="start(${r.p},'${r.id}')">↻ Học lại</button>
-    ${nxt ? `<button class="btn" onclick="start(${r.p},'${nxt[0]}')">Tiếp: ${nxt[2]} ➔</button>` : `<button class="btn" onclick="${r.p === 1 ? 'part(2)' : 'testStart()'}">${r.p === 1 ? 'Sang Bài 2 ➔' : 'Làm bài kiểm tra ➔'}</button>`}
-    <button class="btn s" onclick="part(${r.p})">Danh sách</button></div>`;
+    <div class="row"><button class="btn g" data-a="start" data-v="${r.p},${r.id}">↻ Học lại</button>
+    ${nxt ? `<button class="btn" data-a="start" data-v="${r.p},${nxt[0]}">Tiếp: ${nxt[2]} ➔</button>` : `<button class="btn" data-a="${r.p === 1 ? 'part' : 'testStart'}" data-v="2">${r.p === 1 ? 'Sang Bài 2 ➔' : 'Làm bài kiểm tra ➔'}</button>`}
+    <button class="btn s" data-a="part" data-v="${r.p}">Danh sách</button></div>`;
   scrollTo(0, 0);
 }
 
@@ -631,14 +631,14 @@ let T = { items: [], done: true, end: 0, tick: null, warned: false, report: '' }
 function testStart() {
   stop(); run = null; foot(false); scrollTo(0, 0); clearInterval(T.tick);
   const hist = [...db.d.hist].reverse().slice(0, 8);
-  app.innerHTML = `<div class="top"><button class="back txt" onclick="home()">← Trang chính</button></div>
+  app.innerHTML = `<div class="top"><button class="back txt" data-a="home">← Trang chính</button></div>
     <h1>🏆 Bài kiểm tra tổng hợp</h1>
     <div class="guide"><ul>
       <li>25 câu từ cả 2 bài nghe, mỗi câu 0,4 điểm (thang 10).</li>
       <li>Gồm: A. Nghe – điền từ (5) • B. Từ vựng (5) • C. Ngữ pháp (5) • D. Hiểu nghĩa câu (5) • E. Nội dung bài nghe (5).</li>
       <li>Thời gian <b>${TEST_MIN} phút</b>, hết giờ tự nộp. Mỗi lần làm, đề được trộn khác.</li></ul></div>
     <div class="field"><input class="w" id="tn" placeholder="Họ và tên" maxlength="40" value="${esc(db.d.name)}"><input class="w" id="tc" placeholder="Lớp" maxlength="10" value="${esc(db.d.cls)}"></div>
-    <div class="row"><button class="btn" onclick="testBegin()">⏱ Bắt đầu làm bài</button></div>
+    <div class="row"><button class="btn" data-a="testBegin">⏱ Bắt đầu làm bài</button></div>
     ${hist.length ? `<h3>📊 Các lần làm gần đây (trên máy này)</h3>${hist.map(x => `<div class="box">${esc(x.name)} – ${esc(x.cls)}: <b>${fmt(x.score)}</b>/10 <span class="m">• ${esc(x.when)}</span></div>`).join('')}` : ''}`;
 }
 function testBegin() {
@@ -675,13 +675,13 @@ function testBegin() {
   let h = `<div class="timer" id="timer"></div><h1>🏆 Bài kiểm tra</h1><p class="m">${esc(n)} – Lớp ${esc(c)}</p>`, last = -1;
   items.forEach((it, k) => {
     if (it.sec !== last) { last = it.sec; h += `<h3>${titles[it.sec]}</h3>`; }
-    const au = it.say ? (hasTTS ? `<button class="sp" style="width:40px;height:38px;font-size:17px" aria-label="Nghe câu ${k + 1}" onclick="say(T.items[${k}].say,.85)">🔊</button> ` : '') : '';
+    const au = it.say ? (hasTTS ? `<button class="sp" style="width:40px;height:38px;font-size:17px" aria-label="Nghe câu ${k + 1}" data-a="tsay" data-v="${k}">🔊</button> ` : '') : '';
     let body;
     if (it.kind === 'gap') { let j = 0; body = `<div class="gap" style="margin:8px 0 0">${it.parts.map(x => typeof x === 'string' ? esc(x) : `<input class="gi" id="t${k}" size="${Math.max(4, x.ans[0].length + 1)}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Câu ${k + 1}">`).join('')}</div>${!hasTTS ? `<div class="m">(Máy không đọc được giọng nói)</div>` : ''}`; it.ansList = it.parts.find(x => typeof x !== 'string').ans; }
     else body = it.opts.map((o, j) => `<label><input type="radio" name="t${k}" value="${j}">${esc(o)}</label>`).join('');
     h += `<div class="box q" id="q${k}">${au}<b>Câu ${k + 1}.</b> ${it.kind === 'gap' ? 'Nghe câu và điền từ:' : esc(it.q)}${body}</div>`;
   });
-  h += `<div id="twarn"></div><div class="row"><button class="btn" id="tsub" onclick="testSubmit()">✔ Nộp bài</button></div>`;
+  h += `<div id="twarn"></div><div class="row"><button class="btn" id="tsub" data-a="testSubmit" data-v="">✔ Nộp bài</button></div>`;
   app.innerHTML = h; scrollTo(0, 0);
   T.tick = setInterval(ttick, 500); ttick();
 }
@@ -723,7 +723,7 @@ function testSubmit(timeUp) {
     <div class="score" style="font-size:56px;font-weight:900;color:var(--o)">${fmt(score)}</div>
     <div><b>${rank}</b> • ${ok}/${T.items.length} câu • ${time}${timeUp ? ' • Hết giờ' : ''}</div>
     <div style="text-align:left;margin-top:8px">${names.map((x, i) => `<div>${x}: <b>${parts[i]}/${tot[i]}</b></div>`).join('')}</div>
-    <div class="row" style="justify-content:center"><button class="btn" onclick="sendReport()">📤 Gửi kết quả cho thầy/cô</button><button class="btn g" onclick="testStart()">↻ Làm đề mới</button></div>
+    <div class="row" style="justify-content:center"><button class="btn" data-a="sendReport">📤 Gửi kết quả cho thầy/cô</button><button class="btn g" data-a="testStart">↻ Làm đề mới</button></div>
     <div id="rep"></div><p class="m">Kéo xuống để xem đáp án và giải thích từng câu.</p></div>`;
   $('#tsub').parentElement.remove(); $('#twarn').innerHTML = '';
   scrollTo(0, 0);
@@ -735,6 +735,35 @@ async function sendReport() {
   let ok = false; try { await navigator.clipboard.writeText(T.report); ok = true; } catch (e) { try { ok = document.execCommand('copy'); } catch (e2) {} }
   $('#cm').textContent = ok ? '✅ Đã sao chép. Em dán vào Zalo gửi thầy/cô nhé!' : 'Em nhấn giữ vào khung dưới để sao chép rồi gửi thầy/cô.';
 }
+
+/* ===== Gắn sự kiện (không dùng onclick trong thẻ để chạy được ở mọi trình xem) ===== */
+function playAll(p) { const r = $('#rate'); say(PARTS[p].S.map(s => s.text), r ? +r.value : .9, true); }
+function playSent(p, i) { const r = $('#rate'); say(PARTS[p].S[i].text, r ? +r.value : .9, false); hlOne(i); }
+function playWord(p, i) { say(PARTS[p].W[i].w, .85); }
+function tsay(k) { say(T.items[k].say, .85); }
+function tog(id, c) { const e = document.getElementById(id); if (e) e.classList.toggle(c); }
+const ACT = { home, part, listen, start, playAll, playSent, playWord, tsay, tog, pause, stop, playT, quit, pick, tile, untile, mpick, gnext, check, testStart, testBegin, testSubmit, sendReport };
+const argv = el => (el.dataset.v === undefined || el.dataset.v === '') ? [] : el.dataset.v.split(',').map(x => /^-?\d+$/.test(x) ? +x : x);
+function fire(name, el) {
+  const fn = ACT[name]; if (!fn) return;
+  const a = argv(el);
+  if (name === 'pick') return fn(a[0], el);
+  if (name === 'mpick') return fn(a[0], a[1], el);
+  if (name === 'playT') return fn(a[0] === 1);
+  if (name === 'testSubmit') return fn(false);
+  return fn(...a);
+}
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-a]');
+  if (!el || el.disabled) return;
+  e.preventDefault();
+  try { fire(el.dataset.a, el); } catch (err) { console.error(err); toast('Có lỗi: ' + err.message); }
+});
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  const el = e.target.closest('[data-enter]'); if (!el) return;
+  e.preventDefault(); fire(el.dataset.enter, el);
+});
 
 home();
 </script>
